@@ -13,7 +13,7 @@ import { dustWith, LIMITS, limitWith, NIGHTS, startNight } from '../../src/rules
 import { pairsBeforeTheSwitch } from '../../src/rules/round.ts';
 import { choices, newRun, play } from '../../src/rules/run.ts';
 import { newLamp } from '../../src/rules/shop.ts';
-import { touchedSocket, workingLamp } from '../../src/rules/sockets.ts';
+import { darkSockets, litSockets, touchedSocket, workingLamp } from '../../src/rules/sockets.ts';
 import { HARDEST_TARIFF } from '../../src/rules/tariffs.ts';
 import { flip, layCards, putSticker, shine, tableWith, take, wattsIn } from './table.ts';
 
@@ -112,6 +112,15 @@ describe('house rules', () => {
     run.table.pairs = 1;
     take(run, 'cat');
     expect(wattsIn(flip(run))).toBe(5 * 3);
+  });
+
+  it('sticky finger: her lamp is as good as dark for those who count', () => {
+    const run = tableWith(['red', 'rose', null, 'mint']);
+    const dark = darkSockets(run);
+    expect(litSockets(run)).toEqual([0, 1, 3]);
+    run.tonight = ['stickyFinger'];
+    expect(litSockets(run)).toEqual([1, 3]);
+    expect(darkSockets(run)).toBe(dark + 1);
   });
 
   it('sticky finger: it lies on the first lamp, wherever that hangs', () => {

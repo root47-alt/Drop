@@ -140,7 +140,7 @@ export class WhatNext {
   private pictureLine(id: EndingId, heading: T): HTMLElement {
     const { g } = this;
     const line = listLine([emptyPhoto({ width: PHOTO_WIDE, foot: 10 })], g.tr(endingKind(id).hint), '', '');
-    line.querySelector(':scope > span')!.prepend(h('strong', null, g.tr(heading)));
+    line.querySelector('.gl-words > span')!.prepend(h('strong', null, g.tr(heading)));
     return line;
   }
 

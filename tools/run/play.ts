@@ -14,6 +14,7 @@ import { wattsOf } from '../../src/rules/round.ts';
 import { choices, newRun, play } from '../../src/rules/run.ts';
 import { kissPrice } from '../../src/rules/kisses.ts';
 import { fusePrice, rerollPrice, sellingPrice } from '../../src/rules/shop.ts';
+import { orderWith } from '../../src/rules/sockets.ts';
 import { stickerKind } from '../../src/rules/stickers.ts';
 import { trickKind } from '../../src/rules/tricks.ts';
 
@@ -242,9 +243,10 @@ function main(): void {
   };
   let run: Run = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Run) : newRun(1);
   if (command === 'new') run = newRun(Number(rest[0] ?? 1), {});
-  else if (command === 'swap')
-    play(run, { do: 'swap', from: Number(rest[0]) - 1, to: Number(rest[1]) - 1 }, tell);
-  else if (command) {
+  else if (command === 'move') {
+    const [from, to] = rest.map((socket) => Number(socket) - 1);
+    play(run, { do: 'arrange', order: orderWith(run.sockets, from, to) }, tell);
+  } else if (command) {
     const choice = shortList(run)[Number(command) - 1];
     if (!choice) print('There is no such number.');
     else play(run, choice, tell);
@@ -253,7 +255,7 @@ function main(): void {
   else if (run.phase === 'card' || run.phase === 'word') showTable(run);
   print();
   shortList(run).forEach((choice, index) => print(`${index + 1}) ${nameOf(run, choice)}`));
-  if (run.phase === 'shop') print('(swap 2 5 changes the lamps in two sockets, for nothing)');
+  if (run.phase === 'shop') print('(move 2 5 hangs the second lamp into the fifth socket, for nothing)');
   writeFileSync(file, JSON.stringify(run));
 }
 

@@ -64,7 +64,8 @@ export function listLine(
   progress: string,
 ): HTMLElement {
   const mark = (remark || progress) && h('b', null, remark && h('em', null, remark), progress);
-  return h('p.gl-goal', null, h('i.gl-brings', null, ...picture), h('span', null, text), mark || null);
+  const words = h('span.gl-words', null, h('span', null, text), mark || null);
+  return h('p.gl-goal', null, h('i.gl-brings', null, ...picture), words);
 }
 
 /** "4 of 8". A deed that is done or not done at all needs no number, and neither does one that has not begun. */

@@ -4,10 +4,12 @@
  */
 import { EXPLAIN } from '../content/explain.ts';
 import { LESSONS } from '../content/lessons.ts';
-import { plural, tr } from '../engine/i18n.ts';
+import { plural, tr, type T } from '../engine/i18n.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { Game } from '../game.ts';
 import type { Run } from '../rules/model.ts';
+import { isLastNight } from '../rules/night.ts';
+import { afterSwitch } from '../rules/odds.ts';
 import { pairsBeforeTheSwitch } from '../rules/round.ts';
 import { stickerKind } from '../rules/stickers.ts';
 import { trickKind } from '../rules/tricks.ts';
@@ -17,6 +19,8 @@ import type { Waiting } from './hud/meter.ts';
 import { boxOf, isInside, type Box } from './hud/middleof.ts';
 import type { Thing as Place } from './lessons/opening.ts';
 import { watts } from './numbers.ts';
+import { wantsScenes } from './scenes.ts';
+import { trueSum } from './truesum.ts';
 
 /** What the paper about something says, and where it hangs. */
 export interface Paper {
@@ -99,6 +103,24 @@ const aboutTheRounds = ({ round, rounds }: Run): string =>
 
 const aboutTheSwitch = (run: Run): string =>
   run.phase === 'word' ? tr(EXPLAIN.wordFirst) : tr(EXPLAIN.locked, { n: pairsBeforeTheSwitch(run) });
+
+/** What the switch does now, in words: the numbers beside it say the same. */
+export function aboutFlipping({ g, run }: CardTable): string {
+  const { dust, sentences } = afterSwitch(run);
+  return tr(whatItBrings(g, run, dust, sentences), {
+    watts: watts(trueSum(run).watts),
+    dust,
+    n: sentences,
+  });
+}
+
+function whatItBrings(g: Game, run: Run, dust: number, sentences: number): T {
+  const { theWeek, dustOnly, dustAndOneThing, dustAndThings } = EXPLAIN.enough;
+  if (!dust) return EXPLAIN.switch;
+  if (isLastNight(run)) return theWeek;
+  if (!wantsScenes(run, g.data.settings)) return dustOnly;
+  return sentences > 1 ? dustAndThings : dustAndOneThing;
+}
 
 /** A trick that has been used and waits for its moment, or the umbrella that hangs over the next Blackout. */
 function aboutTheBadge(badge: HTMLElement, run: Run, partOf: Box): Thing {

@@ -50,8 +50,8 @@ export const NEWS = {
   tab: t('News', 'Noticias'),
   notRead: t('Not read yet', 'Aún sin leer'),
   whereToGet: t(
-    "Every evening there is another issue on Watt's counter.",
-    'Cada noche hay otra edición en el mostrador de Watt.',
+    "One of these evenings it lies on Watt's counter.",
+    'Una de estas noches estará en el mostrador de Watt.',
   ),
   read: t('Read it', 'Leer'),
 };

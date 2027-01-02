@@ -7,14 +7,14 @@ export const GOALS = {
   forTheNextRun: t('For your next run', 'Para tu próxima partida'),
   why: t('Each brings something new.', 'Cada uno trae algo nuevo.'),
   count: t('{have} of {need}', '{have} de {need}'),
-  /** Under the list: things that were done before they stood on it, see `EACH_RUN`. */
+  /** Under the list: things that were done before they stood on it, see `comingNow`. */
   oneOnItsWay: t(
     'One more thing is on its way. It comes after your next run.',
     'Hay una cosa más en camino. Llega después de tu próxima partida.',
   ),
   moreOnTheirWay: t(
-    '{n} more things are on their way. One comes after every run.',
-    'Hay {n} cosas más en camino. Llega una después de cada partida.',
+    '{n} more things are on their way. Every run brings some of them.',
+    'Hay {n} cosas más en camino. Cada partida trae alguna.',
   ),
   /** Above such a thing when it has come. */
   doneEarly: t('Done early!', '¡Antes de tiempo!'),

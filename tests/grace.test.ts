@@ -64,9 +64,24 @@ describe('the grace after something new', () => {
     grace.beginUntilAimed(900);
     expect(pressAt(300)).toBe(false);
     moveTo(530, 500);
-    expect(pressAt(310)).toBe(false);
+    expect(pressAt(660)).toBe(false);
     moveTo(800, 400);
-    expect(pressAt(320)).toBe(true);
+    expect(pressAt(1020)).toBe(true);
+  });
+
+  it('a mouse that goes somewhere while it still hammers is not aiming', () => {
+    const { grace, pressAt, moveTo } = begun('mouse');
+    grace.beginUntilAimed(900);
+    moveTo(800, 400);
+    for (const ms of [60, 300, 540]) expect(pressAt(ms)).toBe(false);
+    expect(pressAt(900)).toBe(true);
+  });
+
+  it('lasts longer for a mouse that hammers where it was', () => {
+    const { grace, pressAt } = begun('mouse');
+    grace.beginUntilAimed(900);
+    for (let ms = 100; ms < 2000; ms += 250) expect(pressAt(ms)).toBe(false);
+    expect(pressAt(2000)).toBe(true);
   });
 
   it('means it otherwise: then moving the mouse helps nobody', () => {

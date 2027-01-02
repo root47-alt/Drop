@@ -1,7 +1,7 @@
 /** You press something on the counter. If you can have it, you get it. If not, Watt says why. */
 import { kissPrice, socketsForGlass } from '../../rules/kisses.ts';
 import { lampKind } from '../../rules/lamps.ts';
-import { canCarryMore, fusePrice, rerollPrice } from '../../rules/shop.ts';
+import { canCarryMore, fusePrice, rerollPrice, socketFor } from '../../rules/shop.ts';
 import { stickerKind } from '../../rules/stickers.ts';
 import { trickKind } from '../../rules/tricks.ts';
 import type { Counter } from './counter.ts';
@@ -18,15 +18,15 @@ export class Wishes {
     return !!album || !grace.counts() || this.counter.onlyLooks(thing);
   }
 
-  /** A lamp from Watt's cable, for the first free socket. */
+  /** A lamp from Watt's cable. */
   lamp(offer: number): void {
     const { counter } = this;
     const { run } = counter;
     const id = run.shop!.lamps[offer];
     if (!id || this.isNoWish(counter.offers.all[offer].el)) return;
-    const socket = run.sockets.indexOf(null);
-    const { price } = lampKind(id);
-    if (this.canHave(price, socket < 0 && 'no socket')) counter.perform({ do: 'buy lamp', offer, socket });
+    const socket = socketFor(run, id);
+    const isPossible = this.canHave(lampKind(id).price, socket === null && 'no socket');
+    if (isPossible && socket !== null) counter.perform({ do: 'buy lamp', offer, socket });
   }
 
   /** One of her two notes for tomorrow. It costs nothing, and you can have the other one back. */

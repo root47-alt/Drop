@@ -281,11 +281,15 @@ export type Choice =
   /** One of her kisses under glass, for the lamp in this socket. */
   | { do: 'buy kiss'; socket: number }
   | { do: 'sell'; socket: number }
-  | { do: 'swap'; from: number; to: number }
+  /** The same lamps in other sockets. */
+  | { do: 'arrange'; order: Order }
   | { do: 'reroll' }
   | { do: 'choose note'; note: number }
   | { do: 'next night' }
   | { do: 'stay up' };
+
+/** For every socket: where the lamp hangs now that will hang there. Null: it stays empty. */
+export type Order = readonly (number | null)[];
 
 /** A run that is being played, and somebody who hears about it: the screen, a test, or nobody. */
 export interface Session {

@@ -10,21 +10,23 @@
   left: 1626px;
   top: 748px;
 }
-/* A run that is still on. The button has a key beside it while keys are used. */
+/* A run that is still on. */
 .st-oldrun {
   position: absolute;
-  left: 384px;
-  top: 990px;
-  width: 540px;
-  color: #b7a9cc;
-  font-size: 32px;
-  line-height: 38px;
+  left: 1612px;
+  bottom: 328px;
+  width: 296px;
+  padding: 24px 16px 26px 24px;
+  rotate: -1.4deg;
+  background: 0 0 / 100% 100% no-repeat;
+  color: #17101f;
+  font-size: 29px;
+  line-height: 1.04;
+  text-wrap: pretty;
 }
 .st-oldrun b {
-  display: block;
-  color: var(--cream);
+  color: #d9155a;
   font-weight: 400;
-  white-space: nowrap;
 }
 /* The question about it lies on the papers, not on her. */
 .stage-ui:has(:is(.st, .da)) .tm-ask .tm-page {

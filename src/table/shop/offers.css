@@ -49,12 +49,13 @@
   min-height: 140px;
   padding: 28px 27px 31px;
   text-align: center;
+  font-size: calc(28px * var(--text, 1));
   line-height: 1.05;
   /* A long one grows upwards, or it would cover what stands on the counter. */
   translate: 0 min(0px, 232px - 100%);
 }
 .sp-lot .sp-name {
-  font-size: 36px;
+  font-size: calc(36px * var(--text, 1));
 }
 .sp-lot .sp-paper p {
   margin-top: 4px;

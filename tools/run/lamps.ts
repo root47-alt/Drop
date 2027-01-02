@@ -52,12 +52,12 @@ useLimitsIn(args);
 const tariff = Number(optionIn(args, 'tariff') ?? 1);
 for (let seed = 1; seed <= Number(count); seed++) {
   for (const shop of shopsOf(seed, tariff)) {
-    const [socket] = placesFor(shop);
+    const wattsOf = (id: LampId): number => wattsWith(shop, id, placesFor(shop, id)[0]);
     const owned = shop.sockets.map((lamp) => lamp?.id);
-    const plain = wattsWith(shop, LAMP_IDS[0], socket);
+    const plain = wattsOf(LAMP_IDS[0]);
     for (const id of ALL_SPECIAL_LAMPS) {
       if (owned.includes(id)) continue;
-      factors.set(id, [...(factors.get(id) ?? []), wattsWith(shop, id, socket) / Math.max(1, plain)]);
+      factors.set(id, [...(factors.get(id) ?? []), wattsOf(id) / Math.max(1, plain)]);
     }
   }
 }

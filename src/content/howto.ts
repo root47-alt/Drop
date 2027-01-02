@@ -62,6 +62,10 @@ export const HOW_IT_WORKS = {
           'Her list shows what every part has left. Only ∿ left? Then its next tag is a lie.',
           'Su lista muestra lo que le queda a cada parte. ¿Solo le queda ∿? Entonces su próximo papelito es mentira.',
         ),
+        small: t(
+          'Her face tells you nothing. She practices with a spoon.',
+          'Su cara no te dice nada. Practica con una cuchara.',
+        ),
       },
       fresh: {
         words: t(
@@ -174,6 +178,10 @@ export const HOW_IT_WORKS = {
         words: t(
           'Every round you do not need pays 1 dust. Twice what she can take, or more, pays even better.',
           'Cada ronda que te sobra paga 1 de polvo. El doble de lo que aguanta, o más, paga todavía mejor.',
+        ),
+        small: t(
+          'With a lot of light, she also says more in her sleep.',
+          'Con mucha luz, también dice más cosas dormida.',
         ),
       },
       house: {

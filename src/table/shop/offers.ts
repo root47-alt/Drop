@@ -5,6 +5,7 @@ import { damp, Spring } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
 import { lampKind, type LampId } from '../../rules/lamps.ts';
 import type { Run } from '../../rules/model.ts';
+import { writeSmaller } from '../frame/writesmaller.ts';
 import type { LampPictures } from '../lampart.ts';
 import { cable, HOOKS } from './cable.ts';
 import type { Place } from './flights.ts';
@@ -20,6 +21,8 @@ import './offers.css';
 
 /** They hang closer to you than the lamps on your string. */
 export const OFFER_SIZE = 1.12;
+/** A taller paper would reach up behind its own price, and hide the name of the lamp there. */
+const TALLEST_PAPER = 284;
 /** A lamp that is too expensive keeps a little of its light. */
 const OUT_OF_REACH = 0.45;
 
@@ -101,6 +104,7 @@ export class Offer {
       ...(now ? [now] : []),
       ...(helps ? [listLine(helps)] : []),
     );
+    writeSmaller(paper, () => paper.offsetHeight <= TALLEST_PAPER);
   }
 
   /** It is yours. The lamp flies away by itself, see flights.ts. */

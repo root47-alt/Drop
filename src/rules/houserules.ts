@@ -141,8 +141,8 @@ export const HOUSE_RULES = {
     name: t('DIBS', '¡PIDO ESA!'),
     sign: t('She keeps a finger on your first lamp.', 'Ella deja un dedo sobre tu primera lámpara.'),
     text: t(
-      'Your first lamp does nothing tonight, but its color still counts.',
-      'Tu primera lámpara no hace nada esta noche, pero su color sí cuenta.',
+      'Your first lamp stays dark tonight, but its color still counts.',
+      'Tu primera lámpara se queda a oscuras esta noche, pero su color sí cuenta.',
     ),
     advice: t('Hang your weakest lamp there.', 'Cuelga ahí tu lámpara más débil.'),
     from: 0,

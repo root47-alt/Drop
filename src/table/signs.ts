@@ -12,9 +12,9 @@ import { touchedSocket } from '../rules/sockets.ts';
 import { Snow } from '../scenes/snow.ts';
 import { GLASS } from '../scenes/world.ts';
 import type { CardTable } from './cardtable.ts';
-import { stepReached } from './hud/headgauge.ts';
 import { wattsForNext, type Step } from './hud/prize.ts';
 import { isCornered } from './nerves.ts';
+import { wantsScenes } from './scenes.ts';
 import { weatherOf } from './weather.ts';
 
 /** The power that is left while the contact is loose. */
@@ -160,15 +160,24 @@ export class Signs {
     else this.showPrize(run);
   }
 
-  /** What stopping brings, and what the next goal needs. After the last night of the week nobody sells anything any more. */
+  /**
+   * What stopping brings, and what the next goal needs. After the last night of the week nobody sells anything any more,
+   * and with just cards she says nothing in her sleep.
+   */
   private showPrize(run: Run): void {
-    const { prize } = this.table.hud.meter;
+    const { g, hud } = this.table;
+    const { prize } = hud.meter;
     const prospect = afterSwitch(run);
-    const { dust, next, head } = prospect;
+    const { dust, next, head, sentences } = prospect;
     if (!dust) return prize.clear();
-    const step = (times: number, brings: number): Step => ({ times, dust: isLastNight(run) ? null : brings });
-    const now = step(stepReached(head / run.limit), dust);
-    prize.steps(now, next && step(next.times, next.dust), wattsForNext(run, prospect));
+    const isHeard = wantsScenes(run, g.data.settings);
+    const step = (times: number, brings: number, says: number): Step => ({
+      times,
+      dust: isLastNight(run) ? null : brings,
+      sentences: isHeard ? says : 0,
+    });
+    const now = step(Math.floor(head / run.limit), dust, sentences);
+    prize.steps(now, next && step(next.times, next.dust, next.sentences), wattsForNext(run, prospect));
   }
 
   private update(dt: number): void {

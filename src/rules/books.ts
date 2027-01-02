@@ -2,8 +2,8 @@
 import { DEED_IDS, type DeedId } from './deeds.ts';
 import { alsoEarnedBy, endingOf, type EndingId } from './endings.ts';
 import {
+  comingNow,
   deedsOf,
-  EACH_RUN,
   earlyDeedsOf,
   goalsFor,
   goalsOf,
@@ -248,9 +248,9 @@ export function closeBooks(before: Profile, run: Run): Profile {
   return profile;
 }
 
-/** What was done early comes now, in the order of the list, and never all at once: so the next run leaves something as well. */
+/** Some of what was done early comes now, and never all at once: so the next run leaves something as well. */
 function bringWhatWaits(profile: Profile, running: Running): void {
-  const isNext = new Set(DEED_IDS.filter((id) => profile.doneEarly.includes(id)).slice(0, EACH_RUN));
+  const isNext = new Set(comingNow(profile));
   profile.doneEarly = profile.doneEarly.filter((id) => !isNext.has(id));
   running.early.push(...isNext);
   noteDeeds(profile, running, [...isNext]);

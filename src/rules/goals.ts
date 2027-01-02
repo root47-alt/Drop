@@ -5,7 +5,7 @@
  * The reward comes at once: `rangeOf` in profile.ts, and `bringToTheCounter` in shop.ts for the run on the table.
  *
  * Whoever does something before it is on the list has done it early. The list never asks for it any more,
- * and what it brings comes later: one thing after every run, see `bringWhatWaits` in books.ts.
+ * and what it brings comes later: one or two things after every run, see `comingNow`.
  */
 import { addsUp, DEED_IDS, deedKind, isDone, progressOf, type DeedId } from './deeds.ts';
 import type { Run } from './model.ts';
@@ -24,8 +24,19 @@ export interface Reward {
   brings: Range;
 }
 
-/** So much of what was done early comes after every run. */
-export const EACH_RUN = 1;
+/** With more things than this on their way, two of them come after every run. */
+const MANY_WAITING = 10;
+
+/**
+ * What was done early and comes after this run. A new string changes a whole run, so nobody waits longer for one than
+ * for a lamp. Everything else comes in the order of the list.
+ */
+export function comingNow({ doneEarly }: Profile): DeedId[] {
+  const waiting = DEED_IDS.filter((id) => doneEarly.includes(id));
+  const bringsString = (id: DeedId): boolean => openedBy(id).strings.length > 0;
+  const inOrder = [...waiting.filter(bringsString), ...waiting.filter((id) => !bringsString(id))];
+  return inOrder.slice(0, waiting.length > MANY_WAITING ? 2 : 1);
+}
 
 export interface Goal extends Reward {
   /** So much of it is done already, and so much it takes. */

@@ -14,6 +14,7 @@ import { pickSome, randomFrom } from './random.ts';
 import { canFlipSwitch, flipSwitch, takeCard } from './round.ts';
 import { canTalk, silentAtTheWords } from './claims.ts';
 import {
+  arrangeLamps,
   buyFuse,
   buyKiss,
   buyLamp,
@@ -29,7 +30,6 @@ import {
   reroll,
   rerollPrice,
   sellLamp,
-  swapLamps,
 } from './shop.ts';
 import { litSockets } from './sockets.ts';
 import { STICKER_IDS, stickerKind } from './stickers.ts';
@@ -259,8 +259,8 @@ export function play(run: Run, choice: Choice, tell: (event: Event) => void = ()
       return buyKiss(session, choice.socket);
     case 'sell':
       return sellLamp(session, choice.socket);
-    case 'swap':
-      return swapLamps(session, choice.from, choice.to);
+    case 'arrange':
+      return arrangeLamps(session, choice.order);
     case 'choose note':
       return chooseNote(session, choice.note);
     case 'reroll':

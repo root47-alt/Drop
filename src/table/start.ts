@@ -39,8 +39,8 @@ export async function startPage(g: Game): Promise<void> {
 
 /** Where nobody can win, there is only one way to play. Then a question stands in the corner, beside the list of goals and not below it. */
 const HEADING = { wide: 470, high: 66 };
-/** The list of goals ends above the slip. */
-const GOALS_HIGH = 690;
+/** The list of goals ends above the slip. Where there is no dial, the slip lies beside it. */
+const GOALS_HIGH = CAN_BE_WON ? 756 : 1000;
 /** So long the slip still tells about something that the mouse has just left: on the way to the next lamp it does not change twice. */
 const LINGERS_MS = 120;
 /** The moth sits on the right end of the chosen tag, where it covers no lamp and no word. */

@@ -1,6 +1,6 @@
 /**
- * Your hand. It takes a lamp off the string, carries it to another one, and lets go: over a socket, or over Watt's drawer.
- * Two lamps change places, and all the others stay where they are. You see it before you let go.
+ * Your hand. It takes a lamp off the string, carries it along, and lets go: over a socket, or over Watt's drawer.
+ * The lamps that are in its way move on by one and make room. You see it before you let go.
  * Mouse and finger can drag, or press once to take and once to let go. Keys and pads take with OK, move, and let go with OK.
  */
 import { clamp, Spring } from '../../engine/ease.ts';
@@ -8,6 +8,7 @@ import type { Key } from '../../engine/input.ts';
 import type { Pt } from '../../engine/stage.ts';
 import type { Lamp } from '../../rules/model.ts';
 import { sellingPrice } from '../../rules/shop.ts';
+import { orderWith } from '../../rules/sockets.ts';
 import type { Counter } from './counter.ts';
 import { LampView } from './lampview.ts';
 import { DRAWER } from './till.ts';
@@ -24,8 +25,9 @@ const BESIDE_RECEIPT = 62;
 interface Held {
   lamp: Lamp;
   view: LampView;
-  /** Where it hung before. */
+  /** Where it hung before, and the whole string as it was then. */
   home: number;
+  before: readonly (Lamp | null)[];
   /** From the pointer to the hook. */
   grip: Pt;
   isOverTill: boolean;
@@ -82,7 +84,8 @@ export class Hand {
     const [x, y] = mine.hookOf(socket);
     const { p } = g.input;
     const view = new LampView(this.counter.pictures, lamp.id);
-    this.held = { lamp, view, home: socket, grip: { x: x - p.x, y: y - p.y }, isOverTill: false };
+    const grip = { x: x - p.x, y: y - p.y };
+    this.held = { lamp, view, home: socket, before: [...run.sockets], grip, isOverTill: false };
     this.x.snap(x);
     this.y.snap(y);
     this.y.to = y + LIFTED;
@@ -179,14 +182,16 @@ export class Hand {
 
   // ------------------------------------------------------------------ both
 
-  /** The lamp that hangs there goes to where yours came from. The one before it goes back home first. */
+  /** Whoever hangs there makes room. Everybody who did so for another socket before goes back home. */
   private moveTo(target: number): void {
     const { counter } = this;
-    const { lamp, home } = this.held!;
-    const socket = counter.run.sockets.indexOf(lamp);
-    if (socket === target) return;
-    if (socket !== home) counter.perform({ do: 'swap', from: socket, to: home });
-    if (target !== home) counter.perform({ do: 'swap', from: home, to: target });
+    const { lamp, home, before } = this.held!;
+    const { sockets } = counter.run;
+    if (sockets.indexOf(lamp) === target) return;
+    const order = orderWith(before, home, target).map((was) =>
+      was === null ? null : sockets.indexOf(before[was]),
+    );
+    counter.perform({ do: 'arrange', order });
     counter.focus(counter.mine.sockets[target]);
   }
 

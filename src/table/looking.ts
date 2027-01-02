@@ -1,5 +1,4 @@
 /** What you look at before you choose something: a card is lifted, a lamp glows, and a paper says what the thing does. */
-import { EXPLAIN } from '../content/explain.ts';
 import { TABLE } from '../content/table.ts';
 import { isTonight } from '../rules/houserules.ts';
 import { canStillWork } from '../rules/kisses.ts';
@@ -9,7 +8,7 @@ import type { PictureId } from '../rules/pictures.ts';
 import type { TrickId } from '../rules/tricks.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { CardTable } from './cardtable.ts';
-import { paperAbout, thingUnder, type Thing } from './explaining.ts';
+import { aboutFlipping, paperAbout, thingUnder, type Thing } from './explaining.ts';
 import { boxOf, middleOf } from './hud/middleof.ts';
 import { kissOn } from './kisses.ts';
 import { watts } from './numbers.ts';
@@ -86,11 +85,10 @@ export class Looking {
   atSwitch(): void {
     const { hud, strand, mood, run, g } = this.table;
     const { lever, room } = hud.meter;
-    const sum = trueSum(run);
     this.away();
-    strand.point(sum.sockets);
+    strand.point(trueSum(run).sockets);
     mood.watch(middleOf(g, lever));
-    const text = g.tr(EXPLAIN.switch, { watts: watts(sum.watts) });
+    const text = aboutFlipping(this.table);
     this.tips.thing({ text, box: { ...boxOf(g, lever), left: room.left }, side: 'left' });
   }
 

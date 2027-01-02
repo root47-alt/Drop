@@ -29,7 +29,7 @@ import {
 } from '../../content/wattchat.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
-import { lampKind, type LampId } from '../../rules/lamps.ts';
+import { lampKind, multiplies, type LampId } from '../../rules/lamps.ts';
 import type { Run } from '../../rules/model.ts';
 import { NIGHTS } from '../../rules/night.ts';
 import { stickerKind, type StickerId } from '../../rules/stickers.ts';
@@ -45,8 +45,6 @@ const AFTER_THE_WEEK = 0.5;
 
 /** In the shop before this night he looks at your string. */
 const TIMES_COUNT_FROM = 4;
-/** Is there an x on its paper? */
-const multiplies = (id: LampId): boolean => /\bx\d/.test(lampKind(id).text.en);
 
 /** Why you cannot have something. */
 export type Refusal = 'no dust' | 'no socket' | 'no pocket' | 'no lamp';

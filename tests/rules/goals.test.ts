@@ -4,6 +4,7 @@ import { afterRun, beginRun, closeBooks, doneSince, keepBooks, type News } from 
 import { addsUp, DEED_IDS, deedKind, type DeedId } from '../../src/rules/deeds.ts';
 import {
   GOALS,
+  comingNow,
   goalHelpedBy,
   goalsFor,
   goalsOf,
@@ -295,18 +296,24 @@ describe('what is done before it is on the list', () => {
     }
   });
 
-  it('comes one by one, so that every run leaves something', () => {
+  it('comes one by one, so that every run leaves something: a string first, the lamps in the order of the list', () => {
     const first = after(newProfile(), feats());
-    expect(deedsIn(first.news)).toEqual(['firstRound']);
+    expect(deedsIn(first.news)).toEqual(['row']);
     expect(first.news.arrived[0].isEarly).toBe(true);
     expect(first.news.waiting).toBe(2);
-    expect(rangeOf(first.profile).lamps).toEqual(expect.arrayContaining(openedBy('firstRound').lamps));
+    expect(rangeOf(first.profile).strings).toEqual(expect.arrayContaining(openedBy('row').strings));
     const second = after(first.profile, quietRun());
-    expect(deedsIn(second.news)).toEqual(['bigCharge']);
+    expect(deedsIn(second.news)).toEqual(['firstRound']);
     const third = after(second.profile, quietRun());
-    expect(deedsIn(third.news)).toEqual(['row']);
+    expect(deedsIn(third.news)).toEqual(['bigCharge']);
     expect(third.news.waiting).toBe(0);
     expect(deedsIn(after(third.profile, quietRun()).news)).toEqual([]);
+  });
+
+  it('comes in twos while many things are waiting', () => {
+    const comingWith = (count: number): number =>
+      comingNow({ ...newProfile(), doneEarly: DEED_IDS.slice(0, count) }).length;
+    expect([0, 1, 10, 11, 20].map(comingWith)).toEqual([0, 1, 1, 2, 2]);
   });
 
   it('comes once with a run, also when the player stays up after the week', () => {
@@ -314,8 +321,8 @@ describe('what is done before it is on the list', () => {
     won.stats.won = true;
     const week = afterRun(beginRun(newProfile(), FIRST_PLAN), won);
     const endless = afterRun(week.profile, over(won));
-    expect(deedsIn(week.news)).toEqual(['firstRound']);
-    expect(deedsIn(endless.news)).toEqual(['firstRound']);
+    expect(deedsIn(week.news)).toEqual(['row']);
+    expect(deedsIn(endless.news)).toEqual(['row']);
     expect(endless.news.waiting).toBe(week.news.waiting);
   });
 

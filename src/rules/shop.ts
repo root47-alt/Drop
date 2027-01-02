@@ -2,8 +2,8 @@
 import { payFor, possibleRules, type HouseRuleId } from './houserules.ts';
 import { PICTURES_IN_HER_FAN } from './dealing.ts';
 import { kissPrice, putUnderGlass } from './kisses.ts';
-import { lampKind, type LampId } from './lamps.ts';
-import type { Run, Session, Shop, Wares } from './model.ts';
+import { lampKind, multiplies, type LampId } from './lamps.ts';
+import type { Order, Run, Session, Shop, Wares } from './model.ts';
 import { NIGHTS, startNight } from './night.ts';
 import { pickSome, shuffle } from './random.ts';
 import { STICKER_IDS, stickerKind, type StickerId } from './stickers.ts';
@@ -147,6 +147,15 @@ export function buyLamp({ run }: Session, offer: number, socket: number): void {
   if (!run.sockets.includes(null)) run.stats.fullString = true;
 }
 
+/**
+ * Where a new lamp hangs by itself: in the first free socket. But what multiplies belongs behind everything that adds,
+ * so it takes the last one, and there is room in front of it for the lamps to come. Null: every socket is taken.
+ */
+export function socketFor({ sockets }: Run, id: LampId): number | null {
+  const socket = multiplies(id) ? sockets.lastIndexOf(null) : sockets.indexOf(null);
+  return socket < 0 ? null : socket;
+}
+
 export const newLamp = (id: LampId) => ({ id, dark: false, grown: lampKind(id).burnsFor ?? 0 });
 
 export function buyTrick({ run }: Session): void {
@@ -188,8 +197,9 @@ export function sellLamp({ run }: Session, socket: number): void {
   run.sockets[socket] = null;
 }
 
-export function swapLamps({ run }: Session, from: number, to: number): void {
-  [run.sockets[from], run.sockets[to]] = [run.sockets[to], run.sockets[from]];
+export function arrangeLamps({ run }: Session, order: Order): void {
+  const lamps = order.map((from) => (from === null ? null : run.sockets[from]));
+  lamps.forEach((lamp, socket) => (run.sockets[socket] = lamp));
 }
 
 export function reroll({ run }: Session): void {

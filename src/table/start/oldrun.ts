@@ -6,6 +6,7 @@ import type { Game } from '../../game.ts';
 import type { Run } from '../../rules/model.ts';
 import { ask } from '../../ui/parts.ts';
 import { isTheTryThatCounts } from '../daily/today.ts';
+import { onPaper } from '../frame/onpaper.ts';
 import { nightOf } from '../shop/ahead.ts';
 
 /** Nothing has happened in a run without a card, so nobody has to be asked about it. */
@@ -16,12 +17,13 @@ function oldRun({ data: { table } }: Game): Run | null {
 
 const whereItIs = (g: Game, run: Run): string => g.tr(TITLE.stillRunning, { n: nightOf(run) });
 
-/** Beside the button that leads back. */
+/** It hangs right over the switch that would end it. */
 export function noteAboutOldRun(g: Game): HTMLElement | string {
   const run = oldRun(g);
   if (!run) return '';
   const whatItIs = isTheTryThatCounts(g.data) ? DAILY.thisOneCounts : TITLE.newEndsOld;
-  return h('p.st-oldrun', null, h('b', null, whereItIs(g, run)), g.tr(whatItIs));
+  const note = h('p.st-oldrun', null, h('b', null, whereItIs(g, run)), ' ', g.tr(whatItIs));
+  return onPaper(note, { seed: 31, line: 4, drop: 8 });
 }
 
 /** Nobody throws a running run away by accident. */

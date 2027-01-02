@@ -9,15 +9,10 @@
   white-space: nowrap;
 }
 .st .fr-slip {
-  left: 762px;
-  top: 694px;
-  width: 650px;
-  height: 372px;
-}
-/* The line about a run that is still on needs that corner of the curtain for itself. */
-.st:has(.st-oldrun) .fr-slip {
-  left: 872px;
-  width: 540px;
+  left: 642px;
+  top: 776px;
+  width: 760px;
+  height: 294px;
 }
 /* Without a dial it lies in its place, and nothing of the list is hidden. */
 .st:not(:has(.sd)) .fr-slip {
@@ -31,17 +26,27 @@
 .st .gl {
   --big: 76px;
   left: 628px;
-  top: 34px;
+  top: 16px;
   width: 486px;
-  padding: 28px 30px 38px 32px;
+  padding: 24px 26px 32px 32px;
   rotate: 0.8deg;
 }
 .st .gl-goal {
   font-size: max(28px, 32px * var(--text, 1));
   pointer-events: auto;
 }
+.st .gl-words {
+  display: block;
+  flex: 1;
+}
+.st .gl-words b {
+  margin-left: 12px;
+  font-size: 32px;
+  line-height: 0.8;
+  white-space: nowrap;
+}
 .st .gl-why {
-  font-size: 30px;
+  font-size: 28px;
 }
 .st-keys.strings {
   left: 262px;

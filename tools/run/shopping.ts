@@ -1,10 +1,10 @@
 /** What robots do at Watt's counter: some buy whatever they can pay, some try out every lamp in their head. */
-import { PLAIN_LAMPS, lampKind } from '../../src/rules/lamps.ts';
+import { PLAIN_LAMPS, lampKind, type LampId } from '../../src/rules/lamps.ts';
 import type { Choice, Lamp, Run } from '../../src/rules/model.ts';
 import { dustWith, limitWith } from '../../src/rules/night.ts';
 import { pickOne, roll, rollBelow, type RandomState } from '../../src/rules/random.ts';
 import { choices } from '../../src/rules/run.ts';
-import { rerollPrice } from '../../src/rules/shop.ts';
+import { rerollPrice, socketFor } from '../../src/rules/shop.ts';
 import { copyForOneRound, copyLamp, forecast } from './imagine.ts';
 import { SOON } from './outlook.ts';
 import type { Robot } from './robots.ts';
@@ -36,7 +36,7 @@ function buyWithAPlan(run: Run, robot: Robot): Choice {
   let best: { choice: Choice; value: number } | null = null;
   run.shop!.lamps.forEach((id, offer) => {
     if (!id || run.dust < lampKind(id).price) return;
-    for (const socket of placesFor(run)) {
+    for (const socket of placesFor(run, id)) {
       const string = run.sockets.map((lamp, at) =>
         at === socket ? { id, dark: false, grown: SOON[id] ?? 0 } : lamp,
       );
@@ -55,10 +55,10 @@ function buyWithAPlan(run: Run, robot: Robot): Choice {
   return smallThings(run, robot);
 }
 
-/** The first free socket, else the first plain bulb, else any lamp may go. */
-export function placesFor(run: Run): number[] {
-  const free = run.sockets.indexOf(null);
-  if (free >= 0) return [free];
+/** The free socket where the counter hangs it, else the one of the first plain bulb, else any lamp may go. */
+export function placesFor(run: Run, id: LampId): number[] {
+  const free = socketFor(run, id);
+  if (free !== null) return [free];
   const plain = run.sockets.findIndex((lamp) => lamp && PLAIN_LAMPS.includes(lamp.id));
   return plain >= 0 ? [plain] : run.sockets.map((_, socket) => socket);
 }

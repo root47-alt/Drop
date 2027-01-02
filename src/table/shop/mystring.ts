@@ -7,7 +7,7 @@ import { h } from '../../engine/dom.ts';
 import { apply, type RGB } from '../../engine/gfx.ts';
 import type { Pt } from '../../engine/stage.ts';
 import { lampKind, type LampId } from '../../rules/lamps.ts';
-import type { Lamp } from '../../rules/model.ts';
+import type { Lamp, Order } from '../../rules/model.ts';
 import { sellingPrice } from '../../rules/shop.ts';
 import { uri } from '../../ui/scrawl.ts';
 import { SOCKET_PLACES } from '../cable.ts';
@@ -180,18 +180,24 @@ export class MyString {
     }
   }
 
-  /** Two lamps have changed places. They glide there and keep their light. */
-  glide(one: number, other: number): void {
+  /** Some lamps hang in other sockets now. They glide there and keep their light. */
+  glide(order: Order): void {
     const { hangings } = this.table.strand;
-    const [a, b] = [hangings[one], hangings[other]];
-    const way = SOCKET_PLACES[other][0] - SOCKET_PLACES[one][0];
-    [a.glow.x, b.glow.x] = [b.glow.x, a.glow.x];
-    [a.swing.x, b.swing.x] = [b.swing.x, a.swing.x];
-    [a.aside.x, b.aside.x] = [b.aside.x + way, a.aside.x - way];
-    a.swing.kick(Math.sign(way) * 0.9);
-    b.swing.kick(Math.sign(way) * -0.9);
+    const before = hangings.map(({ glow, swing, aside }) => ({
+      glow: glow.x,
+      swing: swing.x,
+      aside: aside.x,
+    }));
+    order.forEach((from, to) => {
+      if (from === null || from === to) return;
+      const { glow, swing, aside } = hangings[to];
+      const way = SOCKET_PLACES[to][0] - SOCKET_PLACES[from][0];
+      glow.x = before[from].glow;
+      swing.x = before[from].swing;
+      aside.x = before[from].aside - way;
+      swing.kick(Math.sign(way) * -0.9);
+    });
     this.show();
-    this.table.sounds.makeRoom(other);
     this.table.g.first(HAS_MOVED);
   }
 

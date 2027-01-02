@@ -5,7 +5,7 @@
 import { fire } from '../../rules/flares.ts';
 import { lampKind, type LampId, type Moment } from '../../rules/lamps.ts';
 import type { Event, Run } from '../../rules/model.ts';
-import { newLamp } from '../../rules/shop.ts';
+import { newLamp, socketFor } from '../../rules/shop.ts';
 import { actingLamp } from '../../rules/sockets.ts';
 import { tomorrowWith } from './ahead.ts';
 
@@ -39,10 +39,9 @@ export function withLamp(run: Run, id: LampId, socket: number): Run {
   return richer;
 }
 
-/** The same lamp on your string as it hangs now: in the first free socket, or behind the last one if there is none. */
+/** The same lamp on your string, where it would hang if you bought it now. Without a free socket: behind the last one. */
 export function triedOut(run: Run, id: LampId): { string: Run; socket: number } {
-  const free = run.sockets.indexOf(null);
-  const socket = free < 0 ? run.sockets.length : free;
+  const socket = socketFor(run, id) ?? run.sockets.length;
   return { string: withLamp(run, id, socket), socket };
 }
 

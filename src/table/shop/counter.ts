@@ -29,7 +29,7 @@ import { Wishes } from './wishes.ts';
 /** Nobody can see something new and want it in less time, also with a mouse. With keys its neighbour is chosen by itself. */
 const A_LOOK_MS = { mouse: 450, touch: 450, keys: FIRST_LOOK_MS };
 /** After everything else that you can do here, something new lies where your hand is. */
-const NOTHING_NEW: readonly Choice['do'][] = ['sell', 'swap', 'choose note'];
+const NOTHING_NEW: readonly Choice['do'][] = ['sell', 'arrange', 'choose note'];
 
 export class Counter {
   readonly el = h('div.sp');

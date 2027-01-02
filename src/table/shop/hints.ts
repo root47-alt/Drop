@@ -2,6 +2,7 @@
 import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
 import { lampKind, type LampId } from '../../rules/lamps.ts';
+import { socketFor } from '../../rules/shop.ts';
 import type { Counter } from './counter.ts';
 import type { Place } from './flights.ts';
 import { LampView } from './lampview.ts';
@@ -38,8 +39,7 @@ export class Hints {
   /** Chalk leads from a lamp for sale to those of yours that it works with. */
   private showItsFriends(id: LampId, [x, y]: Place): void {
     const { run, mine, table } = this.counter;
-    const free = run.sockets.indexOf(null);
-    const socket = free < 0 ? null : free;
+    const socket = socketFor(run, id);
     const friends = friendsOf(id, lampsOf(run), socket);
     mine.highlight(friends);
     for (const friend of friends) table.hud.chalk.draw([x, y + 40], table.strand.at(friend));
@@ -47,7 +47,7 @@ export class Hints {
     if (friends.length) this.countItsFriends(friends.length, socket ?? run.sockets.length - 1);
   }
 
-  /** It hangs in the first free socket. */
+  /** It hangs where you would get it. */
   private hangItsGhost(id: LampId, socket: number): void {
     const { run, mine, pictures } = this.counter;
     const [x, y] = mine.hookOf(socket);

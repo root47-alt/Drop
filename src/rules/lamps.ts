@@ -11,7 +11,7 @@ import { isTonight, speaksTonight } from './houserules.ts';
 import type { Colour, Lamp, Part, Picture, Round, Run } from './model.ts';
 import { isLastNight } from './night.ts';
 import { PICTURES, type PictureId } from './pictures.ts';
-import { darkSockets } from './sockets.ts';
+import { darkSockets, litSockets } from './sockets.ts';
 import type { StickerId } from './stickers.ts';
 import { termsOf } from './tariffs.ts';
 
@@ -408,8 +408,8 @@ export const LAMPS = {
     colour: 'clear',
     price: 5,
     deed: 'dark',
-    on: { switch: (flare) => litLamps(flare.run).length <= 4 && flare.times(3) },
-    canWork: (run) => litLamps(run).length <= 4,
+    on: { switch: (flare) => litSockets(flare.run).length <= 4 && flare.times(3) },
+    canWork: (run) => litSockets(run).length <= 4,
   }),
 
   // Short lives.
@@ -836,7 +836,7 @@ export const LAMPS = {
     colour: 'rose',
     price: 4,
     deed: 'halfway',
-    on: { switch: (flare) => flare.amps(4 * litLamps(flare.run).length) },
+    on: { switch: (flare) => flare.amps(4 * litSockets(flare.run).length) },
   }),
   transformer: lamp({
     name: t('Transformer', 'Transformador'),
@@ -894,7 +894,11 @@ export const lampKind = (id: LampId): LampKind => LAMPS[id];
 export const isForSale = (id: LampId, tariff: number): boolean =>
   !PLAIN_LAMPS.includes(id) && (!lampKind(id).needsFreeCard || termsOf(tariff).firstCardIsFree);
 
-const litLamps = (run: Run): Lamp[] => run.sockets.filter((lamp): lamp is Lamp => !!lamp && !lamp.dark);
+/** Is there an x on its paper? */
+export const multiplies = (id: LampId): boolean => /\bx\d/.test(lampKind(id).text.en);
+
+/** The colour of a lamp counts until it goes out, also while she keeps her finger on it. */
+const colouredLamps = (run: Run): Lamp[] => run.sockets.filter((lamp): lamp is Lamp => !!lamp && !lamp.dark);
 
 const GLASS_COLOURS: readonly Colour[] = ['red', 'rose', 'mint', 'violet'];
 const isOfColour = (lamp: Lamp, colour: Colour): boolean =>
@@ -902,10 +906,12 @@ const isOfColour = (lamp: Lamp, colour: Colour): boolean =>
 
 /** How many of the four colours burn on the string. */
 export const coloursOnString = (run: Run): number =>
-  GLASS_COLOURS.filter((colour) => litLamps(run).some((lamp) => isOfColour(lamp, colour))).length;
+  GLASS_COLOURS.filter((colour) => colouredLamps(run).some((lamp) => isOfColour(lamp, colour))).length;
 
 const allColoursBurn = (run: Run): boolean => coloursOnString(run) === GLASS_COLOURS.length;
 
 /** How many lamps burn in the colour you have most of. */
 const mostCommonColour = (run: Run): number =>
-  Math.max(...GLASS_COLOURS.map((colour) => litLamps(run).filter((lamp) => isOfColour(lamp, colour)).length));
+  Math.max(
+    ...GLASS_COLOURS.map((colour) => colouredLamps(run).filter((lamp) => isOfColour(lamp, colour)).length),
+  );

@@ -19,6 +19,7 @@ import { askToCallItANight, callItANight, canCallItANight } from './pause/callit
 import { getComicReady, openHowItWorks } from './pause/howto.ts';
 import { standStill } from './pause/still.ts';
 import { toDoList } from './pause/todo.ts';
+import { whatIsNext } from './start/slip.ts';
 import './pause.css';
 
 /** One line that ends in front of her photo. */
@@ -141,17 +142,24 @@ class PauseSheet {
   }
 
   private giveUp(): Promise<void> {
-    const whatStays = isTheTryThatCounts(this.g.data) ? DAILY.thisOneCounts : PAUSE.whatStays;
-    return this.endTheRun([PAUSE.reallyGiveUp, PAUSE.endIt, PAUSE.goOn, whatStays], true);
+    const { g } = this;
+    const whatStays = isTheTryThatCounts(g.data) ? DAILY.thisOneCounts : PAUSE.whatStays;
+    return this.endTheRun([PAUSE.reallyGiveUp, PAUSE.endIt, PAUSE.goOn], g.tr(whatStays), true);
   }
 
   private goToBed(): Promise<void> {
-    const waits = isNewPictureWaiting(this.g, this.run) ? PAUSE.endingWaits : PAUSE.weekIsWon;
-    return this.endTheRun([PAUSE.reallyGoToBed, PAUSE.goodNight, PAUSE.goOn, waits], false);
+    return this.endTheRun([PAUSE.reallyGoToBed, PAUSE.goodNight, PAUSE.goOn], this.whatIsAhead(), false);
   }
 
-  private async endTheRun(words: readonly T[], danger: boolean): Promise<void> {
-    const [question, yes, no, sub] = words.map((text) => this.g.tr(text));
+  /** Nobody should find out afterwards that one more night would have been worth it. */
+  private whatIsAhead(): string {
+    const { g, run } = this;
+    if (run.justCards) return whatIsNext(g, run.night + 1);
+    return g.tr(isNewPictureWaiting(g, run) ? PAUSE.endingWaits : PAUSE.weekIsWon);
+  }
+
+  private async endTheRun(words: readonly T[], sub: string, danger: boolean): Promise<void> {
+    const [question, yes, no] = words.map((text) => this.g.tr(text));
     if (await ask(this.g, question, yes, no, { danger, sub })) this.leave('give up');
   }
 

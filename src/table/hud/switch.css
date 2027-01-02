@@ -123,6 +123,18 @@
 .tb-prize .next {
   opacity: 0.88;
 }
+/* So many things she says in her sleep. */
+.tb-prize em {
+  margin-left: 6px;
+  font-style: normal;
+  color: var(--cream);
+}
+.tb-prize .says {
+  width: 50px;
+  height: 45px;
+  margin: -4px 0 -4px -3px;
+  background: center / contain no-repeat;
+}
 .tb .jar {
   display: inline-block;
   width: 28px;

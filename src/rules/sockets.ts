@@ -1,6 +1,6 @@
 /** Small questions about the string of lamps. */
 import type { LampId } from './lamps.ts';
-import type { Lamp, Run } from './model.ts';
+import type { Lamp, Order, Run } from './model.ts';
 import { isTonight } from './houserules.ts';
 
 /** The lamp in this socket, if it burns and works tonight. */
@@ -41,7 +41,20 @@ export const timesLit = (run: Run, id: LampId): number =>
 
 export const isLit = (run: Run, id: LampId): boolean => timesLit(run, id) > 0;
 
-export const darkSockets = (run: Run): number => run.sockets.filter((lamp) => !lamp || lamp.dark).length;
-
+/** The lamp that she keeps her finger on is as good as dark. */
 export const litSockets = (run: Run): number[] =>
-  run.sockets.flatMap((lamp, socket) => (lamp && !lamp.dark ? [socket] : []));
+  run.sockets.flatMap((_, socket) => (workingLamp(run, socket) ? [socket] : []));
+
+export const darkSockets = (run: Run): number => run.sockets.length - litSockets(run).length;
+
+/**
+ * The string if this lamp moves to another socket. If somebody hangs there already, they move on by one, towards the
+ * place that has become free, and so do their neighbours, until everybody has room.
+ */
+export function orderWith(sockets: readonly (Lamp | null)[], from: number, to: number): Order {
+  const order = sockets.map((lamp, socket) => (lamp ? socket : null));
+  let moving = order[from];
+  order[from] = null;
+  for (let at = to; moving !== null; at += Math.sign(from - to)) [order[at], moving] = [moving, order[at]];
+  return order;
+}

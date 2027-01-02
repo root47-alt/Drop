@@ -21,11 +21,15 @@
   font-size: max(28px, 34px * var(--text, 1));
   line-height: 1.02;
 }
-.gl-goal > span {
+/* The number stands at the end of the line. Where there is no room for that, a page lets it follow the last word. */
+.gl-words {
+  display: contents;
+}
+.gl-goal span {
   flex: 1;
   text-wrap: pretty;
 }
-.gl-goal > b {
+.gl-goal b {
   flex: none;
   max-width: 150px;
   color: #d9155a;
@@ -37,7 +41,7 @@
   flex: none;
 }
 /* What is done steps back. The thing that it brought does not. */
-.gl-goal.done > span {
+.gl-goal.done span {
   color: #7a6d8c;
 }
 .fr-tick {

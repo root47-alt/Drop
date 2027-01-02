@@ -1,7 +1,7 @@
 /** What you see and hear for everything that can be done at the counter. The rules are through with it by then: nobody decides anything here. */
 import type { LampForSale } from '../../content/watt.ts';
 import { kissPrice } from '../../rules/kisses.ts';
-import type { Choice, Run } from '../../rules/model.ts';
+import type { Choice, Order, Run } from '../../rules/model.ts';
 import { fusePrice } from '../../rules/shop.ts';
 import type { Counter } from './counter.ts';
 import type { Flying } from './flights.ts';
@@ -16,8 +16,8 @@ export function showDeal(counter: Counter, choice: Choice, before: Run, from?: F
       return showLamp(counter, before, choice.offer, choice.socket);
     case 'sell':
       return showSale(counter, before, choice.socket, from);
-    case 'swap':
-      return counter.mine.glide(choice.from, choice.to);
+    case 'arrange':
+      return showOrder(counter, choice.order);
     case 'reroll':
       return showOthers(counter, before);
     case 'buy trick':
@@ -36,6 +36,12 @@ export function showDeal(counter: Counter, choice: Choice, before: Run, from?: F
 function pay({ pockets, run, table }: Counter, before: Run): void {
   pockets.purse.pay(before.dust - run.dust, SLOT);
   table.sounds.buy();
+}
+
+/** The others make room for the lamp in your hand. */
+function showOrder({ mine, hand, table }: Counter, order: Order): void {
+  mine.glide(order);
+  if (hand.socket !== null) table.sounds.makeRoom(hand.socket);
 }
 
 /** A new lamp flies up to your string and is screwed in. */

@@ -85,4 +85,26 @@ export const EXPLAIN = {
     'This sends {watts} to her head, and the round is over.',
     'Esto manda {watts} a su cabeza, y se acaba la ronda.',
   ),
+  /**
+   * The same, if that is enough light for tonight. With just cards she says nothing in her sleep, and after the last night
+   * of the week dust is worth nothing.
+   */
+  enough: {
+    dustOnly: t(
+      'This sends {watts} to her head, and she falls asleep: {dust} dust for you.',
+      'Esto manda {watts} a su cabeza y se queda dormida: {dust} de polvo para ti.',
+    ),
+    dustAndOneThing: t(
+      'This sends {watts} to her head, and she falls asleep: {dust} dust for you, and one thing she says in her sleep.',
+      'Esto manda {watts} a su cabeza y se queda dormida: {dust} de polvo para ti, y una cosa que dice dormida.',
+    ),
+    dustAndThings: t(
+      'This sends {watts} to her head, and she falls asleep: {dust} dust for you, and {n} things she says in her sleep.',
+      'Esto manda {watts} a su cabeza y se queda dormida: {dust} de polvo para ti, y {n} cosas que dice dormida.',
+    ),
+    theWeek: t(
+      'This sends {watts} to her head. She falls asleep, and you win the week!',
+      'Esto manda {watts} a su cabeza. ¡Se queda dormida y ganas la semana!',
+    ),
+  },
 };

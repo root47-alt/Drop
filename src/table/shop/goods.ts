@@ -9,6 +9,7 @@ import type { Run } from '../../rules/model.ts';
 import { canCarryMore, fusePrice, MOST_FUSES, rerollPrice } from '../../rules/shop.ts';
 import { stickerKind } from '../../rules/stickers.ts';
 import { trickKind } from '../../rules/tricks.ts';
+import { writeSmaller } from '../frame/writesmaller.ts';
 import { stickerUrl } from '../stickerart.ts';
 import { trickUrl } from '../trickart.ts';
 import { glassBell, spareFuse } from './drawings.ts';
@@ -19,6 +20,9 @@ import { inColours, onPaper } from './paper.ts';
 import { PriceTag } from './pricetag.ts';
 import { ribbon } from './ribbon.ts';
 import './goods.css';
+
+/** A taller paper would push the thing and its price up behind the lamps. */
+const TALLEST_PAPER = 272;
 
 export type GoodName = 'trick' | 'sticker' | 'fuse' | 'others' | 'kiss';
 
@@ -174,6 +178,7 @@ export class Good {
       ...(problem ? [h('p.sp-problem', null, problem)] : []),
       ...(forTheList && !problem ? [listLine(forTheList)] : []),
     );
+    writeSmaller(this.paper, () => this.paper.offsetHeight <= TALLEST_PAPER);
     onPaper(this.paper, this.seed);
     if (isAnotherThing) this.wrap(isFresh);
     if (isAnotherThing) this.popUp();
