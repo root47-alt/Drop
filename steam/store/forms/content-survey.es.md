@@ -111,7 +111,7 @@ Leído el 28 de diciembre de 2026 en la carpeta `src/content`, donde están todo
 **Peligro, en broma**
 - nights/week.ts · "Un rayo. Lo esperó en la azotea con los brazos arriba."
 - nights/week.ts · Un cohete: "Trae las cejas un poco más cortas que ayer."
-- nights/week.ts · En la farmacia: "Le dieron una receta. Dice: menos luz."
+- nights/week.ts · En la farmacia: "Le dieron una receta. Según ella dice: más luz."
 - barks/told.ts · "Ándale, mi cielo. Ahora toca la ESTUFA." (cuando ya tomaste la carta mala)
 - endinglines.ts · Final BZZT, después de muchísima luz: "¡BZZT! ¡Mami quedó TOSTADA!" Brilla y está bien.
 - endinglines.ts · Final EJEMPLAR: un museo le manda una polilla chiquita detrás de un vidrio. La ofende la etiqueta, POLILLA DE LA ROPA.
@@ -135,7 +135,7 @@ Leído el 28 de diciembre de 2026 en la carpeta `src/content`, donde están todo
 - nights/week.ts · "Le suenan monedas en los bolsillos. No son suyas."
 - nights/week.ts · "En el pasillo hay una maleta. Iba para Lima."
 - nights/week.ts · "Lo compró todo. Pagó con hojas."
-- barks/bargains.ts · Puedes pagarle polvo a una parte de ella para que diga más: "¿Polvo por debajo de la MESA? Mami lo vio."
+- barks/bargains.ts · Puedes pagarle polvo a una parte de ella para que diga más: "¿Pagos por debajo de la MESA? Mami lo vio."
 
 **Suerte y apuestas, en broma**
 - table.ts · "¡Premio mayor!" Te quedaste con las seis imágenes, los amperes se duplican.

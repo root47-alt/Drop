@@ -50,7 +50,7 @@ Es la que más suena a ella, pero las cartas aparecen tarde, y mucha gente no le
 
 **Español, 292 caracteres**
 
-> Ábrele la ventana a Lumi: 26 años, polilla, viene por las lámparas. Tú vienes en el paquete. Dice que es Mami, reparte las cartas y miente con cuatro partes del cuerpo. Cada mentira que atrapas le da más fuerza a tu luz. Dice que nadie la ha mareado NUNCA. Un juego de cartas, watts y labial.
+> Ábrele la ventana a Lumi: 26 años, polilla, viene por las lámparas. Tú vienes con ellas. Dice que es Mami, reparte las cartas y miente con cuatro partes del cuerpo. Cada mentira que atrapas le da más fuerza a tu luz. Dice que nadie la ha mareado NUNCA. Un juego de cartas, watts y labial.
 
 ---
 

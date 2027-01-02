@@ -109,7 +109,7 @@ Read on 28 December 2026 in the folder `src/content`, where all texts of the gam
 **Danger, played as a joke**
 - nights/week.ts · "Lightning. She waited on the roof with her arms up."
 - nights/week.ts · A rocket: "Her eyebrows are a little shorter than yesterday."
-- nights/week.ts · At the pharmacy: "They gave her a prescription. It says: less light."
+- nights/week.ts · At the pharmacy: "They gave her a prescription. She says it says: more light."
 - barks/told.ts · "Go on, sweetie. Touch the STOVE next." (after you took the bad card)
 - endinglines.ts · Ending BZZT, after far too much light: "BZZT! Mommy's TOAST!" She glows and is fine.
 - endinglines.ts · Ending SPECIMEN: a museum sends her a small moth behind glass. She is offended by the label, CLOTHES MOTH.
@@ -133,7 +133,7 @@ Read on 28 December 2026 in the folder `src/content`, where all texts of the gam
 - nights/week.ts · "Her pockets rattle with coins. They are not hers."
 - nights/week.ts · "There is a suitcase in the hall. It was going to Lima."
 - nights/week.ts · "She has bought everything. She paid with leaves."
-- barks/bargains.ts · You can pay a part of her with dust, so that it says more: "Dust, under the TABLE? Mommy saw that."
+- barks/bargains.ts · You can pay a part of her with dust, so that it says more: "Paying under the TABLE? Mommy saw that."
 
 **Stakes and chance**
 - table.ts · "Jackpot!" All six pictures are yours, the amps double.
