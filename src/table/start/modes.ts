@@ -32,8 +32,13 @@ export class ModeTags {
       week: tag('week', JUST_CARDS.week, 0),
       'just cards': tag('just cards', JUST_CARDS.name, 1),
     };
-    if (!this.mayPlayJustCards) this.tags['just cards'].append(padlock());
-    this.el.append(cap('prev'), this.tags.week, this.tags['just cards'], cap('next'));
+    const { week, 'just cards': justCards } = this.tags;
+    if (this.mayPlayJustCards) {
+      this.el.append(cap('prev'), week, justCards, cap('next'));
+    } else {
+      justCards.append(padlock());
+      this.el.append(week, justCards);
+    }
   }
 
   /** The chosen one is white and hangs lower. */
