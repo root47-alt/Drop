@@ -48,8 +48,9 @@ interface Parts<Picture> {
   /** All of her with folded arms. `front` is the part of them that lies on the table, in front of its edge. */
   arms: Picture;
   front: Picture;
-  /** All of her with a few cards of her own, for when she hangs from the ceiling. */
+  /** All of her with a few cards of her own, for when she hangs from the ceiling. `falls` is her long hair behind that. */
   fan: Picture;
+  falls: Picture;
   /** Her arms on the table around a fan of cards: all of them behind it, forearms and hands once more before it. */
   cardsL: Picture;
   cardsR: Picture;
@@ -126,6 +127,8 @@ const BODY: Record<Body, Seat & { pitch: number }> = {
 const DUCKED = 60;
 /** When she sits up she comes from so far (units) behind the table. */
 const SITS_UP_FROM = 46;
+/** Her long hair swings around this point, the middle of her head, when she hangs upside down. */
+const UNDER_HER_HAIR = { x: 570, y: 296 } as const;
 /** Where the far edge of the table crosses her drawing. */
 const TABLE_EDGE = 688;
 /** How bright the line around her arms is in the dark. 1 is as bright as the one around her hair. */
@@ -725,6 +728,7 @@ export class Lumi {
     const m = this.matrix(cam);
     this.paintFace();
     this.drawWings(m);
+    if (this.hang) this.drawFallingHair(m);
     this.drawAntennae(m);
     this.drawTrunk(m);
     this.drawFace(m);
@@ -798,6 +802,14 @@ export class Lumi {
     else if (handsNow === 'none') this.piece(tex[lap], rig[lap], m);
     else return this.piece(tex.arms, rig.arms, m);
     this.piece(tex.arms, rig.arms, m, { rows: CUT_ROW }); // the upper picture hides the seam and the light on it
+  }
+
+  /** Upside down her long hair falls off her shoulders, and it swings a little after her. */
+  private drawFallingHair(m: Mat): void {
+    const { tex, rig, t, bx } = this;
+    const turn = 0.014 * Math.sin(t * 1.25) + 0.008 * Math.sin(t * 2.1 + 1) - bx.v * 0.0004;
+    const { x, y } = UNDER_HER_HAIR;
+    this.piece(tex.falls, rig.falls, mul(m, place(x, y, turn, 1, 1, x, y)));
   }
 
   private drawFace(m: Mat): void {
