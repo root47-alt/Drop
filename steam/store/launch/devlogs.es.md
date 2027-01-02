@@ -56,7 +56,7 @@ Cuando una parte gasta su última mentira, recupera todas sus mentiras y verdade
 
 Ella lo dice así: "Se me acabó la VERDAD. A cualquiera le pasa."
 
-¿Vale la pena contar? Hay un programita que juega solo, para revisar las reglas. Una de sus versiones toma cualquier carta, compra cualquier lámpara y nunca la mira a ella. Jugó la semana 200 veces. No ganó ninguna, y nunca vio la séptima noche.
+¿Vale la pena contar? Hay un programita que juega solo, para revisar las reglas. Una de sus versiones toma cualquier carta, compra cualquier lámpara y nunca la mira a ella. Jugó la semana 200 veces. No ganó ninguna.
 
 No tienes que contar desde el primer minuto. En tu primera noche de todas, su boca no hace más que mentir. Puedes empezar por ahí.
 
@@ -104,7 +104,7 @@ Mientras tanto, una pregunta: ¿qué lámpara está prendida en tu cuarto ahora 
 
 ## Si cambia el juego
 
-Dos cosas de aquí se probaron el 28 de diciembre de 2026. Si cambian las reglas, pruébalas otra vez:
+Dos cosas de aquí se probaron el 2 de enero de 2027. Si cambian las reglas, pruébalas otra vez:
 
 - El programa del diario 2: `node tools/run/measure.ts 200 blind`
 - La noche del diario 3: la dirección 4 al final de [`../art/screenshots.es.md`](../art/screenshots.es.md)

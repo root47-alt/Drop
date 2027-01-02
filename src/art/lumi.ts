@@ -115,6 +115,8 @@ const BODY: Record<Body, Seat & { pitch: number }> = {
 const DUCKED = 60;
 /** Where the far edge of the table crosses her drawing. */
 const TABLE_EDGE = 688;
+/** How bright the line around her arms is in the dark. 1 is as bright as the one around her hair. */
+const BRIGHT_EDGE = 0.75;
 
 export interface LumiLight {
   /** 0 dark, 1 fully lit. */
@@ -160,6 +162,9 @@ interface PieceLook {
   isRaised?: boolean;
   /** All of it is above the table: the arm comes up in one piece. */
   isAboveTheTable?: boolean;
+  /** It is drawn after the table and lies on it. `edge`: how bright the line around it is. Then only what lies below the edge of the table is drawn. */
+  isOnTheTable?: boolean;
+  edge?: number;
   /** So far (units) her shoulders have sunk behind the table, and with them what her arms show above its edge. */
   sunk?: number;
 }
@@ -668,6 +673,19 @@ export class Lumi {
     };
   }
 
+  /** 1 when there is no light at all. At the card table there is always a little, also after the Blackout: that is 0. */
+  private get darkness(): number {
+    return 1 - smooth(0.02, 0.09, this.light.lit);
+  }
+
+  /** In the dark the whole arm is as black as the sleeve. Otherwise her hands would have the colour of the table, and her sleeves would end in nothing. */
+  private lookOnTheTable(edge: number): ReturnType<Lumi['look']> {
+    const look = this.look(0, edge);
+    look.flat.k = lerp(look.flat.k, 1, this.darkness);
+    for (const light of look.rims) light.hard = true;
+    return look;
+  }
+
   // ---------------------------------------------------------------- drawing
   /** Wings, antennae, body and face. The scene draws the table and the cards after this, and her arms on it: see below. */
   draw(cam: Mat): void {
@@ -807,12 +825,23 @@ export class Lumi {
 
   /** Lays a cut-out over the body, bent as the body is bent. */
   private piece(tex: Tex, piece: Piece, m: Mat, how: PieceLook = {}): void {
-    const { rim = 1, rows = Infinity, gesture, isRaised, isAboveTheTable, sunk = 0 } = how;
+    const {
+      rim = 1,
+      rows = Infinity,
+      gesture,
+      isRaised,
+      isAboveTheTable,
+      isOnTheTable,
+      edge = 0,
+      sunk = 0,
+    } = how;
     const mesh = this.bodyMesh;
     const lowest = Math.min(1, rows / mesh.rows) * mesh.h;
+    const row = piece.h / mesh.rows;
+    const highest = edge ? Math.ceil((TABLE_EDGE - piece.y) / row) * (mesh.h / mesh.rows) : 0;
     mesh.deform((x, y, to) => {
       const X = piece.x + x * (piece.w / mesh.w);
-      const Y = piece.y + Math.min(y, lowest) * (piece.h / mesh.h);
+      const Y = piece.y + Math.max(highest, Math.min(y, lowest)) * (piece.h / mesh.h);
       this.warp(X, Y, to);
       if (gesture) {
         if (isRaised) live(gesture, this.since, this.talkNow, X, Y, to);
@@ -820,8 +849,8 @@ export class Lumi {
       }
       if (sunk && to.y < TABLE_EDGE) to.y = Math.min(to.y + sunk, TABLE_EDGE);
     });
-    const look = this.look(0, rim);
-    if (rim !== 1 && !gesture) look.vivid = 0;
+    const look = isOnTheTable ? this.lookOnTheTable(edge) : this.look(0, rim);
+    if ((rim !== 1 || isOnTheTable) && !gesture) look.vivid = 0;
     if (isAboveTheTable) for (const light of look.rims) light.hard = true;
     this.g.mesh(tex, mesh, m, look);
   }
@@ -832,11 +861,18 @@ export class Lumi {
     if (this.showNow < 0.01 || this.hang || this.hasDucked) return;
     const { act, tex, rig, handsNow } = this;
     const sunk = this.body === 'flop' ? Math.max(0, this.by.x - this.seat.y) : 0;
-    const how = { rim: 0, gesture: act?.gesture, isRaised: true, sunk };
+    const how = { gesture: act?.gesture, isRaised: true, sunk };
     const m = this.armsLieAt(cam);
     if (act) {
-      if (act.tex.front && act.pieces.front) this.piece(act.tex.front, act.pieces.front, m, how);
-    } else if (handsNow === 'arms' || isGesture(handsNow)) this.piece(tex.front, rig.front, m, how);
+      if (act.tex.front && act.pieces.front) this.lay(act.tex.front, act.pieces.front, m, how);
+    } else if (handsNow === 'arms' || isGesture(handsNow)) this.lay(tex.front, rig.front, m, how);
+  }
+
+  /** Lays a cut-out on the table. In the dark it gets the line of light that her hair has. */
+  private lay(tex: Tex, piece: Piece, m: Mat, how: PieceLook = {}): void {
+    const onTheTable = { ...how, isOnTheTable: true };
+    this.piece(tex, piece, m, onTheTable);
+    if (this.darkness > 0) this.piece(tex, piece, m, { ...onTheTable, edge: BRIGHT_EDGE * this.darkness });
   }
 
   /** A lamp that dangles from her hand hangs in front of the table. */
@@ -857,7 +893,7 @@ export class Lumi {
       const outwards = side ? 1 : -1;
       const aside = outwards * (FROM_THE_CORNERS * apartNow - TO_THE_MIDDLE * away[1 - side]);
       const m = mul(this.armsLieAt(cam), place(aside, 0));
-      this.piece(this.tex[name], this.rig[name], m, { rim: 0 });
+      this.lay(this.tex[name], this.rig[name], m);
     });
   }
 

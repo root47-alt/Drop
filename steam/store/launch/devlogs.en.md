@@ -56,7 +56,7 @@ When a part has used its last lie, it takes all of its lies and truths back. So 
 
 She puts it like this: "I ran out of TRUTH. It happens to everybody."
 
-Is it worth counting? There is a small program that plays the game by itself, to check the rules. One version of it takes any card, buys any lamp and never looks at her. It has played the week 200 times. It has won none of them, and it has never seen the seventh night.
+Is it worth counting? There is a small program that plays the game by itself, to check the rules. One version of it takes any card, buys any lamp and never looks at her. It has played the week 200 times. It has won none of them.
 
 You do not have to count from the first minute. On your very first night her mouth does nothing but lie. You can begin with that.
 
@@ -104,10 +104,10 @@ One question until then: which lamp is on in your room while you read this? Lumi
 
 ## If the game changes
 
-Two things here were tried out on 28 December 2026. Try them again if the rules change:
+Two things here were tried out on 2 January 2027. Try them again if the rules change:
 
 - The program in devlog 2: `node tools/run/measure.ts 200 blind`
-- The evening in devlog 3: address 4 at the end of [`../art/screenshots.en.md`](../art/screenshots.en.md)
+- The evening in devlog 3: `node tools/trailer/seek/night.ts 19804 19804 4 toast,rose,mirror,disco,lava,moon,siren,chandelier`. To look at it: address 4 at the end of [`../art/screenshots.en.md`](../art/screenshots.en.md)
 
 Her three sentences come from `src/content/barks/nerve.ts` (the notebook, the truth) and `many.ts` (the four liars). If they change there, change them here.
 

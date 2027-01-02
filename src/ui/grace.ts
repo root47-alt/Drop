@@ -8,20 +8,25 @@
  * for what is on the screen. A mouse has to be aimed, so a click counts much sooner.
  */
 import type { Input } from '../engine/input.ts';
+import type { Pt } from '../engine/stage.ts';
 
 const KEYS_MS = 500;
 /** Two presses that follow each other faster than this are not two decisions. */
 const HAMMERING_MS = 350;
 const AT_MOST_MS = 2000;
 const CLICK_MS = 140;
+/** A mouse that has gone so far (pixels of the stage) since then is aiming at something. */
+const AIMED = 60;
 
 export class Grace {
   private keysFrom = 0;
   private keysAtLatest = 0;
   private clicksFrom = 0;
+  /** Where the mouse was when it began. Null: it does not matter whether it has moved. */
+  private rested: Pt | null = null;
 
   constructor(
-    private readonly input: Pick<Input, 'mode'>,
+    private readonly input: Pick<Input, 'mode' | 'p'>,
     private readonly clock = (): number => performance.now(),
   ) {
     this.begin();
@@ -30,17 +35,31 @@ export class Grace {
   /** Something new is on the screen. `atLeast`: it needs so many milliseconds to be seen, also with a mouse. */
   begin(atLeast = 0): void {
     const now = this.clock();
+    this.rested = null;
     this.keysFrom = now + Math.max(KEYS_MS, atLeast);
     this.keysAtLatest = Math.max(this.keysFrom, now + AT_MOST_MS);
     this.clicksFrom = now + Math.max(CLICK_MS, atLeast);
   }
 
+  /** The same, for somebody who perhaps knows already what they want: as soon as the mouse goes there, its click counts. */
+  beginUntilAimed(atLeast: number): void {
+    this.begin(atLeast);
+    if (this.input.mode === 'mouse') this.rested = { ...this.input.p };
+  }
+
   /** Does the press of this moment count? */
   counts(): boolean {
     const now = this.clock();
-    if (this.input.mode !== 'keys') return now >= this.clicksFrom;
+    if (this.input.mode !== 'keys') return now >= this.clicksFrom || this.hasAimed;
     if (now >= this.keysFrom) return true;
     this.keysFrom = Math.min(this.keysAtLatest, Math.max(this.keysFrom, now + HAMMERING_MS));
     return false;
+  }
+
+  private get hasAimed(): boolean {
+    const { rested, input } = this;
+    return (
+      !!rested && input.mode === 'mouse' && Math.hypot(input.p.x - rested.x, input.p.y - rested.y) > AIMED
+    );
   }
 }

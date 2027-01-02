@@ -135,7 +135,7 @@ export class Counter {
     this.watt.welcomes();
     this.grace.begin(Infinity); // no press counts before the counter stands
     await this.room.turnOn(this.el, ...(isTheTableEmpty ? [hud.pockets.el] : []));
-    this.grace.begin(FIRST_LOOK_MS);
+    this.grace.beginUntilAimed(FIRST_LOOK_MS);
   }
 
   /** Waits until you go. Everything else that you choose happens at once, while you stay. */
@@ -171,7 +171,7 @@ export class Counter {
     void this.table.perform(choice);
     showDeal(this, choice, before, from);
     this.refresh();
-    if (!NOTHING_NEW.includes(choice.do)) this.grace.begin(A_LOOK_MS);
+    if (!NOTHING_NEW.includes(choice.do)) this.grace.beginUntilAimed(A_LOOK_MS);
   }
 
   /** Brings prices, papers and lamps up to date. */

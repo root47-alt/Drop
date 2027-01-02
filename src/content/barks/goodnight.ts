@@ -58,7 +58,7 @@ export const stillSober: Barks = {
   ],
   giggly: [
     {
-      say: t('HA! Still up! ...Which way is UP?', '¡JA! ¡Sigo arriba! ...¿Dónde es ARRIBA?'),
+      say: t('HA! Still up! ...Which way is UP?', '¡JA! ¡Sigo en pie! ...¿En cuál PIE?'),
       pose: { ...AMAZED, hands: 'dangle' },
     },
     {

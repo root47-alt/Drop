@@ -6,12 +6,14 @@ import { Grace } from '../src/ui/grace.ts';
 /** A grace that has just begun, on a clock that only moves when it is told to. */
 function begun(mode: Mode) {
   const time = { now: 0 };
-  const grace = new Grace({ mode }, () => time.now);
+  const p = { x: 500, y: 500 };
+  const grace = new Grace({ mode, p }, () => time.now);
   const pressAt = (ms: number): boolean => {
     time.now = ms;
     return grace.counts();
   };
-  return { grace, pressAt };
+  const moveTo = (x: number, y: number): void => void Object.assign(p, { x, y });
+  return { grace, pressAt, moveTo };
 }
 
 describe('the grace after something new', () => {
@@ -55,6 +57,34 @@ describe('the grace after something new', () => {
     expect(pressAt(600)).toBe(true);
     grace.begin();
     expect(pressAt(700)).toBe(false);
+  });
+
+  it('can end early for a mouse that goes somewhere, but not for one that rests', () => {
+    const { grace, pressAt, moveTo } = begun('mouse');
+    grace.beginUntilAimed(900);
+    expect(pressAt(300)).toBe(false);
+    moveTo(530, 500);
+    expect(pressAt(310)).toBe(false);
+    moveTo(800, 400);
+    expect(pressAt(320)).toBe(true);
+  });
+
+  it('means it otherwise: then moving the mouse helps nobody', () => {
+    const { grace, pressAt, moveTo } = begun('mouse');
+    grace.beginUntilAimed(900);
+    grace.begin(700);
+    moveTo(800, 400);
+    expect(pressAt(600)).toBe(false);
+  });
+
+  it('does not end early for keys, nor for a finger', () => {
+    for (const mode of ['keys', 'touch'] as const) {
+      const { grace, pressAt, moveTo } = begun(mode);
+      grace.beginUntilAimed(900);
+      moveTo(800, 400);
+      expect(pressAt(600)).toBe(false);
+      expect(pressAt(1300)).toBe(true);
+    }
   });
 
   it('lasts longer for something that takes a while to be seen', () => {
