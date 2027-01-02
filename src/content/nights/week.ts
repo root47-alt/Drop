@@ -181,6 +181,42 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'Mami ya se sabe toda la letra.~ Son DOS palabras.',
       ),
     },
+    {
+      training: t(
+        'A bicycle light. It went all over town.',
+        'La luz de una bicicleta. Recorrió toda la ciudad.',
+      ),
+      arrival: t(
+        'There are leaves from six different parks on your stairs.',
+        'En tu escalera hay hojas de seis parques.',
+      ),
+      hello: t(
+        'Mommy rode all over town.~ She never touched a PEDAL.',
+        'Mami paseó por toda la ciudad.~ No tocó ni un PEDAL.',
+      ),
+    },
+    {
+      training: t('The sign of a bakery. It said OPEN.', 'El letrero de una panadería. Decía ABIERTO.'),
+      arrival: t(
+        'Ten fresh rolls are lying on your doormat. Nobody ordered any.',
+        'En tu tapete hay diez panes recién hechos. Nadie los pidió.',
+      ),
+      hello: t(
+        'It said OPEN all day.~ Mommy never found the LID.',
+        'Todo el día dijo ABIERTO.~ Mami nunca le encontró la TAPA.',
+      ),
+    },
+    {
+      training: t('A traffic light on an empty corner.', 'Un semáforo en una esquina vacía.'),
+      arrival: t(
+        'Downstairs three cars are waiting. Nobody knows for what.',
+        'Allá abajo hay tres autos esperando. Nadie sabe qué.',
+      ),
+      hello: t(
+        'It turned red when it saw Mommy.~ She has that EFFECT.',
+        'Se puso rojo cuando vio a Mami.~ Es que causa ese EFECTO.',
+      ),
+    },
   ],
   // ---- night 3
   [
@@ -245,6 +281,45 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'Mami se colgó de la manecilla.~ Todos llegaron TARDE.',
       ),
     },
+    {
+      training: t(
+        'The bowling alley. The lamp above the pins.',
+        'El boliche. La lámpara que alumbra los pinos.',
+      ),
+      arrival: t(
+        'There is a bowling pin in your kitchen. It looks relieved.',
+        'En tu cocina hay un pino de boliche. Se ve aliviado.',
+      ),
+      hello: t(
+        'Mommy knocked over all ten.~ From the WRONG side.',
+        'Mami tumbó los diez.~ Desde el lado EQUIVOCADO.',
+      ),
+    },
+    {
+      training: t('The laundromat. Twelve round windows.', 'La lavandería. Doce ventanitas redondas.'),
+      arrival: t(
+        'One of your socks is back. It does not say where it was.',
+        'Regresó uno de tus calcetines. No dice dónde andaba.',
+      ),
+      hello: t(
+        'Mommy watched twelve shows at once.~ All about SOCKS.',
+        'Mami vio doce programas a la vez.~ Todos de CALCETINES.',
+      ),
+    },
+    {
+      training: t(
+        'The frozen food aisle. Forty doors, forty lamps.',
+        'El pasillo de congelados. Cuarenta puertas, cuarenta lámparas.',
+      ),
+      arrival: t(
+        'There is a frozen pizza in your mailbox. It has a stamp on it.',
+        'En tu buzón hay una pizza congelada. Trae estampilla.',
+      ),
+      hello: t(
+        'Everything in there is frozen.~ Now even the CUSTOMERS.',
+        'Ahí todo está congelado.~ Ahora hasta los CLIENTES.',
+      ),
+    },
   ],
   // ---- night 4
   [
@@ -306,6 +381,48 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'Le preguntaron dónde le duele. Mami dijo que los MARTES.',
       ),
     },
+    {
+      training: t(
+        'A bingo hall. The big board with the numbers.',
+        'Un salón de bingo. El tablero grande de los números.',
+      ),
+      arrival: t(
+        'She keeps calling out numbers. Somebody upstairs has three of them.',
+        'Canta números todo el tiempo. Arriba alguien ya lleva tres.',
+      ),
+      hello: t(
+        'Mommy shouted BINGO nine times.~ She just likes the WORD.',
+        'Mami gritó BINGO nueve veces.~ Es que le gusta la PALABRA.',
+      ),
+    },
+    {
+      training: t(
+        'The museum. The small lights above the paintings.',
+        'El museo. Las lucecitas que alumbran los cuadros.',
+      ),
+      arrival: t(
+        'Far away an alarm is ringing. She says it is nothing.',
+        'A lo lejos suena una alarma. Ella dice que no es nada.',
+      ),
+      hello: t(
+        'Two people studied Mommy.~ They say she stands for AUTUMN.',
+        'Dos personas estudiaron a Mami.~ Dicen que representa el OTOÑO.',
+      ),
+    },
+    {
+      training: t(
+        'A wedding. Four hundred little lights in one tree.',
+        'Una boda. Cuatrocientas lucecitas en un solo árbol.',
+      ),
+      arrival: t(
+        'There is rice in the hall. Somebody has married somebody.',
+        'En el pasillo hay arroz. Alguien se casó con alguien.',
+      ),
+      hello: t(
+        'Mommy caught the bouquet.~ Nobody had THROWN it.',
+        'Mami atrapó el ramo.~ Nadie lo había LANZADO.',
+      ),
+    },
   ],
   // ---- night 5
   [
@@ -364,6 +481,42 @@ export const WEEK: readonly (readonly NightText[])[] = [
       arrival: t('She has bought everything. She paid with leaves.', 'Lo compró todo. Pagó con hojas.'),
       hello: t('Mommy haggled like a tiger.~ She paid DOUBLE.', 'Mami regateó como fiera.~ Pagó el DOBLE.'),
     },
+    {
+      training: t('The fountain downtown. It changes colors.', 'La fuente del centro. Cambia de color.'),
+      arrival: t(
+        'There are wet coins on your stairs. She says that is forty wishes.',
+        'En tu escalera hay monedas mojadas. Dice que son cuarenta deseos.',
+      ),
+      hello: t(
+        'Mommy read every wish.~ Half of them are about PARKING.',
+        'Mami leyó todos los deseos.~ La mitad piden ESTACIONAMIENTO.',
+      ),
+    },
+    {
+      training: t(
+        'The night train. Two hundred windows, all of them lit.',
+        'El tren nocturno. Doscientas ventanas, todas con luz.',
+      ),
+      arrival: t(
+        'There is a conductor downstairs. He would like to see a ticket.',
+        'Abajo está el revisor. Quiere ver un boleto.',
+      ),
+      hello: t(
+        'Mommy beat the night train.~ It had to stop for PEOPLE.',
+        'Mami le ganó al tren nocturno.~ Él tenía que recoger GENTE.',
+      ),
+    },
+    {
+      training: t(
+        'An office tower. Everybody had gone home, except the lights.',
+        'Una torre de oficinas. Todos se habían ido, menos las luces.',
+      ),
+      arrival: t(
+        'She has been promoted twice. There is a potted plant in your hall.',
+        'Ya la ascendieron dos veces. En tu pasillo hay una planta.',
+      ),
+      hello: t('Mommy works there now.~ Nobody knows as WHAT.', 'Mami ya trabaja ahí.~ Nadie sabe de QUÉ.'),
+    },
   ],
   // ---- night 6
   [
@@ -406,6 +559,45 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'Afuera hay una gaviota. Dice que viene con ella.',
       ),
       hello: t('Mommy waved at a ship.~ It PARKED.', 'Mami saludó a un barco.~ Se ESTACIONÓ.'),
+    },
+    {
+      training: t(
+        'The northern lights. They started when she sat down.',
+        'La aurora boreal. Empezó cuando ella se sentó.',
+      ),
+      arrival: t(
+        'There is a snowball in your freezer. It has a name.',
+        'En tu congelador hay una bola de nieve. Tiene nombre.',
+      ),
+      hello: t(
+        'Green with a little pink.~ They COPIED Mommy.',
+        'Verde con un poco de rosa.~ Le COPIARON a Mami.',
+      ),
+    },
+    {
+      training: t('A bridge. Nine hundred and four lamps.', 'Un puente. Novecientas cuatro lámparas.'),
+      arrival: t(
+        'She is still counting. She is at six hundred and twelve.',
+        'Todavía va contando. Va en seiscientas doce.',
+      ),
+      hello: t(
+        'Six hundred and thirteen... Oh! Were we PLAYING?',
+        'Seiscientas trece... ¡Ah! ¿Estábamos JUGANDO?',
+      ),
+    },
+    {
+      training: t(
+        'A telescope. All the stars come out at the small end.',
+        'Un telescopio. Todas las estrellas salen por el lado chiquito.',
+      ),
+      arrival: t(
+        'On the radio they talk about a new planet. It has antennae.',
+        'En la radio hablan de un planeta nuevo. Tiene antenas.',
+      ),
+      hello: t(
+        'They named a planet after Mommy.~ Then they wiped the LENS.',
+        'A un planeta le pusieron Mami.~ Luego limpiaron el LENTE.',
+      ),
     },
   ],
   // ---- night 7
@@ -464,6 +656,48 @@ export const WEEK: readonly (readonly NightText[])[] = [
       hello: t(
         'Mommy did the whole countdown. And it left WITHOUT her.',
         'Mami hizo toda la cuenta regresiva. Y se fue SIN ella.',
+      ),
+    },
+    {
+      training: t(
+        'A comet. It comes by every seventy-six years.',
+        'Un cometa. Pasa cada setenta y seis años.',
+      ),
+      arrival: t(
+        'There is ice on your light switch. It is older than the moon.',
+        'Tu interruptor tiene hielo. Es más viejo que la luna.',
+      ),
+      hello: t(
+        "Back in seventy-six years.~ Mommy said: don't be LATE.",
+        'Regresa en setenta y seis años.~ Mami le dijo: no llegues TARDE.',
+      ),
+    },
+    {
+      training: t(
+        'The space station. It has sixteen mornings a day.',
+        'La estación espacial. Tiene dieciséis mañanas al día.',
+      ),
+      arrival: t(
+        'A spoon is floating in your kitchen. Then it remembers.',
+        'En tu cocina flota una cuchara. Luego se acuerda.',
+      ),
+      hello: t(
+        'Sixteen mornings in ONE day!~ Mommy had sixteen BREAKFASTS.',
+        '¡Dieciséis mañanas en UN día!~ Mami tuvo dieciséis DESAYUNOS.',
+      ),
+    },
+    {
+      training: t(
+        'The TV tower, up to the last red light.',
+        'La torre de televisión, hasta la última luz roja.',
+      ),
+      arrival: t(
+        'All over the building the TVs are whispering hello.',
+        'En todo el edificio los televisores susurran hola.',
+      ),
+      hello: t(
+        'Mommy was on every channel today.~ Even in the WEATHER.',
+        'Hoy Mami salió en todos los canales.~ Hasta en el CLIMA.',
       ),
     },
   ],

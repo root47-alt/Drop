@@ -62,7 +62,7 @@ export const ENDINGS = {
     fits: (run) => run.dust >= LOTS_OF_DUST,
   },
   lightsout: {
-    hint: t('Lose a run.', 'Pierde una partida.'),
+    hint: t('Lose a run in the middle of the week.', 'Pierde una partida a mitad de la semana.'),
     after: 'lost',
     fits: always,
   },
@@ -116,7 +116,10 @@ export const ENDINGS = {
     fits: (run) => nightOf(run) >= VERY_LATE,
   },
   onemore: {
-    hint: t('Win, then go on with the endless nights.', 'Gana y sigue con las noches sin fin.'),
+    hint: t(
+      `Win, go on with the endless nights, and end before night ${VERY_LATE}.`,
+      `Gana, sigue con las noches sin fin y termina antes de la noche ${VERY_LATE}.`,
+    ),
     after: 'stayed up',
     fits: always,
   },

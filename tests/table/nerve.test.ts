@@ -70,6 +70,16 @@ describe('she notices how you play', () => {
     expect(topicsOf([none, several])).not.toContain('cornered');
   });
 
+  it('a part says "that is the Blackout" about a card that lies open', () => {
+    const pointingAt = (card: number): Step[] => {
+      const run = table([], ['eyes', card]);
+      run.table.fan[0].open = true;
+      return [{ event: { type: 'points', claims: run.table.claims, shuffled: false }, run }];
+    };
+    expect(topicsOf(pointingAt(0))).toContain('openLie');
+    expect(topicsOf(pointingAt(1))).not.toContain('openLie');
+  });
+
   it('but on the first night of all nobody has to count, because her mouth only lies', () => {
     const run = table([], ['mouth', 0]);
     Object.assign(run, { gentle: true, night: 0 });

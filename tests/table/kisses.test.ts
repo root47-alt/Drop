@@ -30,6 +30,12 @@ describe('the paper of a lamp that she has kissed', () => {
     );
   });
 
+  test('two lamps let a pair count more often, and there the paper says how often in the end', () => {
+    expect(kissOn(stringOf('toast'), 0)).toContain('the fourth pair counts 5 times');
+    expect(kissOn(stringOf('toast', 'heart'), 0)).toContain('the fourth pair counts 7 times');
+    expect(kissOn(stringOf('cuckoo'), 0)).toContain('every third pair counts 3 times');
+  });
+
   test('a heart bulb makes it three times', () => {
     expect(kissOn(stringOf('rose', 'heart'), 0)).toContain('three times');
   });

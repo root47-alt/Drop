@@ -11,8 +11,6 @@ import { FIRST_PLAN, newProfile, rangeOf } from '../../src/rules/profile.ts';
 import { wattsOf } from '../../src/rules/round.ts';
 import { newRun, play } from '../../src/rules/run.ts';
 
-/** Every night has ten versions or five, and a multiple of this gives each of them its first one (nights.ts). */
-const FIRST_VERSIONS = 2 * 5 ** 7;
 const SEEDS = 2 ** 32;
 const ENOUGH = 8;
 
@@ -49,12 +47,12 @@ export const fitsAsFirstRun = (seed: number): boolean => showsBothSigns(seed) &&
 
 function search(): void {
   let found = 0;
-  for (let seed = FIRST_VERSIONS; seed < SEEDS && found < ENOUGH; seed += FIRST_VERSIONS) {
+  for (let seed = 1; seed < SEEDS && found < ENOUGH; seed++) {
     if (!fitsAsFirstRun(seed)) continue;
     found++;
     const run = after(seed, cardOfMouth, 2);
     const claims = run.table.claims.map(({ part, lie }) => `${part}${lie ? ' lies' : ''}`).join(', ');
-    console.log(`${seed / 5 ** 7} * 5 ** 7: ${wattsOf(run.table.meter)} W after two cards, then ${claims}`);
+    console.log(`${seed}: ${wattsOf(run.table.meter)} W after two cards, then ${claims}`);
   }
 }
 

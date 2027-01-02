@@ -60,6 +60,7 @@ export function momentsIn(
     liesCaught(story),
     tooBold(story, story.whenAllIsCounted),
     lampsThatWorked(story),
+    openLie(story),
     brokenRow(story),
     takenCard(story),
     newRound(story),
@@ -212,6 +213,15 @@ function wasTold(story: Story): boolean {
 }
 
 // ------------------------------------------------------------------ a card
+
+/** Everybody can see what this card is, and a part of her says that it is the Blackout. */
+function openLie(story: Story): Moment[] {
+  const pointing = story.event('points');
+  if (!pointing) return [];
+  const { fan } = story.steps[story.before('points')].run.table;
+  const isSeen = pointing.claims.some(({ card }) => fan[card].open);
+  return isSeen ? [moment('openLie', 'often', story.after('points'))] : [];
+}
 
 function liesCaught(story: Story): Moment[] {
   const caught = story.all('caught').map(({ part }) => part);

@@ -188,6 +188,15 @@ export const TABLE = {
   canBeGiven: t('You can give it to her now.', 'Ahora puedes regalársela.'),
   kissedTwice: t('With her kiss it works twice.', 'Con su beso funciona dos veces.'),
   kissedThrice: t('With her kiss it works three times.', 'Con su beso funciona tres veces.'),
+  /** Two lamps let a pair count more often. There "twice" would leave open how often that is in the end. */
+  kissedToast: t(
+    'With her kiss the fourth pair counts {n} times.',
+    'Con su beso el cuarto par cuenta {n} veces.',
+  ),
+  kissedCuckoo: t(
+    'With her kiss every third pair counts {n} times.',
+    'Con su beso los pares 3, 6, 9... cuentan {n} veces.',
+  ),
   kissCosts: t(
     'If you lose the round, it goes out for tonight.',
     'Si pierdes la ronda, se apaga por esta noche.',

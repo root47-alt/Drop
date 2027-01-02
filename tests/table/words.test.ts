@@ -67,9 +67,9 @@ describe('her words', () => {
 });
 
 describe('her nights and her sleep', () => {
-  it('has five versions of every night, and ten of the first, because everybody hears it most', () => {
+  it('has eight versions of every night, and ten of the first, because everybody hears it most', () => {
     expect(WEEK).toHaveLength(NIGHTS);
-    for (const versions of WEEK.slice(1)) expect(versions).toHaveLength(5);
+    for (const versions of WEEK.slice(1)) expect(versions).toHaveLength(8);
     expect(WEEK[0]).toHaveLength(10);
     const aboutMommy = WEEK[0].filter(({ hello }) => hello.en.includes('Mommy'));
     expect(aboutMommy.length).toBeLessThan(WEEK[0].length / 2);
@@ -86,8 +86,8 @@ describe('her nights and her sleep', () => {
   it('finds a seed for every wish, so that no greeting comes back too soon', () => {
     const wishes = [
       [0, 0, 0, 0, 0, 0, 0],
-      [9, 4, 4, 4, 4, 4, 4],
-      [7, 1, 0, 3, 2, 4, 1],
+      [9, 7, 7, 7, 7, 7, 7],
+      [6, 1, 0, 5, 2, 4, 1],
     ];
     for (const versions of wishes)
       for (const chance of [0, 0.37, 0.999999]) {

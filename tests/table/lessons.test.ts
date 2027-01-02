@@ -55,7 +55,7 @@ describe('the very first run', () => {
 
   it('tells the first version of every night', () => {
     WEEK.forEach((versions, night) => {
-      expect(nightText({ seed: FIRST_RUN_SEED, night, again: false })).toBe(versions[0]);
+      expect(nightText({ seed: FIRST_RUN_SEED, night, again: false, gentle: true })).toBe(versions[0]);
     });
   });
 
@@ -82,9 +82,7 @@ describe('the very first run', () => {
 
   it('is never a pile of papers, and what one needs comes in the first three nights', () => {
     // Players had eight of them in the third night, each about something that they had found out long ago.
-    const runs = Array.from({ length: 12 }, (_, nth) =>
-      readTheFirstRun(FIRST_RUN_SEED + 5 ** 7 * nth, 'reader'),
-    );
+    const runs = Array.from({ length: 12 }, (_, nth) => readTheFirstRun(FIRST_RUN_SEED + nth, 'reader'));
     const perNight = (night: number): number =>
       average(runs.map(({ papers }) => papers.filter((paper) => paper.night === night).length));
     expect(perNight(0)).toBeLessThanOrEqual(5);

@@ -5,6 +5,7 @@ import { tr } from '../engine/i18n.ts';
 import type { T } from '../engine/i18n.ts';
 import { answersOf } from '../rules/flares.ts';
 import { canWorkTwice } from '../rules/kisses.ts';
+import type { LampId } from '../rules/lamps.ts';
 import type { Run } from '../rules/model.ts';
 import { choices } from '../rules/run.ts';
 import { isKissed, isLit, workingLamp } from '../rules/sockets.ts';
@@ -17,10 +18,22 @@ export function kissOn(run: Run, socket: number): string {
   if (!isKissed(run, socket) || !workingLamp(run, socket)) return '';
   if (run.phase === 'word' && canBeGiven(run, socket)) return tr(TABLE.canBeGiven);
   const isUnderGlass = !!run.sockets[socket]?.underGlass;
-  const worksThrice = answersOf(run, socket) > 2;
   if (isUnderGlass) return tr(whatTheGlassDoes(run, socket));
-  const works = tr(worksThrice ? TABLE.kissedThrice : TABLE.kissedTwice);
+  const works = howOftenItWorks(run, socket);
   return isLit(run, 'fuse') ? works : `${works} ${tr(TABLE.kissCosts)}`;
+}
+
+/** So many times more a pair counts for each time the lamp works. */
+const COUNTS_MORE: Partial<Record<LampId, { text: T; times: number }>> = {
+  toast: { text: TABLE.kissedToast, times: 2 },
+  cuckoo: { text: TABLE.kissedCuckoo, times: 1 },
+};
+
+function howOftenItWorks(run: Run, socket: number): string {
+  const often = answersOf(run, socket);
+  const counted = COUNTS_MORE[run.sockets[socket]!.id];
+  if (counted) return tr(counted.text, { n: 1 + counted.times * often });
+  return tr(often > 2 ? TABLE.kissedThrice : TABLE.kissedTwice);
 }
 
 /** A heart bulb on your string makes every kiss count three times, but not for itself. */

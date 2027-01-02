@@ -73,9 +73,7 @@ function tellOne(): void {
 }
 
 function tellMany(kind: Kind, runs: number): void {
-  const all = Array.from({ length: runs }, (_, nth) =>
-    readTheFirstRun(FIRST_RUN_SEED + 5 ** 7 * (nth + 1), kind),
-  );
+  const all = Array.from({ length: runs }, (_, nth) => readTheFirstRun(FIRST_RUN_SEED + nth + 1, kind));
   console.log(`\n${runs} first runs of a ${kind}:`);
   for (let night = 0; night < NIGHTS; night++) {
     const there = all.filter(({ turns }) => turns[night]);

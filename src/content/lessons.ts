@@ -139,6 +139,5 @@ export const TAGS = {
  * The cards of the very first run of a player. They have been picked (tools/run/firstrun.ts): whatever you take first,
  * her mouth then lies about one card, and another part of her tells the truth about the Blackout. Whoever trusts the
  * first two papers has nearly enough light when the switch comes.
- * An even multiple of 5^7 gives every night its first version (nights.ts).
  */
-export const FIRST_RUN_SEED = 1034 * 5 ** 7;
+export const FIRST_RUN_SEED = 80_781_250;

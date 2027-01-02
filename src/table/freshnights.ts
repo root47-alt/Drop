@@ -13,7 +13,7 @@ export const freshSeed = (g: Game): number =>
 function nextVersion(g: Game, night: number): number {
   const name = `night.${night}`;
   const versions = WEEK[night].map((_, version) => version);
-  // The very first run has told the first version of every night (FIRST_RUN_SEED).
+  // The very first run has told the first version of every night.
   g.data.bags[name] ??= versions.slice(1);
   return g.bag(name, versions)!;
 }

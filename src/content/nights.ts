@@ -32,7 +32,7 @@ const SEEDS = 2 ** 31;
  * Which night: the `night` of a run from 0 on, and whether she comes for it `again` because she stayed awake.
  * With enough spare fuses she does so more than once, and only the number of `rounds` so far tells it.
  */
-interface WhichNight extends Pick<Run, 'seed' | 'night' | 'again'> {
+interface WhichNight extends Pick<Run, 'seed' | 'night' | 'again' | 'gentle'> {
   stats?: Pick<Run['stats'], 'rounds'>;
 }
 
@@ -45,11 +45,14 @@ const timesBefore = ({ again, stats }: WhichNight, versions: number): number =>
  * table and her first line are three parts of one story.
  */
 export function nightText(which: WhichNight): NightText {
-  const { seed, night } = which;
-  const isInTheWeek = night < WEEK.length;
-  const versions = isInTheWeek ? WEEK[night] : ENDLESS;
-  const first = isInTheWeek ? Math.floor(seed / wheel(night)) : seed + night;
-  return versions[(first + timesBefore(which, versions.length)) % versions.length];
+  const versions = WEEK[which.night] ?? ENDLESS;
+  return versions[(firstVersion(which) + timesBefore(which, versions.length)) % versions.length];
+}
+
+/** The cards of the very first run were chosen to teach, not for what they would tell. */
+function firstVersion({ seed, night, gentle }: WhichNight): number {
+  if (night >= WEEK.length) return seed + night;
+  return gentle ? 0 : Math.floor(seed / wheel(night));
 }
 
 /** The seed turns the versions like the wheels of a counter: the first night moves with every step, the last one hardly ever. */

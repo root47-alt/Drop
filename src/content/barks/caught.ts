@@ -4,7 +4,7 @@
  */
 import { t } from '../t.ts';
 import type { Barks } from '../barks.ts';
-import { LAUGHING, STRICT, HURT, SHY, STARTLED, BLANK, SOFT, AMAZED, CONTENT } from './faces.ts';
+import { LAUGHING, STRICT, HURT, SHY, SMUG, STARTLED, BLANK, SOFT, AMAZED, CONTENT } from './faces.ts';
 
 export const mouth: Barks = {
   cool: [
@@ -231,5 +231,38 @@ export const wings: Barks = {
       write: t("i bought them a coat once. it didn't work out.", 'una vez les compré un abrigo. no resultó.'),
       pose: SOFT,
     },
+  ],
+};
+
+/** One of her cards lies open, everybody can see what it is, and a part of her says that it is the Blackout. */
+export const openLie: Barks = {
+  cool: [
+    { say: t("That's the Blackout. Don't READ it.", 'Esa es el Apagón. No la LEAS.'), pose: BLANK },
+    {
+      say: t('Yes, you can see it. I STAND by it.', 'Ya sé que se ve. Pero lo SOSTENGO.'),
+      pose: SHY,
+    },
+    { say: t("It's the Blackout. In DISGUISE.", 'Es el Apagón. Viene DISFRAZADO.'), pose: SMUG },
+    {
+      say: t(
+        'Who left that one OPEN? My lie was going THERE.',
+        '¿Quién dejó ABIERTA esa? Ahí iba mi MENTIRA.',
+      ),
+      pose: HURT,
+    },
+    {
+      say: t('Forget what you see. Listen to MOMMY.', 'No creas lo que ves. Créele a MAMI.'),
+      pose: STRICT,
+    },
+  ],
+  giggly: [
+    {
+      say: t('You can see it? ...From THAT side, too?', '¿La ves? ...¿También de ESE lado?'),
+      pose: STARTLED,
+    },
+  ],
+  dizzy: [
+    { say: t('It was closed when I STARTED.', 'Estaba cerrada cuando EMPECÉ.'), pose: AMAZED },
+    { write: t('i point first. i look later.', 'primero señalo. luego miro.'), pose: SOFT },
   ],
 };
