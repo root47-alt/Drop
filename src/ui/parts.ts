@@ -9,6 +9,6 @@ export { mothArt } from './parts/moth.ts';
 export { cutout, print } from './parts/photos.ts';
 export { loop, picker } from './parts/picker.ts';
 export { doodlePic, pic } from './parts/pictures.ts';
-export { ask } from './parts/question.ts';
+export { ask, decide } from './parts/question.ts';
 export { slider } from './parts/slider.ts';
 export { win, type Pane } from './parts/window.ts';

@@ -47,8 +47,8 @@ export const SHE_WON_LATE: readonly Bark[] = [
   },
   {
     say: t(
-      'Seven nights asleep! Mommy has never been so AWAKE.',
-      '¡Siete noches dormida! Mami nunca estuvo tan DESPIERTA.',
+      'So many nights asleep! Mommy has never been so AWAKE.',
+      '¡Tantas noches dormida! Mami nunca estuvo tan DESPIERTA.',
     ),
     pose: BEAMING,
   },

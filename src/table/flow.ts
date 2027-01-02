@@ -1,5 +1,5 @@
 /** A run from the first night to the last: the table, Watt's counter, the next night, the result, and the next run. */
-import type { Game } from '../game.ts';
+import type { Game, Scene } from '../game.ts';
 import { DAILY } from '../content/daily.ts';
 import { RESULT } from '../content/frame.ts';
 import { JUST_CARDS } from '../content/justcards.ts';
@@ -29,8 +29,6 @@ import { startPage } from './start.ts';
 import { startInSteps } from './steps.ts';
 import { hasScenes, isVisitDue, playVisit } from './visit.ts';
 import './table.css';
-
-type Scene = (g: Game) => Promise<void>;
 
 /** The light comes on over the table. */
 const FADE_MS = 260;

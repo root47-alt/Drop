@@ -81,6 +81,18 @@ export class Harvest {
     el.classList.replace('few', 'some');
   }
 
+  /** The things line by line, as they stand on the paper: whatever begins further left than the one before it begins a new line. */
+  get lines(): HTMLElement[][] {
+    const lines: HTMLElement[][] = [];
+    let end = Infinity;
+    for (const button of this.buttons) {
+      if (button.offsetLeft > end) lines.at(-1)!.push(button);
+      else lines.push([button]);
+      end = button.offsetLeft;
+    }
+    return lines;
+  }
+
   /** What the paper below tells about each of them: whatever does not stand here already. */
   get stories(): Label[] {
     const { g, howMany } = this;

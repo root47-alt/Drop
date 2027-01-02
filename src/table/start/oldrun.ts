@@ -1,11 +1,12 @@
-/** The run that is still on when somebody wants to start another one. A line says so all the time, and before it ends there is a question. */
+/** The run that is still on when somebody wants to start another one. A line says so all the time, and the switch asks: that one, or a new one? */
 import { DAILY } from '../../content/daily.ts';
 import { TITLE } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
-import type { Game } from '../../game.ts';
+import type { Game, Scene } from '../../game.ts';
 import type { Run } from '../../rules/model.ts';
-import { ask } from '../../ui/parts.ts';
+import { decide } from '../../ui/parts.ts';
 import { isTheTryThatCounts } from '../daily/today.ts';
+import { resumeRun } from '../flow.ts';
 import { onPaper } from '../frame/onpaper.ts';
 import { nightOf } from '../shop/ahead.ts';
 
@@ -26,13 +27,15 @@ export function noteAboutOldRun(g: Game): HTMLElement | string {
   return onPaper(note, { seed: 31, line: 4, drop: 8 });
 }
 
-/** Nobody throws a running run away by accident. */
-export async function mayStartAnew(g: Game): Promise<boolean> {
+/** What the switch begins. Nobody throws a running run away by accident: it can go on instead. Null: neither of them yet. */
+export async function newOrOld(g: Game, newRun: Scene): Promise<Scene | null> {
   const run = oldRun(g);
-  if (!run) return true;
+  if (!run) return newRun;
   const whatEndsIt = isTheTryThatCounts(g.data) ? DAILY.newRunEndsIt : TITLE.newEndsOld;
-  return ask(g, whereItIs(g, run), g.tr(TITLE.newRun), g.tr(TITLE.keepOld), {
+  const wantsNew = await decide(g, whereItIs(g, run), g.tr(TITLE.newRun), g.tr(TITLE.backToOld), {
     sub: g.tr(whatEndsIt),
     loss: true,
   });
+  if (wantsNew === null) return null;
+  return wantsNew ? newRun : resumeRun(run);
 }

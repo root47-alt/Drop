@@ -2,7 +2,7 @@
 import { DAILY } from '../content/daily.ts';
 import { START } from '../content/frame.ts';
 import { h } from '../engine/dom.ts';
-import type { Game } from '../game.ts';
+import type { Game, Scene } from '../game.ts';
 import { title } from '../scenes/title.ts';
 import { Nav } from '../ui/nav.ts';
 import { btn, cap, lettering } from '../ui/parts.ts';
@@ -16,12 +16,10 @@ import { loadLampMeasures } from './frame/hanglamp.ts';
 import { FrameSounds } from './frame/sounds.ts';
 import { flipTheSwitch, setTheScene } from './start/beforearun.ts';
 import { LightSwitch } from './start/lightswitch.ts';
-import { mayStartAnew, noteAboutOldRun } from './start/oldrun.ts';
+import { newOrOld, noteAboutOldRun } from './start/oldrun.ts';
 import { HerOpinion } from './start/opinion.ts';
 import { extraOf } from './start/stringrow.ts';
 import './daily.css';
-
-type Scene = (g: Game) => Promise<void>;
 
 export async function dailyPage(g: Game): Promise<void> {
   await loadLampMeasures();
@@ -106,9 +104,9 @@ class DailyPage {
     const { running, day, start, tariff } = today;
     if (running) return this.answerWith(resumeRun(running));
     nav.on = false;
-    const isSure = await mayStartAnew(g);
+    const run = await newOrOld(g, startPlan({ start, tariff, day }));
     nav.on = true;
-    if (isSure) this.answerWith(startPlan({ start, tariff, day }));
+    if (run) this.answerWith(run);
   }
 
   private goBack(): void {

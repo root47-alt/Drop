@@ -6,7 +6,7 @@
 }
 .fr-slippage {
   position: absolute;
-  inset: 26px 34px 32px 62px;
+  inset: 26px 34px 32px 42px;
 }
 .fr-slip h2 {
   font: 400 calc(46px * var(--text, 1)) / 0.96 var(--num);

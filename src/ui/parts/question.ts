@@ -16,16 +16,24 @@ interface AskOpt {
   sub?: string;
 }
 
-/** True means yes. The careful answer is chosen first, and where something can be lost it is the pink one. */
-export function ask(
+/** True means yes. Whoever closes the question without an answer has said no. */
+export async function ask(...question: Parameters<typeof decide>): Promise<boolean> {
+  return (await decide(...question)) ?? false;
+}
+
+/**
+ * True means yes, false means no, and null: the question was put away without an answer.
+ * The careful answer is chosen first, and where something can be lost it is the pink one.
+ */
+export function decide(
   g: Game,
   question: string,
   yes: string,
   no: string,
   { danger, loss, sub }: AskOpt = {},
-): Promise<boolean> {
+): Promise<boolean | null> {
   return new Promise((resolve) => {
-    let answer = false;
+    let answer: boolean | null = null;
     const { page, close } = win(g, {
       w: 980,
       h: 470,
@@ -37,6 +45,7 @@ export function ask(
       onClose: () => resolve(answer),
     });
     const sayNo = (): void => {
+      answer = false;
       g.snd.sfx('ui_back');
       close();
     };

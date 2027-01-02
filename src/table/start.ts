@@ -3,7 +3,7 @@ import { START } from '../content/frame.ts';
 import { h } from '../engine/dom.ts';
 import { CAN_BE_WON, STRINGS_HERE } from '../edition.ts';
 import type { Key } from '../engine/input.ts';
-import type { Game } from '../game.ts';
+import type { Game, Scene } from '../game.ts';
 import { goalsOf, type Goal } from '../rules/goals.ts';
 import { hardestOpenTariff, mayPlayJustCards, openedBy, rangeOf, type Plan } from '../rules/profile.ts';
 import type { LampId } from '../rules/lamps.ts';
@@ -23,7 +23,7 @@ import { flipTheSwitch, setTheScene } from './start/beforearun.ts';
 import { TariffDial } from './start/dial.ts';
 import { LightSwitch } from './start/lightswitch.ts';
 import { ModeTags, type Mode } from './start/modes.ts';
-import { mayStartAnew, noteAboutOldRun } from './start/oldrun.ts';
+import { newOrOld, noteAboutOldRun } from './start/oldrun.ts';
 import { HerOpinion } from './start/opinion.ts';
 import { Slip } from './start/slip.ts';
 import { emptyLine, ROW_HEIGHT, StringRow } from './start/stringrow.ts';
@@ -32,9 +32,9 @@ import './start.css';
 export async function startPage(g: Game): Promise<void> {
   await loadLampMeasures();
   const page = new StartPage(g);
-  const plan = await page.answer;
-  await page.leave(plan !== null);
-  g.flow(plan ? startPlan(plan) : (game) => title(game, 'play'));
+  const run = await page.answer;
+  await page.leave(run !== null);
+  g.flow(run ?? ((game) => title(game, 'play')));
 }
 
 /** Where nobody can win, there is only one way to play. Then a question stands in the corner, beside the list of goals and not below it. */
@@ -48,8 +48,8 @@ const MOTH = { x: 566, y: 76 };
 
 class StartPage {
   /** The run that shall begin, or null: back to the title. */
-  readonly answer: Promise<Plan | null>;
-  private answerWith!: (plan: Plan | null) => void;
+  readonly answer: Promise<Scene | null>;
+  private answerWith!: (run: Scene | null) => void;
   private readonly root = h('div.tm.st');
   private readonly rows: StringRow[];
   /** Nobody needs one where there is only one tariff. */
@@ -268,9 +268,9 @@ class StartPage {
       return this.sounds.isLocked();
     }
     this.nav.on = false;
-    const isSure = await mayStartAnew(g);
+    const run = await newOrOld(g, startPlan(this.plan));
     this.nav.on = true;
-    if (isSure) this.answerWith(this.plan);
+    if (run) this.answerWith(run);
   }
 
   private get plan(): Plan {

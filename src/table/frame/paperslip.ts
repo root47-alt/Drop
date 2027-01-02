@@ -4,7 +4,7 @@ import { onPaper } from './onpaper.ts';
 import { DOWN_TO_SMALL, writeSmaller } from './writesmaller.ts';
 import './paperslip.css';
 
-const SHEET = { seed: 23, torn: 'b', holes: 'l', drop: 10, line: 5 } as const;
+const SHEET = { seed: 23, torn: 'b', drop: 10, line: 5 } as const;
 
 export class PaperSlip {
   readonly el = h('div.fr-slip');

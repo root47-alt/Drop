@@ -92,7 +92,10 @@ class ResultPage {
     const { bill, harvest, lamps, buttons } = this;
     return new Nav(this.table.g, this.root, {
       first: () => buttons.again,
-      rows: () => [lamps.buttons, [bill.photo, ...(harvest?.buttons ?? [])], ...buttons.rows],
+      rows: () => {
+        const [beside = [], ...below] = harvest?.lines ?? [];
+        return [lamps.buttons, [bill.photo, ...beside], ...below, ...buttons.rows];
+      },
       back: () => this.choose('title'),
       escape: true,
       key: (key) => ANSWERS.includes(key) && (this.hurry() || !this.nav.grace.counts()),

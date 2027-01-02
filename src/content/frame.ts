@@ -21,11 +21,11 @@ export const TITLE = {
   /** They light up as soon as you go and look. */
   newLamps: t('{n} new lamps', '{n} lámparas nuevas'),
   newLamp: t('One new lamp', 'Una lámpara nueva'),
-  /** Before a new run throws the running one away. */
+  /** Before a new run throws the running one away. The other answer goes on with that one. */
   stillRunning: t('You are in the middle of a run: night {n}.', 'Estás a media partida: noche {n}.'),
   newEndsOld: t('A new run ends the old one.', 'Una partida nueva termina la otra.'),
   newRun: t('New run', 'Partida nueva'),
-  keepOld: t('Keep the old one', 'Conservar la otra'),
+  backToOld: t('Back to the old one', 'Volver a la otra'),
 };
 
 export const START = {
@@ -174,7 +174,7 @@ export const PAUSE = {
   reallyGiveUp: t('End this run?', '¿Terminar esta partida?'),
   whatStays: t('What you have found stays yours.', 'Lo que encontraste sigue siendo tuyo.'),
   endIt: t('End it', 'Terminarla'),
-  reallyGoToBed: t('Go to bed now?', '¿Ya te vas a dormir?'),
+  reallyGoToBed: t('Go to bed? Then this run is over.', '¿Ya te vas a dormir? Así termina esta partida.'),
   weekIsWon: t('The week is won, and it stays won.', 'La semana ya está ganada, y así se queda.'),
   goodNight: t('Good night', 'Buenas noches'),
   /** There is a picture for it that this player has never seen. */
