@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stripFor, tagPlace, turnsOf, type FanCard } from '../../src/scenes/fanshape.ts';
+import { isOnTag, stripFor, tagPlace, turnsOf, type FanCard } from '../../src/scenes/fanshape.ts';
 
 const STEP = 0.205;
 const WIDEST = 1.34;
@@ -62,5 +62,29 @@ describe('the fan in her hands', () => {
     expect(second.x).toBeGreaterThan(first.x + 60);
     expect(third.x).toBe(first.x);
     expect(third.y).toBeGreaterThan(first.y + 60);
+  });
+});
+
+describe('a click on a tag', () => {
+  const TAG = { w: 120, h: 200 };
+
+  it('means the card on which it hangs, down to the foot of the tag', () => {
+    const { x, y, size } = tagPlace(0, 1);
+    const foot = y + (TAG.h * size) / 2;
+    expect(isOnTag({ x, y: foot - 1 }, TAG, [0, 1])).toBe(true);
+    expect(isOnTag({ x, y: foot + 1 }, TAG, [0, 1])).toBe(false);
+    expect(isOnTag({ x: x + TAG.w, y }, TAG, [0, 1])).toBe(false);
+  });
+
+  it('still means it when the card has come up, and the tag with it', () => {
+    const { x, y, size } = tagPlace(0, 1);
+    const foot = y + (TAG.h * size) / 2;
+    expect(isOnTag({ x, y: foot + 30 }, TAG, [0, 1], 60)).toBe(true);
+  });
+
+  it('tells two tags side by side apart', () => {
+    const left = tagPlace(0, 2);
+    expect(isOnTag(left, TAG, [0, 2])).toBe(true);
+    expect(isOnTag(left, TAG, [1, 2])).toBe(false);
   });
 });

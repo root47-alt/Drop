@@ -7,7 +7,7 @@ import { levelOf } from '../faces.ts';
 import type { Step } from '../steps.ts';
 import type { ListName, Moment, Weight } from './moment.ts';
 import { momentsIn } from './moments.ts';
-import { nextLine } from './nextline.ts';
+import { isRested, nextLine } from './nextline.ts';
 
 /** The longer she has been quiet, the more she wants to talk. `silence` counts choices without a line. */
 const CHANCE: Record<Weight, (silence: number) => number> = {
@@ -48,9 +48,10 @@ export class Choosing {
     this.silence++;
     const roll = this.random();
     for (const moment of momentsIn(steps, hello, record).flatMap((group) => this.shuffled(group))) {
-      const { weight, at } = moment;
+      const { topic, weight, at, rest } = moment;
       if (outOfBreath && weight !== 'always') continue;
       if (roll >= CHANCE[weight](this.silence)) continue;
+      if (rest && !isRested(this.bags, this.told, `table.${topic}`, rest)) continue;
       const bark = this.lineFor(moment, steps[Math.max(0, at - 1)].run);
       if (!bark) continue;
       this.silence = 0;

@@ -77,3 +77,25 @@ export function tagPlace(nth: number, all: number): TagPlace {
   if (all === 2) return { x: 43 + 73 * isRight, y: 60 + 4 * isRight, size: 0.5 };
   return { x: 39 + 65 * isRight, y: 52 + 4 * isRight + 83 * row, size: 0.45 };
 }
+
+/** The same spot on a card, seen from its upper left corner. */
+export interface SpotOnCard {
+  readonly x: number;
+  readonly y: number;
+}
+
+/**
+ * Does this spot of a card lie on its tag number `nth` of `all`? A card that you look at has come out of the fan, and its
+ * tag with it. The place where the tag was still counts (`below`), or the card would slip back in from under the mouse.
+ */
+export function isOnTag(
+  spot: SpotOnCard,
+  tag: { readonly w: number; readonly h: number },
+  [nth, all]: readonly [nth: number, all: number],
+  below = 0,
+): boolean {
+  const { x, y, size } = tagPlace(nth, all);
+  const down = spot.y - y;
+  const halfHeight = (tag.h * size) / 2;
+  return Math.abs(spot.x - x) <= (tag.w * size) / 2 && down >= -halfHeight && down <= halfHeight + below;
+}

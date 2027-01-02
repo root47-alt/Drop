@@ -437,7 +437,7 @@ export const LAMPS = {
 
   // Blackouts and lost rounds.
   fuse: lamp({
-    name: t('Glass fuse', 'Fusible de vidrio'),
+    name: t('Safety bulb', 'Foco de seguridad'),
     text: t(
       'Lose a round: half of your light still reaches her, and no lamp goes out.',
       'Si pierdes la ronda, le llega la mitad de tu luz y no se apaga ninguna lámpara.',
@@ -501,8 +501,8 @@ export const LAMPS = {
   phone: lamp({
     name: t('Telephone lamp', 'Lámpara teléfono'),
     text: t(
-      'At the switch: amps x3 if she took back a Blackout this round, not the free one.',
-      'Al bajar el interruptor: amperes x3 si en la ronda se quedó con un Apagón, no el gratis.',
+      'At the switch: amps x3 if a Blackout went back to her this round. Not the free one.',
+      'Al bajar el interruptor: amperes x3 si un Apagón volvió a ella en la ronda. No el gratis.',
     ),
     colour: 'red',
     price: 7,

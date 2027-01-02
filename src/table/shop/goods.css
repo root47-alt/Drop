@@ -67,9 +67,14 @@
 .sp-good.the-fuse .sp-tag {
   left: 92px;
 }
-/* "1 short" ends where the bell stands. */
+/* "1 short" ends where the bell stands, also when that one has come nearer. */
 .sp-good.the-fuse.poor {
   z-index: 1;
+}
+.sp-good.the-fuse .sp-tag.short {
+  left: 74px;
+  padding-inline: 29px 10px;
+  font-size: 42px;
 }
 .sp-good.the-others .sp-thing {
   left: -20px;

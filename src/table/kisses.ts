@@ -10,7 +10,7 @@ import { choices } from '../rules/run.ts';
 import { isKissed, isLit, workingLamp } from '../rules/sockets.ts';
 
 /**
- * Empty for a lamp without a kiss, or one that does nothing tonight. Under glass, or with a glass fuse on the string, no
+ * Empty for a lamp without a kiss, or one that does nothing tonight. Under glass, or with a safety bulb on the string, no
  * lamp goes out. While you hold the Blackout only one thing about it matters: she would take it.
  */
 export function kissOn(run: Run, socket: number): string {

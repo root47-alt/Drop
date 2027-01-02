@@ -9,6 +9,7 @@ import { PINK } from '../../ui/scrawl.ts';
 import { PriceTag } from '../shop/pricetag.ts';
 import { markPicture } from '../slipmarks.ts';
 import { mustBeTrue, mustLie } from '../tags.ts';
+import { trickUrl } from '../trickart.ts';
 import { middleOf } from './middleof.ts';
 
 /** With many lamps of one colour a part gets many marks. They become smaller, so that all of them stay on the paper. */
@@ -55,7 +56,8 @@ export class SlipSheet {
   }
 
   private row(part: Part): HTMLElement {
-    const icon = h('i', { style: { backgroundImage: iconUrl(part, 112) } });
+    const glass = h('em', { style: { backgroundImage: `url(${trickUrl('sugar')})` } });
+    const icon = h('i', { style: { backgroundImage: iconUrl(part, 112) } }, glass);
     return h('div.tb-slip', { 'data-part': part }, icon, h('span.marks'));
   }
 
@@ -87,6 +89,11 @@ export class SlipSheet {
   /** House rules: these parts say nothing all night, so nobody has to count what they have left. */
   silence(parts: readonly Part[]): void {
     for (const part of PARTS) this.rows[part].classList.toggle('resting', parts.includes(part));
+  }
+
+  /** A glass of sugar water stands beside the part that has drunk it, for as long as it works. */
+  sweeten({ sweet }: Magic): void {
+    for (const part of PARTS) this.rows[part].classList.toggle('sweet', part === sweet);
   }
 
   /** These parts are pointing at what you look at. */

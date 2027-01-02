@@ -37,6 +37,23 @@ export const WELCOME_LINES = [
   t('No credit today. No credit tomorrow.', 'Hoy no se fía. Mañana tampoco.'),
   t('If it glows, I sell it. If it burns out, it is yours.', 'Si brilla, lo vendo. Si se quema, ya es tuyo.'),
   t('Same shop, same me. Other lamps.', 'La misma tienda, el mismo yo. Otras lámparas.'),
+  t(
+    'You came up the stairs. I came with the building.',
+    'Tú subiste por la escalera. Yo venía con el edificio.',
+  ),
+  t('I wiped the shelf. I kept what came off.', 'Limpié la repisa. Me quedé con lo que salió.'),
+  t(
+    'A man wanted a darker lamp. I sold him a sock.',
+    'Un señor quería una lámpara más oscura. Le vendí un calcetín.',
+  ),
+  t('One bulb sold today. To me.', 'Hoy vendí un foco. A mí.'),
+  t('The sign flickers. I call it style.', 'El letrero parpadea. Yo le digo estilo.'),
+  t(
+    'Somebody asked me for the time. I sold him a lamp.',
+    'Alguien me preguntó la hora. Le vendí una lámpara.',
+  ),
+  t('I had a dream. In it you bought two.', 'Tuve un sueño. Ahí comprabas dos.'),
+  t('I do not sleep. I wait with my eyes shut.', 'Yo no duermo. Espero con los ojos cerrados.'),
 ];
 
 /** Last night had many times the light that she can take. The whole street has seen it. */
@@ -55,6 +72,12 @@ export const BRIGHT_LINES = [
   t('Two ships turned around. I do not sell ships.', 'Dos barcos se dieron la vuelta. Yo no vendo barcos.'),
   t('Every rooster in town started at three.', 'Todos los gallos de la ciudad cantaron a las tres.'),
   t('The house across the street got a tan.', 'La casa de enfrente amaneció bronceada.'),
+  t('The streetlamps went home early.', 'Los faroles se fueron temprano a su casa.'),
+  t('I sold sunglasses. At three in the morning.', 'Vendí lentes de sol. A las tres de la mañana.'),
+  t(
+    'The neighbors clapped. Then they bought curtains.',
+    'Los vecinos aplaudieron. Luego compraron cortinas.',
+  ),
 ];
 
 /** She was not dizzy enough, and one of your lamps went home with her. */
@@ -73,6 +96,9 @@ export const SOBER_LINES = [
     'Same night, once more. Nobody charges for that. Pity.',
     'La misma noche, otra vez. Eso no lo cobra nadie. Lástima.',
   ),
+  t('She waved at me. With your lamp.', 'Me saludó. Con tu lámpara.'),
+  t('You look like somebody who is missing a lamp.', 'Tienes cara de que te falta una lámpara.'),
+  t('I have one just like it. Almost. It is a candle.', 'Tengo una igualita. Casi. Es una vela.'),
 ];
 
 export const LAST_EVENING_LINES = [
@@ -100,6 +126,17 @@ export const AFTER_THE_WEEK_LINES = [
     "Tomorrow's paper is here. It is about your window.",
     'Llegó el periódico de mañana. Habla de tu ventana.',
   ),
+  t('I had to order more hooks.', 'Tuve que pedir más ganchos.'),
+  t('I know your steps by now. They sound like money.', 'Ya conozco tus pasos. Suenan a dinero.'),
+  t('I made tea. There is one cup. It is mine.', 'Preparé té. Hay una taza. Es la mía.'),
+  t(
+    'You know where everything is. I could go on vacation.',
+    'Ya sabes dónde está todo. Me podría ir de vacaciones.',
+  ),
+  t(
+    'My nephew asks about you. I say you buy a lot.',
+    'Mi sobrino pregunta por ti. Le digo que compras mucho.',
+  ),
 ];
 
 // ------------------------------------------------------------------ you sell him a lamp
@@ -119,6 +156,14 @@ export const SELLING_LINES = [
   t('It is looking at you. Do not look back.', 'Te está viendo. No voltees.'),
   t('Into the window with it. People like the sad ones.', 'A la vitrina. La gente compra lámparas tristes.'),
   t('I will say it was always mine.', 'Voy a decir que siempre fue mía.'),
+  t('It will miss you. I will tell it not to.', 'Te va a extrañar. Le voy a decir que no.'),
+  t('I had one like it. It was this one.', 'Yo tenía una igual. Era esta.'),
+  t('Half. The other half is for my trouble.', 'La mitad. La otra mitad es por la molestia.'),
+  t('I take it. I do not have to like it.', 'La acepto. No tiene por qué gustarme.'),
+  t('Hardly used. I will leave out the moth.', 'Casi nueva. Lo de la polilla no lo menciono.'),
+  t('It goes next to the others. They know you.', 'Va junto a las otras. Ya te conocen.'),
+  t('Say goodbye. Quickly. I close at some point.', 'Despídete. Rápido. En algún momento cierro.'),
+  t('It hummed when you came in. Now it listens.', 'Venía zumbando. Ahora está escuchando.'),
 ];
 /** You bought it this evening. */
 export const QUICK_RETURN_LINE = t(
@@ -147,6 +192,12 @@ export const OTHERS_LINES = [
   t('I have all night. So does the price.', 'Tengo toda la noche. El precio también.'),
   t('Do not tell these about the others.', 'A estas no les cuentes de las otras.'),
   t('That was the whole shelf. I have two shelves.', 'Esa era toda la repisa. Tengo dos repisas.'),
+  t('New to you. I have known them for years.', 'Nuevas para ti. Yo las conozco hace años.'),
+  t('I shook the box. This is what came out.', 'Sacudí la caja. Salieron estas.'),
+  t('One of them was going to be my birthday present.', 'Una de ellas iba a ser mi regalo de cumpleaños.'),
+  t('You rang. I was standing right here.', 'Tocaste la campana. Yo estaba aquí mismo.'),
+  t('These like you. I told them to.', 'A estas les caes bien. Se lo pedí yo.'),
+  t('The last ones say hello. From the box.', 'Las otras te mandan saludos. Desde la caja.'),
 ];
 /** The fourth time in one evening. Every time costs one more. */
 export const BELL_LINE = t(
@@ -164,6 +215,8 @@ export const NOTE_LINES = [
   t('She wrote them. I only sold her the pencil.', 'Las escribió ella. Yo solo le vendí el lápiz.'),
   t('I would frame one and burn the other.', 'Yo enmarcaría una y quemaría la otra.'),
   t('Paper is cheap. Tomorrow is not.', 'El papel es barato. Mañana no.'),
+  t('She asked me how to spell it. I charged her.', 'Me preguntó cómo se escribe. Le cobré.'),
+  t('One of them is nicer. I forget which.', 'Una es más amable. Ya no sé cuál.'),
 ];
 
 // ------------------------------------------------------------------ you cannot have it
@@ -177,14 +230,21 @@ export const NO_CREDIT_LINES = [
   t('Looking is free. You just did.', 'Mirar es gratis. Ya miraste.'),
   t('It is not you. It is your jar.', 'No eres tú. Es tu frasco.'),
   t('Good taste. Come back with dust.', 'Buen gusto. Vuelve con polvo.'),
+  t('Nicely pointed. Now show me the jar.', 'Muy bien señalado. Ahora enséñame el frasco.'),
+  t('I wrote it down as a wish.', 'Lo anoté como deseo.'),
+  t('One day. Not this one.', 'Un día de estos. Hoy no.'),
 ];
 export const STRING_FULL_LINES = [
   t('No free socket. I counted twice.', 'No hay sóquet libre. Los conté dos veces.'),
   t('Full is full. Sell me one first.', 'Lleno es lleno. Véndeme una primero.'),
   t('No free socket. You would have to hold it.', 'No hay sóquet libre. Tendrías que cargarla.'),
+  t('Every socket has a lamp. My fault.', 'Cada sóquet tiene su lámpara. Culpa mía.'),
+  t('One out, one in. Doors work like that, too.', 'Sale una, entra una. Así funcionan también las puertas.'),
 ];
 export const POCKETS_FULL_LINES = [
   t('Three pockets. All of them full.', 'Tres bolsillos. Todos llenos.'),
   t('Use one first. Or sew a fourth pocket.', 'Usa uno primero. O cósete otro bolsillo.'),
   t('And keep it where? In your shoe?', '¿Y dónde lo guardas? ¿En el zapato?'),
+  t('Your pockets look like my back room.', 'Tus bolsillos ya parecen mi bodega.'),
+  t('Empty a pocket. I will look away.', 'Vacía un bolsillo. Yo miro para otro lado.'),
 ];

@@ -11,6 +11,8 @@ export interface Moment {
   weight: Weight;
   /** She speaks right before the step with this number. After the last step: how many steps there are. */
   at: number;
+  /** There is only one line for it, and told too often it gets old: afterwards she leaves it out in so many runs. */
+  rest?: number;
 }
 
 export type ListName = Exclude<keyof typeof BARKS, 'tricks' | 'firstFlare'>;

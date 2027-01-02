@@ -13,10 +13,13 @@ export function lampsThatWorked(story: Story): Moment[] {
   return [...lamps].flatMap((id) => (id ? firstTime(id, 'often', story.whenAllIsCounted) : []));
 }
 
+/** In so many runs with this lamp she says nothing about it, after she has said it once. */
+const RUNS_OF_REST = 4;
+
 /** There is one line for every lamp, so she cannot say it twice in a run. */
 export function firstTime(id: LampId, weight: Weight, at: number): Moment[] {
   const line = BARKS.firstFlare[id];
-  return line ? [{ topic: `flare.${id}`, lines: { always: [line] }, weight, at }] : [];
+  return line ? [{ topic: `flare.${id}`, lines: { always: [line] }, weight, at, rest: RUNS_OF_REST }] : [];
 }
 
 /** Some lamps do their work without an event of their own. */

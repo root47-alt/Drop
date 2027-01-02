@@ -70,6 +70,17 @@
   background-size: contain;
   background-repeat: no-repeat;
 }
+/* Who has drunk the sugar water. */
+.tb-slip em {
+  display: none;
+  width: 44px;
+  height: 44px;
+  margin: 22px 0 0 30px;
+  background: center / contain no-repeat;
+}
+.tb-slip.sweet em {
+  display: block;
+}
 .tb-slip .marks {
   display: flex;
   align-items: center;

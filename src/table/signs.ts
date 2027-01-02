@@ -135,7 +135,7 @@ export class Signs {
     for (const card of magic.seen) fan.open(card);
     fan.tieBow(magic.bow);
     this.judgeTags(run);
-    hud.meter.showTricks(magic);
+    hud.showTricks(magic);
   }
 
   /**

@@ -138,7 +138,7 @@ export const KISSED = {
   twice: t('twice', 'dos veces'),
   withHeartBulb: t('three times', 'tres veces'),
   goesOut: t('Lose the round, and it is out all night.', 'Si pierdes la ronda, se apaga por esta noche.'),
-  withGlassFuse: t('If you lose, your glass fuse saves it.', 'Si pierdes, tu fusible de vidrio la salva.'),
+  withSafetyBulb: t('If you lose, your safety bulb saves it.', 'Si pierdes, tu foco de seguridad la salva.'),
 };
 
 /** What a card is when its tag shows only lies, only truths, or both. */

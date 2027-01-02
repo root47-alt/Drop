@@ -6,8 +6,11 @@ import type { T } from '../engine/i18n.ts';
 import type { EndingId } from '../rules/endings.ts';
 import { t } from './t.ts';
 
-/** Her painted mouth, her own hand, or the one who tells it. `sound` is heard as soon as the line stands there. */
-export type Line = ({ say: T } | { write: T } | { tell: T }) & { sound?: string };
+/**
+ * Her painted mouth, her own hand, or the one who tells it. `sound` is heard as soon as the line stands there.
+ * `flies`: meanwhile she flies out of the painting (only MOONRISE has the layers for it, frame/flight.ts).
+ */
+export type Line = ({ say: T } | { write: T } | { tell: T }) & { sound?: string; flies?: true };
 
 export interface EndingWords {
   name: T;
@@ -197,6 +200,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
           'Se va haciendo chiquita. Saluda hasta quedar del tamaño de una miga.',
         ),
         sound: 'wing_flap',
+        flies: true,
       },
     ],
     closer: t(

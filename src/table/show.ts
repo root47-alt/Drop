@@ -177,7 +177,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     if (dust) hud.pockets.addDust(dust);
     sounds.stickerWorks();
     hud.meter.show(run);
-    hud.meter.showTricks(run.table.magic);
+    hud.showTricks(run.table.magic);
     await g.wait(ms);
   },
 

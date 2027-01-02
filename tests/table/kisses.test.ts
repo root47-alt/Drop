@@ -34,7 +34,7 @@ describe('the paper of a lamp that she has kissed', () => {
     expect(kissOn(stringOf('rose', 'heart'), 0)).toContain('three times');
   });
 
-  test('with a glass fuse on the string no lamp goes out, so the paper does not say so', () => {
+  test('with a safety bulb on the string no lamp goes out, so the paper does not say so', () => {
     expect(kissOn(stringOf('rose', 'fuse'), 0)).toBe('With her kiss it works twice.');
   });
 

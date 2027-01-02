@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextLine } from '../../src/table/voice/nextline.ts';
+import { isRested, nextLine } from '../../src/table/voice/nextline.ts';
 
 type Bags = Record<string, number[]>;
 
@@ -47,5 +47,22 @@ describe('her short lines', () => {
     expect(next()).toBe(-1);
     expect(bags.a).toEqual([0]);
     expect(nextLine(bags, [], 'a', 3)).toBe(0);
+  });
+});
+
+describe('a joke that has only one line', () => {
+  it('comes at once, and then it rests for some runs', () => {
+    const bags: Bags = {};
+    const runs = Array.from({ length: 7 }, () => isRested(bags, [], 'moth', 2));
+    expect(runs).toEqual([true, false, false, true, false, false, true]);
+  });
+
+  it('is counted once in a run, however often there would be a reason for it', () => {
+    const bags: Bags = {};
+    const told: string[] = [];
+    expect([1, 2, 3].map(() => isRested(bags, told, 'moth', 2))).toEqual([true, false, false]);
+    expect(isRested(bags, [], 'moth', 2)).toBe(false);
+    expect(isRested(bags, [], 'moth', 2)).toBe(false);
+    expect(isRested(bags, [], 'moth', 2)).toBe(true);
   });
 });

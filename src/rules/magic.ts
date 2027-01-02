@@ -130,7 +130,7 @@ export type Reason =
   | 'you see the lies'
   | 'sugar is in'
   | 'gloves are on'
-  | 'glass fuse'
+  | 'safety bulb'
   | 'cord is in'
   | 'all lamps are lit'
   | 'no pair'
@@ -155,7 +155,7 @@ const REASONS: Reasons = {
     (!claims.length && 'nobody points'),
   sugar: ({ table }) => !!table.magic.sweet && 'sugar is in',
   plugs: (run) => isDarkCard(run) && 'nobody points',
-  gloves: (run) => (run.table.magic.safe && 'gloves are on') || (isLit(run, 'fuse') && 'glass fuse'),
+  gloves: (run) => (run.table.magic.safe && 'gloves are on') || (isLit(run, 'fuse') && 'safety bulb'),
   cord: ({ table }) => table.magic.nextPairCounts > 1 && 'cord is in',
   box: ({ sockets }) => !sockets.some((lamp) => lamp?.dark) && 'all lamps are lit',
   alarm: ({ table }) => !table.onTable.length && 'no pair',

@@ -182,8 +182,8 @@ export const lastWordsOfACity: Barks = {
     },
     {
       write: t(
-        "so this is a million watts. it's very yellow in here.",
-        'así que esto es un millón de watts. aquí adentro todo es amarillo.',
+        "so this is how a whole city feels. it's very yellow in here.",
+        'así se siente una ciudad entera. aquí adentro todo es amarillo.',
       ),
       pose: SOFT,
     },

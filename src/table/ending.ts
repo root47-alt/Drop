@@ -16,6 +16,7 @@ import { print } from '../ui/parts.ts';
 import { PINK, svg, swash } from '../ui/scrawl.ts';
 import type { Voice } from '../ui/ui.ts';
 import { endingPicture, type Picture } from './frame/endingpicture.ts';
+import { Flight } from './frame/flight.ts';
 import { inkBand } from './frame/inkband.ts';
 import { press, stampMark } from './frame/stamp.ts';
 import { mouthOf } from './hermouth.ts';
@@ -97,6 +98,8 @@ export async function lookBack(g: Game, id: EndingId, mouth = mouthOf(g)): Promi
 
 class EndingPage {
   private readonly picture: Picture;
+  /** Only MOONRISE moves. */
+  private readonly flight: Flight | null;
   private readonly name = h('h1');
   private readonly closer = h('p');
   private readonly photo: HTMLElement;
@@ -107,7 +110,9 @@ class EndingPage {
     private readonly id: EndingId,
     mouth: Drawn | null,
   ) {
-    this.picture = endingPicture(id, mouth);
+    const painting = endingPicture(id, mouth);
+    this.flight = id === 'moonrise' ? new Flight(painting) : null;
+    this.picture = this.flight ?? painting;
     this.photo = print(this.picture.el, WIDTH, HEIGHT, { seed: 5, pad: 26, foot: FOOT, cls: 'ed-photo' });
     this.photo.append(h('div.ed-foot', { style: `height:${FOOT}px` }, this.name, this.closer));
     const { higher = 0, isFlat = false } = PLACE[id] ?? {};
@@ -142,6 +147,7 @@ class EndingPage {
     for (const line of ENDING_WORDS[this.id].lines) {
       g.ui.hush();
       if (line.sound) g.snd.sfx(line.sound);
+      if (line.flies) this.flight?.begin();
       await g.ui.line(...voiceOf(line));
     }
     g.ui.hush();
@@ -163,6 +169,7 @@ class EndingPage {
     this.write();
     g.snd.sfx('t_photo');
     if (g.data.settings.flash) root.append(h('div.ed-flash'));
+    this.flight?.end();
     root.classList.add('is-photo');
     await g.wait(PHOTO_MS);
   }

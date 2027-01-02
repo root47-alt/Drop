@@ -24,7 +24,7 @@ import { H, W, type Pt } from '../engine/stage.ts';
 import { Arms } from './arms.ts';
 import { Drapes } from './drapes.ts';
 import { DustWriting } from './dustwriting.ts';
-import { FAN, liftOf, stripFor, tagPlace, turnsOf } from './fanshape.ts';
+import { FAN, isOnTag, liftOf, stripFor, tagPlace, turnsOf } from './fanshape.ts';
 import { Flyer } from './flyer.ts';
 import { Rain } from './rain.ts';
 import { tableToStage } from './tabletop.ts';
@@ -76,6 +76,8 @@ const PAINTING = { w: 142, h: 186 };
 const PAPER: RGB = [1, 0.957, 0.878];
 /** The same painting on its strip, beside a tag of the size 1: so many pixels wide. */
 const CORNER = 140;
+/** The tag of a card that you look at goes up with it. So far below it the place where it hung still counts. */
+const STILL_ITS_PLACE = 60;
 /** A little beside the fan still counts (radians). */
 const BESIDE_THE_FAN = 0.04;
 /** The middle of the strip that the next card leaves free, in units of the card. */
@@ -524,6 +526,8 @@ export class World {
   private hersAt(p: Pt): number {
     if (!this.hers.length) return -1;
     const [x, y] = apply(invert(this.view()), p.x, p.y);
+    const tagged = this.hers.findLast((id) => this.hasTagAt(this.cards.get(id)!, x, y));
+    if (tagged !== undefined) return tagged;
     const aside = x - W / 2 - this.drift.x;
     const up = FAN.y + this.drift.y - y;
     const distance = Math.hypot(aside, up);
@@ -531,6 +535,18 @@ export class World {
     const isBeside = distance < FAN.radius - halfHeight || distance > FAN.radius + halfHeight + 56;
     if (y > 866 || isBeside) return -1;
     return this.cardUnder(Math.atan2(aside, up), Math.asin((CW * FAN.size) / 2 / distance));
+  }
+
+  /** A tag reaches over the edge of its card. Whoever clicks on it means the card that it hangs on, and not the one below it. */
+  private hasTagAt(card: CardView, x: number, y: number): boolean {
+    const { tags, tagged, id } = card;
+    const at = place(card.x.x + this.drift.x, card.y.x + this.drift.y, card.r.x, card.s.x, card.s.x);
+    const [fromMiddle, below] = apply(invert(at), x, y);
+    const spot = { x: fromMiddle + CW / 2, y: below + CH / 2 };
+    const all = tagged + (this.hasCorner(card) ? 1 : 0);
+    return tags.some(({ tex }, nth) =>
+      isOnTag(spot, tex, [nth, all], id === this.selected ? STILL_ITS_PLACE : 0),
+    );
   }
 
   /** Where to point at one of her cards: the middle of the strip that shows. */

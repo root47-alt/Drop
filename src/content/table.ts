@@ -22,7 +22,7 @@ export const NOT_NOW: Record<Reason, T> = {
   ),
   'sugar is in': t('Not now: one part has sugar already.', 'Ahora no: una parte ya tiene azúcar.'),
   'gloves are on': t('You are wearing a pair already.', 'Ya traes unos puestos.'),
-  'glass fuse': t('Your glass fuse does the same.', 'Tu fusible de vidrio hace lo mismo.'),
+  'safety bulb': t('Your safety bulb does the same.', 'Tu foco de seguridad hace lo mismo.'),
   'cord is in': t('One is waiting for your next pair already.', 'Ya hay una esperando tu próximo par.'),
   'all lamps are lit': t('Not now: none of your lamps is out.', 'Ahora no: ninguna está apagada.'),
   'no pair': t('Not now: you have no pair.', 'Ahora no: no tienes ningún par.'),
@@ -147,7 +147,7 @@ export const TABLE = {
   record: t('New record!', '¡Nuevo récord!'),
   blackout: t('Blackout!', '¡Apagón!'),
   chargeLost: t('All your light is gone', 'Se fue toda tu luz'),
-  /** Rubber gloves and the glass fuse save half of it. */
+  /** Rubber gloves and the safety bulb save half of it. */
   saved: t('{watts} saved', 'Se salvaron {watts}'),
   itWorked: t('She takes it back!', '¡Se lo queda ella!'),
   itDidNot: t('Wrong word.', 'Palabra equivocada.'),

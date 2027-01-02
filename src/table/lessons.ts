@@ -177,7 +177,7 @@ export class Lessons {
       dust: (next?.dust ?? dust) - dust,
       bribe: bribePrice(run),
       often: g.tr(isLit(run, 'heart') ? KISSED.withHeartBulb : KISSED.twice),
-      loss: g.tr(isLit(run, 'fuse') ? KISSED.withGlassFuse : KISSED.goesOut),
+      loss: g.tr(isLit(run, 'fuse') ? KISSED.withSafetyBulb : KISSED.goesOut),
       more: tempted ? g.tr(TABLE.oneMoreLie[tempted]) : '',
     };
   }

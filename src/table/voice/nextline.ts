@@ -31,3 +31,21 @@ export function nextLine(
   told.push(key(line));
   return line;
 }
+
+/**
+ * A list with a single line has nothing to take turns with. Once it has been said it rests for so many runs (`rest`) in
+ * which she could have said it again. How many are left is kept beside the bags. True: now is the time for it.
+ */
+export function isRested(
+  bags: Record<string, number[]>,
+  told: string[],
+  list: string,
+  rest: number,
+): boolean {
+  const key = `${list}.rest`;
+  if (told.includes(key)) return false;
+  told.push(key);
+  const left = bags[key]?.[0] ?? 0;
+  bags[key] = [left > 0 ? left - 1 : rest];
+  return left <= 0;
+}

@@ -1,0 +1,46 @@
+/* She flies to the moon and gets smaller and smaller (flight.ts). */
+.ed-flight {
+  position: relative;
+}
+.ed-flight .layers,
+.ed-flight .her,
+.ed-flight img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ed-flight .layers {
+  visibility: hidden;
+}
+.ed-flight.flies:not(.is-over) .layers {
+  visibility: visible;
+}
+/* The middle of the moon. */
+.ed-flight .her {
+  transform-origin: 49.8% 38.9%;
+}
+.ed-flight.flies .her {
+  animation: ed-fly-off 8.5s cubic-bezier(0.45, 0, 0.3, 1) forwards;
+}
+/* Both wings beat around her back. */
+.ed-flight .wings {
+  transform-origin: 49.8% 45%;
+}
+.ed-flight.flies .wings {
+  animation: ed-wingbeat 0.46s ease-in-out infinite alternate;
+}
+/* First she gathers herself, then up she goes. */
+@keyframes ed-fly-off {
+  12% {
+    transform: translateY(1.6%) scale(1.015);
+  }
+  to {
+    transform: translateY(-1%) rotate(5deg) scale(0.022);
+  }
+}
+@keyframes ed-wingbeat {
+  to {
+    transform: scaleX(0.66);
+  }
+}

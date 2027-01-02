@@ -2,7 +2,7 @@
 import { h } from '../../engine/dom.ts';
 import { TABLE } from '../../content/table.ts';
 import type { Game } from '../../game.ts';
-import type { Run } from '../../rules/model.ts';
+import type { Magic, Run } from '../../rules/model.ts';
 import type { HeadTube } from '../tube.ts';
 import { BigSum } from './bigsum.ts';
 import { ChalkLines } from './chalk.ts';
@@ -75,6 +75,12 @@ export class Hud {
     this.sign.classList.toggle('low', place === 'low');
     this.sign.replaceChildren(text ?? '');
     if (more) this.sign.append(h('small', null, more));
+  }
+
+  /** What you have used and what still works: beside the switch, and in her list. */
+  showTricks(magic: Magic): void {
+    this.meter.showTricks(magic);
+    this.slips.sweeten(magic);
   }
 
   /** It is your turn. */

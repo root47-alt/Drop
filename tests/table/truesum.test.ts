@@ -63,7 +63,7 @@ describe('the sum at the switch', () => {
     });
   });
 
-  it('is what a glass fuse saves half of, whatever hangs beside it', () => {
+  it('is what a safety bulb saves half of, whatever hangs beside it', () => {
     for (const lamp of LAMP_IDS.filter((id) => 'switch' in lampKind(id).on)) {
       const run = charged(['fuse', lamp], 7, 5);
       const { watts } = trueSum(run);

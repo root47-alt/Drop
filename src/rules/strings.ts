@@ -83,8 +83,8 @@ export const STRINGS = {
   jumpStart: {
     name: t('JUMP START', 'PASAR CORRIENTE'),
     text: t(
-      'A battery lamp, a glass fuse and a red bulb.',
-      'Una lámpara de pilas, un fusible de vidrio y un foco rojo.',
+      'A battery lamp, a safety bulb and a red bulb.',
+      'Una lámpara de pilas, un foco de seguridad y un foco rojo.',
     ),
     lamps: ['battery', 'fuse', 'red'],
     deed: 'blackouts',

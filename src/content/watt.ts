@@ -39,7 +39,7 @@ export const LAMP_LINES: Record<LampForSale, T> = {
   fireflies: t('They have names. I forgot them.', 'Tienen nombre. Se me olvidaron.'),
   candle: t('It burns down. Then you need another one.', 'Se consume. Luego necesitas otra.'),
   taped: t('The tape was the expensive part.', 'Lo caro fue la cinta.'),
-  fuse: t("It breaks so you don't have to.", 'Se rompe para que no te rompas tú.'),
+  fuse: t('Safety first. Payment before that.', 'La seguridad es primero. Antes va el pago.'),
   spark: t("Don't touch it. Eleven people did.", 'No lo toques. Once ya lo tocaron.'),
   battery: t('Batteries included. For once.', 'Pilas incluidas. Por una vez.'),
   black: t("It's on. Trust me.", 'Está prendida. Créeme.'),
