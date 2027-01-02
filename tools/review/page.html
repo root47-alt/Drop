@@ -423,7 +423,7 @@
           <h1>Lumi's lines</h1>
           <p>
             Everything she says, writes and posts, and all other words of the game. Tap a line to say that you
-            love it or want it changed. Claude reads your marks from this page, so there is nothing to send.
+            love it or want it changed. Your marks are read from this page, so there is nothing to send.
           </p>
           <p id="count">No marks yet</p>
         </div>
@@ -482,7 +482,7 @@
           db = null,
           told = '';
 
-        // ---- saving: one small document for each marked line, so that Claude can read them
+        // ---- saving: one small document for each marked line, so that whoever changes the words can read them
         const waiting = {},
           busy = {};
         const push = async (path) => {
@@ -709,7 +709,7 @@
                 'p',
                 'sub',
                 l.length
-                  ? 'Everything you have marked so far. Claude can read this list.'
+                  ? 'Everything you have marked so far. Whoever changes the words reads this list.'
                   : 'Nothing is marked yet. Tap any line in the chapters above.',
               ),
             );

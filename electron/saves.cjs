@@ -10,7 +10,7 @@
  * If a later version of the game keeps its saves in another form: give them another name ("save2") and read "save" only when there is no "save2" yet.
  * Then an older version, on a computer without updates, cannot write over the new ones.
  *
- * No Electron in here, so that tests/desktop.test.ts can run it.
+ * No Electron in here, so that tests/desktop/saves.test.ts can run it.
  */
 const fs = require('node:fs');
 const path = require('node:path');
