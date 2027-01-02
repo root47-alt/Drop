@@ -15,9 +15,11 @@ import type { Game } from '../../game.ts';
 import { houseRule } from '../../rules/houserules.ts';
 import type { Run } from '../../rules/model.ts';
 import { NIGHTS } from '../../rules/night.ts';
+import { rankFrom } from '../../rules/ranks.ts';
 import { note } from '../../ui/parts.ts';
 import { INK, PINK, group, swash, uri } from '../../ui/scrawl.ts';
 import type { CardTable } from '../cardtable.ts';
+import { postcardOf } from '../frame/postcard.ts';
 import { watts } from '../numbers.ts';
 import { payDust } from './flop.ts';
 import './nightcard.css';
@@ -54,6 +56,7 @@ export async function showNightCard(table: CardTable, run: Run, paid: number): P
       paid > 0 && h('div.paid', null, `+${paid}`, h('i.jar')),
     ),
     story.length > 0 && h('p', null, glue(getLang(), ...story.map((text) => g.tr(text)))),
+    !again && newPlace(run),
   );
   hud.el.append(stroke);
   await pullTheBrush(g, stroke);
@@ -72,6 +75,12 @@ export async function showNightCard(table: CardTable, run: Run, paid: number): P
   await toRead;
   if (paid) await payDust(table, paid);
   await makeRoom();
+}
+
+/** "Just cards": from tonight on your light is enough for something bigger. A postcard comes from there. */
+function newPlace({ night, justCards }: Run): HTMLElement | null {
+  const rank = justCards && rankFrom(night + 1);
+  return rank ? h('i.postcard', { style: { backgroundImage: postcardOf(rank) } }) : null;
 }
 
 /** In the week one sees how far it is to the end. "Just cards" has none, and no more has the time after the week. */
@@ -104,9 +113,9 @@ async function wipeAway(g: Game, stroke: HTMLElement): Promise<void> {
   stroke.remove();
 }
 
-/** What can be seen of the stroke: from one part of its length to another. */
+/** What can be seen of the stroke: from one part of its length to another. A postcard sticks out at the top. */
 function uncover(el: HTMLElement, from: number, to: number): void {
-  el.style.clipPath = `inset(-20% ${(1 - to) * 100}% -20% ${from * 100}%)`;
+  el.style.clipPath = `inset(-60% ${(1 - to) * 100}% -20% ${from * 100}%)`;
 }
 
 function strokeAcross(seed: number): string {

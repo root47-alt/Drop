@@ -96,13 +96,12 @@ describe('the little paper at a lamp', () => {
     expect(paperOf(cuckoo)).toBe('0/3');
   });
 
-  test("counts nothing in the dark, and nothing at Watt's", () => {
+  test("counts nothing in the dark, nothing at Watt's, and nothing when the run is over", () => {
     const run = withLamp('disco');
     run.sockets[0]!.dark = true;
     expect(paperOf(run)).toBe('');
     run.sockets[0]!.dark = false;
-    run.phase = 'shop';
-    expect(paperOf(run)).toBe('');
+    for (const phase of ['shop', 'won', 'lost'] as const) expect(paperOf({ ...run, phase })).toBe('');
   });
 
   test('is full when the lamp is going to do something', () => {

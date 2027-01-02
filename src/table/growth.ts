@@ -25,7 +25,8 @@ export const growthAtWatts = (lamp: Parameters<typeof growthOf>[0]): string =>
 export function counterOf(lamp: Lamp | null, run: Run): string {
   if (!lamp) return '';
   const { label, tally } = lampKind(lamp.id);
-  if (tally) return run.phase === 'shop' || lamp.dark ? '' : tally(run, lamp);
+  const isPlaying = run.phase === 'card' || run.phase === 'word';
+  if (tally) return isPlaying && !lamp.dark ? tally(run, lamp) : '';
   return label && lamp.grown ? `+${split(lamp.grown, label).join(' ')}` : '';
 }
 

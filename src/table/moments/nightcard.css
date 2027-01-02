@@ -54,6 +54,20 @@
   font: 400 42px/1.1 var(--body);
 }
 
+/* Left of the words, and a little above the stroke. */
+.tb-card .postcard {
+  position: absolute;
+  left: 138px;
+  top: -66px;
+  width: 320px;
+  height: 240px;
+  background: 0 0 / 100% 100% no-repeat;
+  rotate: -5deg;
+}
+.tb-card.above .postcard {
+  top: 30px;
+}
+
 /* ---- what is different tonight: white paper over the place where it is going to hang ---- */
 .tb:has(.tb-tonight) .tb-night {
   visibility: hidden;
