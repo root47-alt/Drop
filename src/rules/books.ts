@@ -1,5 +1,5 @@
 /** Keeps the books of a player: what happens in a run, and what is left of it when it is over. */
-import { DEED_IDS, type DeedId } from './deeds.ts';
+import type { DeedId } from './deeds.ts';
 import { alsoEarnedBy, endingOf, type EndingId } from './endings.ts';
 import {
   comingNow,

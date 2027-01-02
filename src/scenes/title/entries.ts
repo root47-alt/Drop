@@ -1,27 +1,28 @@
 /** What stands on the curtain of the title: only what makes sense for this player right now. */
-import { BUTTONS } from '../content/buttons.ts';
-import { FULL_GAME, NIGHT_FIVE_WAITS } from '../content/demo.ts';
-import { TITLE } from '../content/frame.ts';
-import { MENU } from '../content/title.ts';
-import type { Pose } from '../content/types.ts';
-import { DEMO, isTheEndOfTheDemo, openStore } from '../demo.ts';
-import { HAS_STRING_OF_THE_DAY } from '../edition.ts';
-import { h } from '../engine/dom.ts';
-import type { T } from '../engine/i18n.ts';
-import { weigh } from '../engine/words.ts';
-import type { Game, Scene } from '../game.ts';
-import type { Run } from '../rules/model.ts';
-import { FIRST_PLAN, isNewcomer, newOnTheWall, type DayResult } from '../rules/profile.ts';
-import { stringKind } from '../rules/strings.ts';
-import { collectionPage } from '../table/collection.ts';
-import { dailyPage } from '../table/daily.ts';
-import { todayOf } from '../table/daily/today.ts';
-import { resumeRun, startPlan } from '../table/flow.ts';
-import { inWatts } from '../table/numbers.ts';
-import { nightOf } from '../table/shop/ahead.ts';
-import { startPage } from '../table/start.ts';
-import { doodlePic, lettering } from '../ui/parts.ts';
-import { INK, PINK, spot, svg, swash, type Doodle } from '../ui/scrawl.ts';
+import { BUTTONS } from '../../content/buttons.ts';
+import { FULL_GAME, NIGHT_FIVE_WAITS } from '../../content/demo.ts';
+import { TITLE } from '../../content/frame.ts';
+import { MENU } from '../../content/title.ts';
+import type { Pose } from '../../content/types.ts';
+import { DEMO, isTheEndOfTheDemo, openStore } from '../../demo.ts';
+import { HAS_STRING_OF_THE_DAY } from '../../edition.ts';
+import { h } from '../../engine/dom.ts';
+import type { T } from '../../engine/i18n.ts';
+import { weigh } from '../../engine/words.ts';
+import type { Game, Scene } from '../../game.ts';
+import type { Run } from '../../rules/model.ts';
+import { FIRST_PLAN, isNewcomer, newOnTheWall, type DayResult } from '../../rules/profile.ts';
+import { stringKind } from '../../rules/strings.ts';
+import { collectionPage } from '../../table/collection.ts';
+import { dailyPage } from '../../table/daily.ts';
+import { todayOf } from '../../table/daily/today.ts';
+import { resumeRun, startPlan } from '../../table/flow.ts';
+import { inWatts } from '../../table/numbers.ts';
+import { nightOf } from '../../table/shop/ahead.ts';
+import { startPage } from '../../table/start.ts';
+import { doodlePic, lettering } from '../../ui/parts.ts';
+import { INK, PINK, spot, svg, swash, type Doodle } from '../../ui/scrawl.ts';
+import './entries.css';
 
 /** What the title does for its entries. */
 export interface TitleActions {
@@ -175,6 +176,10 @@ const quit = (title: TitleActions): Entry => ({
 });
 
 // ------------------------------------------------------------------ how a line looks
+/** As far as the brush stroke reaches, so far may the words go. */
+const STROKE_ENDS = 650;
+/** The small entries share one line of the curtain, and it is so wide. */
+const LOW_LINE = 760;
 
 /** A little crooked, each of them in its own way. */
 const SHIFTS = [0, 26, -4, 18, 6, 22, 0];
@@ -198,6 +203,37 @@ export function entryButton(g: Game, entry: Entry, nth: number): HTMLElement {
   );
   if (sub) button.append(h('small', null, sub, lampsOf && h('span.count', { html: smallString(lampsOf) })));
   return button;
+}
+
+/**
+ * The line below a word stays on the brush, and the brush on the curtain. In some languages it is written a little smaller
+ * for that, and where this is not enough the lamps are left out: the words say how many.
+ */
+export function fitSubtitle(button: HTMLElement): void {
+  const sub = button.querySelector('small');
+  if (!sub) return;
+  const end = (): number => sub.offsetLeft + sub.offsetWidth;
+  const writeSmaller = (): boolean => {
+    sub.style.fontSize = '';
+    let size = parseInt(getComputedStyle(sub).fontSize);
+    while (end() > STROKE_ENDS && size > 32) sub.style.fontSize = `${--size}px`;
+    return end() <= STROKE_ENDS;
+  };
+  if (!writeSmaller()) {
+    sub.querySelector('.count')?.remove();
+    writeSmaller();
+  }
+  button.style.minWidth = `${Math.max(520, end() + 14)}px`;
+}
+
+/** The small entries share one line of the curtain, however long their words are. */
+export function fitLowLine(low: HTMLElement): void {
+  low.style.removeProperty('--fs');
+  let size = 58;
+  while (size > 38 && low.scrollWidth > LOW_LINE) {
+    size -= 2;
+    low.style.setProperty('--fs', `${size}px`);
+  }
 }
 
 /** Your string as a row of dots: which lamps are lit, and which ones are out for tonight. */

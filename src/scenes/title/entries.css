@@ -1,4 +1,4 @@
-/* The entries of the title (title_entries.ts). They come in from the left one after the other: --i is the number of an entry, --x
+/* The entries of the title. They come in from the left one after the other: --i is the number of an entry, --x
    says how far to the right it stands, --r how crooked. */
 .tm-menu {
   position: absolute;

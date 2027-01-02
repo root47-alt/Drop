@@ -129,7 +129,7 @@ export function openingNow(lids: Lids, blink: Shift | undefined): P2[] {
 /** Where the fold above the eye goes: it comes down together with the lid, far in the middle and little at the corners. */
 export function foldComingDown(lids: Lids | null, shut: number): Shift | undefined {
   if (shut <= STILL) return undefined;
-  if (!lids) return (x, y) => y + 7 * shut;
+  if (!lids) return (_, y) => y + 7 * shut;
   const { left, right, upper, lower } = lids;
   const most = Math.max(...lower.map((y, i) => y - upper[i]));
   return (x, y) => {

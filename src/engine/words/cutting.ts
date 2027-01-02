@@ -1,5 +1,5 @@
 /** Cuts a text without spaces into pieces. Most of it a dictionary knows, and the rest is in chinese.ts and japanese.ts. */
-import { CLOSES, ONLY_OPENS, OPENS, STOPS } from './signs.ts';
+import { CLOSES, ONLY_OPENS, OPENS } from './signs.ts';
 import type { Grammar, Part, Piece, Word } from './word.ts';
 
 const dictionaries = new Map<string, Intl.Segmenter>();
