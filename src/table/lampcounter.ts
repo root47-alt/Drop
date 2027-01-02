@@ -1,6 +1,7 @@
-/** The little paper at a lamp: what it has collected so far, or how many pairs an egg timer wants. */
+/** The little paper at a lamp: what it has collected so far, or how much of what it waits for has happened. */
 import { INK, shape, stroke, type P2, type P3 } from '../art/brush.ts';
 import type { Gfx, Tex } from '../engine/gfx.ts';
+import { isFull } from './growth.ts';
 
 /** Twice as large as on the stage. */
 const HEIGHT = 84;
@@ -9,6 +10,8 @@ const MARGIN = 20;
 const PAPER = '#fff3dc';
 /** The dark tones that volts and amps have on paper. */
 const COLOURS: Record<string, string> = { V: '#a86f00', A: '#d9155a' };
+/** And what makes the amps more often: also the tone of a lamp that has got all it has been waiting for. */
+const TIMES = '#1d7a4a';
 /** More numbers than this are never seen in one evening: the oldest picture goes. */
 const MOST_PICTURES = 40;
 
@@ -33,6 +36,8 @@ export class LampCounters {
   }
 }
 
+const toneOf = (text: string): string => (isFull(text) ? TIMES : (COLOURS[text.at(-1)!] ?? INK));
+
 function paintCounter(text: string): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   const pen = canvas.getContext('2d')!;
@@ -56,7 +61,7 @@ function paintCounter(text: string): HTMLCanvasElement {
     stroke(pen, line, INK, 0.3, side + 2);
   });
   pen.font = LETTERS;
-  pen.fillStyle = COLOURS[text.at(-1)!] ?? INK;
+  pen.fillStyle = toneOf(text);
   pen.textAlign = 'center';
   pen.textBaseline = 'middle';
   pen.fillText(text, width / 2, HEIGHT / 2 + 3);

@@ -10,7 +10,7 @@ import { isKissed } from '../rules/sockets.ts';
 import type { Lights } from '../scenes/world.ts';
 import { CABLE_POINTS, SOCKET_PLACES, cableHeight } from './cable.ts';
 import { Current } from './current.ts';
-import { counterOf } from './growth.ts';
+import { counterOf, isFull } from './growth.ts';
 import { Hanging } from './hanging.ts';
 import type { LampPicture, LampPictures } from './lampart.ts';
 import { LampSigns } from './lampsigns.ts';
@@ -88,14 +88,16 @@ export class Strand implements Lights {
   }
 
   /**
-   * What the lamps have collected by now, how many pairs an egg timer has seen, and which of them still have something to do.
+   * What the lamps have collected and counted by now, and which of them still have something to do.
    * Everything else about them stays as it was.
    */
   count(run: Run): void {
-    const { sockets, phase, table } = run;
-    const isPlaying = phase === 'card' || phase === 'word';
+    const isPlaying = run.phase === 'card' || run.phase === 'word';
     this.hangings.forEach((hanging, socket) => {
-      hanging.counter = counterOf(sockets[socket] ?? null, phase === 'shop' ? null : table.pairs);
+      const counter = counterOf(run.sockets[socket] ?? null, run);
+      const isReadyNow = !!hanging.counter && hanging.counter !== counter && isFull(counter);
+      hanging.counter = counter;
+      if (isReadyNow) this.flare(socket);
       hanging.rests = isPlaying && !canStillWork(run, socket);
     });
   }

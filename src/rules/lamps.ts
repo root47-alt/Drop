@@ -81,17 +81,20 @@ export interface LampKind {
   deed?: DeedId;
   /** It lives on the free first card. Watt does not sell it on a tariff that has none. */
   needsFreeCard?: boolean;
-  /** Growing lamps carry a label with what they have collected, an egg timer one with the number it shows. */
-  label?: 'V' | 'A' | 'pairs';
+  /** Growing lamps carry a label with what they have collected. */
+  label?: 'V' | 'A';
+  /** What it counts while you play, for the little paper beside it: "3/5", or "x3" for what it is going to do. */
+  tally?: (run: Run, lamp: Lamp) => string;
   /** It burns down after so many rounds. `grown` says how many are left. */
   burnsFor?: number;
   on: Partial<Record<Moment, (flare: Flare) => void>>;
-  /** Can it do anything at all in the round that has just been dealt? Most lamps always can. */
+  /** Is there anything left in this round that it can do? Most lamps always have something. */
   canWork?: (run: Run, lamp: Lamp) => boolean;
 }
 
 const lamp = (kind: LampKind): LampKind => kind;
 const liesOf = (round: Round, part: Part): number => round.caught.filter((caught) => caught === part).length;
+const partsCaught = ({ caught }: Round): number => new Set(caught).size;
 
 /** What some lamps need before they can do anything. */
 const speaks =
@@ -198,6 +201,10 @@ export const LAMPS = {
     price: 8,
     deed: 'mouth',
     on: { switch: (flare) => flare.times(Math.max(1, liesOf(flare.round, 'mouth'))) },
+    tally: ({ table }) => {
+      const lies = liesOf(table, 'mouth');
+      return lies < 2 ? `${lies}/2` : `x${lies}`;
+    },
   }),
   spot: lamp({
     name: t('Spotlight', 'Reflector'),
@@ -234,6 +241,7 @@ export const LAMPS = {
     colour: 'red',
     price: 8,
     on: { switch: (flare) => flare.round.caught.length >= 5 && flare.times(3) },
+    tally: ({ table }) => `${Math.min(5, table.caught.length)}/5`,
   }),
   disco: lamp({
     name: t('Disco ball', 'Bola disco'),
@@ -244,7 +252,8 @@ export const LAMPS = {
     colour: 'violet',
     price: 8,
     deed: 'confession',
-    on: { switch: (flare) => flare.times(DISCO[new Set(flare.round.caught).size]) },
+    on: { switch: (flare) => flare.times(DISCO[partsCaught(flare.round)]) },
+    tally: ({ table }) => `${partsCaught(table)}/4`,
   }),
   grow: lamp({
     name: t('Grow light', 'Luz para plantas'),
@@ -314,6 +323,8 @@ export const LAMPS = {
     colour: 'mint',
     price: 4,
     on: {},
+    canWork: ({ table }) => table.pairs < 4,
+    tally: ({ table }) => (table.pairs < 4 ? `${table.pairs}/4` : ''),
   }),
   moon: lamp({
     name: t('Moon lamp', 'Lámpara de luna'),
@@ -346,12 +357,13 @@ export const LAMPS = {
     ),
     colour: 'rose',
     price: 5,
-    label: 'pairs',
     on: {
       deal: (flare) => flare.shows(flare.round.timer),
       // What it shows, and not what the others show: a box of bulbs may light it again in the middle of a round.
       switch: (flare) => flare.pairs === flare.lamp.grown && flare.times(4),
     },
+    canWork: ({ table }, { grown }) => table.pairs <= grown,
+    tally: ({ table }, { grown }) => `${table.pairs}/${grown}`,
   }),
   doorbell: lamp({
     name: t('Doorbell', 'Timbre'),
@@ -359,6 +371,7 @@ export const LAMPS = {
     colour: 'red',
     price: 5,
     on: { pair: (flare) => flare.pairs === 1 && flare.volts(20) },
+    canWork: ({ table }) => table.pairs === 0,
   }),
   exit: lamp({
     name: t('Exit sign', 'Letrero de salida'),
@@ -669,6 +682,7 @@ export const LAMPS = {
     price: 4,
     deed: 'nights',
     on: {},
+    tally: ({ pairsTonight }) => `${pairsTonight % 3}/3`,
   }),
 
   // What she says.
@@ -692,6 +706,7 @@ export const LAMPS = {
     price: 4,
     deed: 'blind',
     on: { switch: (flare) => flare.round.caught.length <= 1 && flare.times(4) },
+    canWork: ({ table }) => table.caught.length <= 1,
   }),
   microphone: lamp({
     name: t('Microphone', 'Micrófono'),

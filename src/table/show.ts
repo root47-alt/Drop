@@ -136,8 +136,9 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   },
 
   async caught(table, { part, amps }, run) {
-    const { g, hud, lessons, mood, sounds, voice } = table;
+    const { g, hud, lessons, mood, sounds, strand, voice } = table;
     mood.caught();
+    strand.count(run);
     sounds.caught(amps);
     const word = g.tr(amps > 1 ? TABLE.inARow : TABLE.caught, { n: amps });
     // On one side of her you may still be reading the paper of a lesson, or she is going to say something there.
