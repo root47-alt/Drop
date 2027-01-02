@@ -19,6 +19,8 @@ export interface OnTheTable<Thing> {
   /** Her cards, or the two words. */
   middle: readonly Thing[];
   lever: Thing;
+  /** Right of the switch: the way out of a night that is lost. */
+  wayOut: readonly Thing[];
   /** Parts of her in the notebook, while they can be paid. */
   parts: readonly Thing[];
   /** Your own ones. */
@@ -29,6 +31,7 @@ export interface OnTheTable<Thing> {
 export const onlyChoices = <Thing>(table: OnTheTable<Thing>): OnTheTable<Thing> => ({
   ...table,
   around: { up: [], left: [], right: [] },
+  wayOut: [],
   pictures: [],
 });
 
@@ -37,17 +40,17 @@ const column = <Thing>(things: readonly Thing[]): Thing[][] => things.map((thing
 
 /** From top to bottom. `at` is where you are. */
 export function rowsFrom<Thing>(at: Thing | null, table: OnTheTable<Thing>): Thing[][] {
-  const { around, lamps, gifts, tricks, middle, lever, parts, pictures } = table;
+  const { around, lamps, gifts, tricks, middle, lever, wayOut, parts, pictures } = table;
   const isAt = (things: readonly Thing[]): boolean => things.some((thing) => thing === at);
   const side = [around.left, around.right].find(isAt);
   if (side) return column(side);
   const isAbove = isAt(lamps) || isAt(around.up);
-  const isOnTheRight = at === lever || isAt(tricks);
+  const isOnTheRight = at === lever || isAt(wayOut) || isAt(tricks);
   return [
     ...column(around.up),
     gifts.length && !isAbove ? [...gifts] : [...lamps],
     isOnTheRight ? [...tricks] : [],
-    [...middle, lever],
+    [...middle, lever, ...wayOut],
     ...column(parts),
     [...pictures],
   ];
@@ -59,7 +62,7 @@ export const middleOf = (length: number, towards?: Dir): number =>
 
 /** The row ends here, but something else lies on this side: the first one of these that can be reached. */
 export function beside<Thing>(at: Thing | null, towards: Dir, table: OnTheTable<Thing>): readonly Thing[] {
-  const { around, tricks, middle, lever, parts } = table;
+  const { around, tricks, middle, lever, wayOut, parts } = table;
   const isAt = (things: readonly Thing[]): boolean => things.some((thing) => thing === at);
   const lowest = (way: Way): readonly Thing[] => around[way].slice(-1);
   if (towards === 'left') {
@@ -70,7 +73,7 @@ export function beside<Thing>(at: Thing | null, towards: Dir, table: OnTheTable<
   }
   if (towards === 'right') {
     if (at === middle.at(-1)) return [...tricks, ...lowest('right')];
-    if (at === lever || at === tricks.at(-1)) return lowest('right');
+    if (at === lever || isAt(wayOut) || at === tricks.at(-1)) return lowest('right');
     if (isAt(parts) || isAt(around.left)) return middle;
   }
   return [];

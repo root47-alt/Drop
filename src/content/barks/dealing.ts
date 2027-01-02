@@ -271,3 +271,49 @@ export const lastRound: Barks = {
     { say: t('Last round! Nobody PICNIC!', '¡Última ronda! ¡Que no cunda el PICNIC!'), pose: AMAZED },
   ],
 };
+
+/** You cannot win this night any more, and beside the switch lies the paper that ends it. She would not mind at all. */
+export const farAhead: Barks = {
+  cool: [
+    {
+      say: t('Shall Mommy just WIN this one?~', '¿Y si esta la gana MAMI y ya?~'),
+      pose: SMUG,
+    },
+    {
+      say: t(
+        "We can stop here. Mommy won't TELL anyone. ...Mommy will.",
+        'Podemos dejarlo aquí. Mami no le dice a NADIE. ...Sí le dice.',
+      ),
+      pose: BEAMING,
+    },
+    {
+      say: t(
+        'You may give up, sweetie. Mommy has a SPEECH ready.',
+        'Puedes rendirte, mi cielo. Mami ya trae su DISCURSO.',
+      ),
+      pose: SMUG,
+    },
+    {
+      say: t(
+        "Mommy's so far ahead, she's stopped for a PICNIC.",
+        'Mami va tan adelante que ya está de PICNIC.',
+      ),
+      pose: BEAMING,
+    },
+  ],
+  giggly: [
+    {
+      say: t("I think I'm winning. Is this WINNING?", 'Creo que voy ganando. ¿Esto es GANAR?'),
+      pose: AMAZED,
+    },
+  ],
+  always: [
+    {
+      write: t(
+        "it's late. you don't have to sit through this.",
+        'ya es tarde. no tienes que quedarte hasta el final.',
+      ),
+      pose: SOFT,
+    },
+  ],
+};

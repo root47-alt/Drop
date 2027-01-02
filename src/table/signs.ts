@@ -3,6 +3,7 @@
  * Nothing here is said in words only.
  */
 import { isDarkCard } from '../rules/claims.ts';
+import { isBeyondHope } from '../rules/hope.ts';
 import { isLastNight } from '../rules/night.ts';
 import { afterSwitch } from '../rules/odds.ts';
 import { houseRule, type HouseRuleId } from '../rules/houserules.ts';
@@ -38,6 +39,8 @@ export class Signs {
   private isCold = false;
   private snow: Snow | null = null;
   private time = 0;
+  /** The round that was judged last, and whether the night was lost by then. */
+  private judged = { round: '', isLost: false };
 
   constructor(private readonly table: CardTable) {
     table.g.ticks.add((dt) => this.update(dt));
@@ -154,10 +157,23 @@ export class Signs {
   private showWhatWaits(run: Run): void {
     const { head, meter } = this.table.hud;
     const missingPairs = pairsBeforeTheSwitch(run) - run.table.pairs;
-    head.promise(afterSwitch(run).head);
+    const prospect = afterSwitch(run);
+    const isLost = this.isLost(run) && !prospect.dust;
+    head.promise(prospect.head);
     meter.show(run);
-    if (missingPairs > 0) meter.prize.missingPairs(missingPairs);
+    meter.wayOut.offer(isLost);
+    if (isLost) meter.prize.clear();
+    else if (missingPairs > 0) meter.prize.missingPairs(missingPairs);
     else this.showPrize(run);
+  }
+
+  /** Judged before the first card of a round, and then it stays like that: what you find out later must not tell you anything. */
+  private isLost(run: Run): boolean {
+    const round = `${run.night}/${run.stats.nightsLost}/${run.round}`;
+    if (round !== this.judged.round) {
+      this.judged = { round, isLost: !run.table.pairs && isBeyondHope(run) };
+    }
+    return this.judged.isLost;
   }
 
   /**

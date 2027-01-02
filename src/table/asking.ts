@@ -17,7 +17,7 @@ import { Keys, type Waiting } from './keys.ts';
 import { Looking } from './looking.ts';
 import { Mouse } from './mouse.ts';
 import { flickLamp, noUse, tooEarly } from './notnow.ts';
-import { leaveOpen } from './pause/callitanight.ts';
+import { askToCallItANight, leaveOpen } from './pause/callitanight.ts';
 import { pokeHer } from './poking.ts';
 import { askAtTheCounter } from './shop.ts';
 import { Spots } from './spots.ts';
@@ -55,6 +55,7 @@ class Asking implements Waiting {
     this.spots = this.offerCardsAndLamps();
     this.offerSwitch();
     this.offerTricks();
+    this.offerTheWayOut();
     this.keys = new Keys(table, this);
     this.nav = this.keys.nav;
     this.mouse = new Mouse(table, this.spots, this.nav);
@@ -108,6 +109,16 @@ class Asking implements Waiting {
     pockets.onUse = (trick) => this.pressTrick(trick);
     pockets.onLook = (trick, pocket) => this.eyes.atTrick(trick, pocket);
     pockets.onLeave = () => this.lookAway();
+  }
+
+  /** Nobody has to sit through a night that is lost. But it costs something, so a window asks first. */
+  private offerTheWayOut(): void {
+    const { g, run, hud } = this.table;
+    const { wayOut } = hud.meter;
+    wayOut.allow(!!this.find((choice) => choice.do === 'call it a night'));
+    wayOut.onPress = async () => {
+      if (await askToCallItANight(g, run)) this.done({ do: 'call it a night' });
+    };
   }
 
   private offerWords(): Duel {
@@ -256,6 +267,7 @@ class Asking implements Waiting {
     this.root.remove();
     this.table.trickOn = choice.do === 'trick' ? (choice.card ?? null) : null;
     hud.meter.allow(false);
+    hud.meter.wayOut.allow(false);
     hud.pockets.allow(new Set());
     mood.watch(null);
     this.resolve(choice);

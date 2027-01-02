@@ -84,6 +84,7 @@ describe('what is worth talking about', () => {
 
   it('a wrong word, or the light that it costs you: she takes any of the two', () => {
     const run = table(['eyes', 3]);
+    run.limit = 300; // the night can still be won
     run.table.meter = { volts: 5, amps: 10 };
     takeCard(run, 'blackout');
     const wrong = run.table.rightWord === 'mine' ? 'yours' : 'mine';
@@ -102,6 +103,20 @@ describe('what is worth talking about', () => {
     };
     expect(weightOf('stillSober', lastRound(['warm']))).toBe('always');
     expect(weightOf('nothingToTake', lastRound([]))).toBe('always');
+  });
+
+  it('a night that you cannot win any more, but only when that is new', () => {
+    const afterRound = (round: number, needs: number): Step[] => {
+      const run = table();
+      run.round = round;
+      run.table.pairs = 2;
+      run.table.meter = { volts: 10, amps: 2 };
+      run.head = run.limit - needs;
+      return playInSteps(run, { do: 'switch' });
+    };
+    expect(weightOf('farAhead', afterRound(0, 100_000))).toBe('always');
+    expect(weightOf('farAhead', afterRound(1, 100_000))).toBeUndefined(); // it was lost before
+    expect(weightOf('farAhead', afterRound(0, 100))).toBeUndefined(); // one good round will do
   });
 
   it('your letter, while she still holds it in her hand', () => {

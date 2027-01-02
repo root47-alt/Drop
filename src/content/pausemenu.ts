@@ -22,4 +22,9 @@ export const PAUSE_MENU = {
       'Te cuesta el fusible de repuesto, y ella se lleva dos lámparas.',
     ),
   },
+  /** The same without one. */
+  costsTheRun: t(
+    'You have no spare fuse, so this run is over then.',
+    'No te queda ningún fusible: ahí se acaba la partida.',
+  ),
 };

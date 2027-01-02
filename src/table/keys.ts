@@ -61,6 +61,7 @@ export class Keys {
       tricks: pockets.buttons,
       middle: words,
       lever: meter.lever,
+      wayOut: [meter.wayOut.el],
       parts,
       pictures,
     };

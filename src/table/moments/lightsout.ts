@@ -9,6 +9,7 @@ const ONLY_HER_EYES_MS = 1700;
 
 export async function lightsOut(table: CardTable): Promise<void> {
   const { fan, g, hud, mood, partners, sounds, strand, voice } = table;
+  strand.stopCounting();
   fan.clear();
   partners.clear();
   mood.sober();

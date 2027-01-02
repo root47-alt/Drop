@@ -29,8 +29,9 @@ const WING_TIPS: readonly Place[] = [
 const CLOUD = { grains: 26, colour: [0.86, 1, 0.72], pace: { v: 150, g: 150, s: 0.16, life: 1.1 } } as const;
 
 export async function flopDown(table: CardTable, { overload, dust }: Flops): Promise<void> {
-  const { g, fan, partners, hud, mood, sounds } = table;
+  const { g, fan, partners, hud, mood, sounds, strand } = table;
   hud.meter.count({ volts: 0, amps: 1 });
+  strand.stopCounting();
   table.circling.amount = 1;
   for (const side of [1, -1, 0.6]) {
     mood.sway(side);

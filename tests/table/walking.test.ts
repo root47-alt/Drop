@@ -6,7 +6,7 @@ const cards = ['card 1', 'card 2', 'card 3'];
 const around = { up: ['tube'], left: ['night', 'notebook'], right: ['dust', 'charge'] };
 const empty = {
   ...{ around, lamps: ['lamp', 'kissed'], gifts: [], tricks: [] },
-  ...{ middle: cards, lever: 'switch', parts: [], pictures: ['cat', 'key'] },
+  ...{ middle: cards, lever: 'switch', wayOut: [], parts: [], pictures: ['cat', 'key'] },
 };
 const withTricks = { ...empty, tricks: ['letter', 'photo'] };
 const duel = {
@@ -74,6 +74,14 @@ describe('walking over the table', () => {
     expect(beside('switch', 'right', table)).toEqual([]);
     expect(beside('card 1', 'left', table)).toEqual([]);
     expect(rowsOf('card 1', table).map(([first]) => first)).toEqual(['lamp', 'card 1']);
+  });
+
+  it('goes from the switch to the way out of a lost night, but not with one long press', () => {
+    const lost = { ...withTricks, wayOut: ['let her win'] };
+    expect(rowsFrom('card 3', lost)).toContainEqual([...cards, 'switch', 'let her win']);
+    expect(beside('let her win', 'right', lost)).toEqual(['charge']);
+    expect(rowsOf('let her win', lost)).toContainEqual(['letter', 'photo']);
+    expect(rowsFrom('card 3', onlyChoices(lost))).toContainEqual([...cards, 'switch']);
   });
 
   it('goes up and down there, and back to the cards or to the switch', () => {

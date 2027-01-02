@@ -13,7 +13,8 @@ type TakenLamp = StillSober['takes'][number];
 const SHE_LEAVES_MS = 900;
 
 export async function stillSober(table: CardTable, { takes, dust }: StillSober, run: Run): Promise<void> {
-  const { g, fan, partners, hud, mood, signs, sounds, voice } = table;
+  const { g, fan, partners, hud, mood, signs, sounds, strand, voice } = table;
+  strand.stopCounting();
   signs.contact(true); // Whoever calls it a night at a dark card should see which lamp she takes.
   fan.clear();
   partners.clear();

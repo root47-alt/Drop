@@ -3,8 +3,9 @@ import { TABLE } from '../../content/table.ts';
 import { clear, h } from '../../engine/dom.ts';
 import { lerp } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
+import { isTonight } from '../../rules/houserules.ts';
 import type { Magic, Meter, Run } from '../../rules/model.ts';
-import { wattsOf } from '../../rules/round.ts';
+import { canFlipSwitch, wattsOf } from '../../rules/round.ts';
 import type { TrickId } from '../../rules/tricks.ts';
 import { cap } from '../../ui/parts.ts';
 import { Landings } from '../landings.ts';
@@ -18,6 +19,7 @@ import { Figure } from './figure.ts';
 import { HerHand } from './herhand.ts';
 import { boxOf, middleOf, type Box } from './middleof.ts';
 import { Prize } from './prize.ts';
+import { WayOut } from './wayout.ts';
 
 /** So wide are the numbers at most. Millions become smaller. Left of them may hang one of your two words. */
 const ROOM = 404;
@@ -32,6 +34,8 @@ export class ChargeMeter {
   /** What the next lie brings that you catch. */
   readonly row: HTMLElement;
   readonly prize: Prize;
+  /** In the same place, if there is nothing to win any more. */
+  readonly wayOut: WayOut;
   private readonly volts = new Figure('volts', 'V');
   private readonly amps = new Figure('amps', 'A');
   /** What the switch sends, together with what the lamps make of it in the last moment. */
@@ -54,12 +58,17 @@ export class ChargeMeter {
 
   constructor(private readonly g: Game) {
     this.prize = new Prize(g);
+    this.wayOut = new WayOut(g);
     this.lever = this.switch();
     this.charge = h('div.tb-charge', null, ...this.volts.els, h('s', null, 'x'), ...this.amps.els);
     this.sum = h('div.tb-watts', null, this.byLamps.el, h('span', null, '= ', ...this.watts.els));
     this.row = h('div.tb-row', null, markPicture('lie', 34), this.nextLie, 'A');
     this.numbers = h('div.tb-numbers', null, this.charge, this.sum, this.missing);
-    this.el = h('div.tb-meter', null, this.numbers, this.row, this.waiting, this.lever, this.prize.el);
+    this.el = h(
+      'div.tb-meter',
+      null,
+      ...[this.numbers, this.row, this.waiting, this.lever, this.prize.el, this.wayOut.el],
+    );
     // Until it is your turn for the first time.
     this.allow(false);
   }
@@ -81,7 +90,9 @@ export class ChargeMeter {
     const lamps = sum.sockets.flatMap((socket) => run.sockets[socket]?.id ?? []);
     this.byLamps.show(lamps, run.table.meter, sum.meter);
     this.fit();
-    this.showMissing(run.limit - sum.head, run.round === run.rounds - 1);
+    // The light of other rounds does not count if she only takes it all at once.
+    const inHerHead = isTonight(run, 'allAtOnce') ? sum.watts : sum.head;
+    this.showMissing(run.limit - inHerHead, run.round === run.rounds - 1 && canFlipSwitch(run));
   }
 
   /** A number is on its way here, and the charge will be as large as in this run. */
@@ -124,11 +135,11 @@ export class ChargeMeter {
     this.row.animate([{ transform: from }, {}], { duration: 260, easing: 'cubic-bezier(.2,1.7,.4,1)' });
   }
 
-  /** So many watts are missing until she falls asleep. 0: it is enough. */
-  private showMissing(missing: number, isLastRound: boolean): void {
+  /** So many watts are missing until she falls asleep. 0: it is enough. `isLastChance`: whoever flips the switch now has lost the night. */
+  private showMissing(missing: number, isLastChance: boolean): void {
     this.el.classList.toggle('enough', missing <= 0);
-    this.missing.classList.toggle('last', isLastRound);
-    const { one, many } = isLastRound ? TABLE.notEnough : TABLE.wattsMissing;
+    this.missing.classList.toggle('last', isLastChance);
+    const { one, many } = isLastChance ? TABLE.notEnough : TABLE.wattsMissing;
     const text = this.g.tr(missing === 1 ? one : many, { watts: watts(missing) });
     this.missing.textContent = missing > 0 ? text : '';
   }
@@ -169,6 +180,7 @@ export class ChargeMeter {
     this.el.classList.remove('enough');
     this.missing.textContent = '';
     this.prize.clear();
+    this.wayOut.offer(false);
   }
 
   /** Millions need more room than there is. */

@@ -5,6 +5,7 @@
 import { BARKS, type Barks } from '../../content/barks.ts';
 import { BEAMING } from '../../content/barks/faces.ts';
 import type { T } from '../../engine/i18n.ts';
+import { isBeyondHope } from '../../rules/hope.ts';
 import { isTonight } from '../../rules/houserules.ts';
 import type { Part, Run } from '../../rules/model.ts';
 import { wattsOf } from '../../rules/round.ts';
@@ -51,6 +52,7 @@ export function momentsIn(
   return [
     endOfTheNight(story, record),
     hello ? beginningOfTheNight(story, hello) : [],
+    farAhead(story),
     gifts(story),
     blindingLight(story),
     word(story),
@@ -97,6 +99,14 @@ function lastWords(story: Story, howOften: number, record: number): Moment[] {
 function beginningOfTheNight(story: Story, hello: T): Moment[] {
   const lines: Barks = { always: [{ say: hello, pose: BEAMING }] };
   return [{ topic: null, lines, weight: 'always', at: story.quietFrom(story.before('deal')) }];
+}
+
+/** From this round on you cannot win any more. She offers to end it, and beside the switch lies a paper that does (hud/wayout.ts). */
+function farAhead(story: Story): Moment[] {
+  if (!story.has('deal') || story.has('night')) return [];
+  const now = story.steps.at(-1)!.run;
+  const isNews = isBeyondHope(now) && !isBeyondHope(story.beginning);
+  return isNews ? [moment('farAhead', 'always', story.quietFrom(story.before('deal')))] : [];
 }
 
 /** Her new cards, the lamp she has kissed, or the light that is still in her ears, and what she thinks of so little of it. */

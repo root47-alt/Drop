@@ -102,6 +102,14 @@ export class Strand implements Lights {
     });
   }
 
+  /** The night is over, and nobody cares any more what they were counting. */
+  stopCounting(): void {
+    for (const hanging of this.hangings) {
+      hanging.counter = '';
+      hanging.rests = false;
+    }
+  }
+
   /** Hangs up these lamps, all of them lit, with nothing that belongs to a game. */
   hang(lamps: readonly LampId[]): void {
     this.isDecoration = true;

@@ -3,6 +3,7 @@
  * So the table leaves its open question here, and the pause may answer it.
  */
 import { PAUSE_MENU } from '../../content/pausemenu.ts';
+import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import type { Choice, Run } from '../../rules/model.ts';
 import { termsOf } from '../../rules/tariffs.ts';
@@ -25,9 +26,14 @@ export const callItANight = (): void => openQuestion?.({ do: 'call it a night' }
 
 /** She wins it, and you hear first what that costs. */
 export function askToCallItANight(g: Game, run: Run): Promise<boolean> {
-  const { endThisNight, endIt, playOn, costs } = PAUSE_MENU;
-  const lamps = Math.min(2, lampsSheCanTake(run)) as 0 | 1 | 2;
-  return ask(g, g.tr(endThisNight), g.tr(endIt), g.tr(playOn), { danger: true, sub: g.tr(costs[lamps]) });
+  const { endThisNight, endIt, playOn } = PAUSE_MENU;
+  const sub = g.tr(whatItCosts(run));
+  return ask(g, g.tr(endThisNight), g.tr(endIt), g.tr(playOn), { danger: true, sub });
+}
+
+function whatItCosts(run: Run): T {
+  if (!run.fuses) return PAUSE_MENU.costsTheRun;
+  return PAUSE_MENU.costs[Math.min(2, lampsSheCanTake(run)) as 0 | 1 | 2];
 }
 
 const lampsSheCanTake = ({ sockets, tariff }: Run): number =>
