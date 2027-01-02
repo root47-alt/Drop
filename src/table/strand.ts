@@ -229,7 +229,8 @@ export class Strand implements Lights {
     const isTouched = this.touched !== null && hanging === this.hangings[this.touched];
     const level = Math.max(this.brightnessOf(hanging) * (isTouched ? 0.25 : 1), this.emberOf(hanging));
     const size = 1 + 0.07 * hanging.hotNow + 0.1 * clamp(level - 1);
-    const hung = mul(this.view, place(x + hanging.aside.x, y, hanging.swing.x * 0.24, size));
+    const wide = size * Math.cos(hanging.twirl);
+    const hung = mul(this.view, place(x + hanging.aside.x, y, hanging.swing.x * 0.24, wide, size));
     const inFile = picture.tex.w / picture.w;
     const at = mul(hung, place(0, 0, 0, 1 / inFile, 1 / inFile, picture.ax * inFile, picture.ay * inFile));
     const [gx, gy] = apply(hung, picture.gx - picture.ax, picture.gy - picture.ay);

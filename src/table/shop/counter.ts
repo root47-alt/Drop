@@ -168,10 +168,17 @@ export class Counter {
   /** The rules do it at once. Things fly afterwards, and nobody waits for them. `from` is where the thing in your hand is now. */
   perform(choice: Choice, from?: Flying): void {
     const before = structuredClone(this.run);
-    void this.table.perform(choice);
+    const isNoted = this.table.perform(choice);
     showDeal(this, choice, before, from);
     this.refresh();
+    void isNoted.then(() => this.countForTheList());
     if (!NOTHING_NEW.includes(choice.do)) this.grace.beginUntilAimed(A_LOOK_MS[this.g.input.mode]);
+  }
+
+  /** The goals on your list hear of a deal only when it is done, and some papers say how far you are. */
+  private countForTheList(): void {
+    this.offers.show(this.run);
+    this.goods.show(this.run);
   }
 
   /** Brings prices, papers and lamps up to date. */

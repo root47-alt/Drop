@@ -89,6 +89,15 @@
 .tb-slip .lie + .truth {
   margin-left: 5px;
 }
+/* So many lies that the truths have a line of their own. */
+.tb-slip .in-two {
+  flex-wrap: wrap;
+  width: 232px;
+  row-gap: 3px;
+}
+.tb-slip .in-two b {
+  width: 100%;
+}
 /* This part points at the card that you look at. */
 .tb-slip.hot {
   background: #ffe08a;

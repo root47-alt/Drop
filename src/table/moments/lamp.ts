@@ -31,6 +31,7 @@ export function flareUp(
 ): Label | null {
   const id = actingLamp(run, socket)?.id ?? 'warm';
   strand.flare(socket);
+  strand.hangings[socket].turn();
   sounds.lamp(socket, change, id);
   if (change.dust) hud.pockets.addDust(change.dust);
   return labelOf(change, !!lampKind(id).label);

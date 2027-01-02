@@ -14,7 +14,9 @@ import { middleOf } from './middleof.ts';
 
 /** With many lamps of one colour a part gets many marks. They become smaller, so that all of them stay on the paper. */
 const LARGEST_MARK = 46;
-const ROOM_FOR_MARKS = 238;
+const ROOM_FOR_MARKS = 222;
+/** Smaller ones cannot be counted at a glance: then the truths move to a line of their own, below the lies. */
+const SMALL_MARK = 30;
 
 const TREMBLE: Keyframe[] = [0, -5, 5, -4, 3, 0].map((x) => ({ translate: `${x}px 0` }));
 
@@ -34,8 +36,12 @@ function saysStill(marks: HTMLElement, { lies, truths }: Slips): boolean {
 
 function draw(marks: HTMLElement, { lies, truths }: Slips): void {
   clear(marks);
-  const size = Math.min(LARGEST_MARK, ROOM_FOR_MARKS / (lies + truths));
+  const inOneLine = ROOM_FOR_MARKS / (lies + truths);
+  const hasTwoLines = truths > 0 && inOneLine < SMALL_MARK;
+  const size = hasTwoLines ? Math.min(SMALL_MARK, ROOM_FOR_MARKS / lies) : Math.min(LARGEST_MARK, inOneLine);
+  marks.classList.toggle('in-two', hasTwoLines);
   for (let i = 0; i < lies; i++) marks.append(markPicture('lie', size));
+  if (hasTwoLines) marks.append(h('b'));
   for (let i = 0; i < truths; i++) marks.append(markPicture('truth', size * 0.88));
 }
 

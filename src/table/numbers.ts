@@ -13,6 +13,9 @@ export function amount(n: number): string {
   return prefix ? `${number} ${prefix}` : number;
 }
 
+/** In front of a second number that has its unit: 1,234 (of 6,000 W), but 5.67 MW (of 10.4 MW). */
+export const beforeTheLimit = (n: number): string => (n < 1e6 ? amount(n) : watts(n));
+
 /** 1,234 W or 5.67 MW: the number and its unit. */
 export const inWatts = (n: number): [number: string, unit: string] => split(n, 'W');
 

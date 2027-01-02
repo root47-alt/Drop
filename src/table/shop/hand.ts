@@ -145,7 +145,7 @@ export class Hand {
     if (key === 'left' || key === 'right') this.step(socket + (key === 'left' ? -1 : 1));
     else if (key === 'down' || key === 'up') this.overTill(key === 'down');
     else if (key === 'ok') this.letGo();
-    else if (key === 'back') this.giveBack();
+    else if (key === 'back' || key === 'menu') this.giveBack();
     else return false;
     return true;
   }
