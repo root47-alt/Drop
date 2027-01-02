@@ -16,8 +16,8 @@ export const GOALS = {
     '{n} more things are on their way. Every run brings some of them.',
     'Hay {n} cosas más en camino. Cada partida trae alguna.',
   ),
-  /** Above such a thing when it has come. */
-  doneEarly: t('Done early!', '¡Antes de tiempo!'),
+  /** On the bill, above what was to do for such a thing: it can have been many runs ago. */
+  doneEarly: t('You did this before:', 'Esto ya lo habías hecho:'),
   /** What that means, on the paper about it. */
   beforeItsTurn: t(
     'You did it before it was on your list.',

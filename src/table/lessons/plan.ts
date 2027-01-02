@@ -46,8 +46,9 @@ const WITH_CARDS: readonly Lesson[] = [
     isDue: ({ run }) => hasLearnedToLie(run) && !isDarkCard(run) && pinkRow(run) !== null,
   },
   { id: 'noTag', hasTime: true, isDue: ({ lastCard }) => !!lastCard && wasUnderNoTag(lastCard) },
-  { id: 'row', hasTime: true, isDue: ({ run }) => hasLearnedToLie(run) && run.inARow > 1 && !run.table.free },
-  { id: 'jackpot', hasTime: true, isDue: ({ run }) => run.night > 0 && picturesIn(run.table) <= 2 },
+  // The second night has enough that is new. Who wins it does not need these two yet.
+  { id: 'row', hasTime: true, isDue: ({ run }) => run.night > 1 && run.inARow > 1 && !run.table.free },
+  { id: 'jackpot', hasTime: true, isDue: ({ run }) => run.night > 1 && picturesIn(run.table) <= 2 },
   { id: 'tenth', hasTime: true, isDue: ({ run }) => isVeryLate(run) },
   { id: 'give', hasTime: true, isDue: ({ run }) => run.night > 2 && run.table.pairs > 1 && helpsToGive(run) },
 ];

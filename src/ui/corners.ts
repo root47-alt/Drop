@@ -8,7 +8,10 @@ import './corners.css';
 
 /** The same key closes windows. Whoever presses it once too often for that does not want to leave the scene below. */
 const ONE_TOO_MANY_MS = 600;
-/** The scrap of paper leaves again after so many seconds. While the mouse is on the button it is there, too (corners.css). */
+/**
+ * The scrap of paper leaves again after so many seconds. While the mouse is on the button it is there, too (corners.css).
+ * Without it nobody can know what the key would do here. So the first press only brings it back, and the next one leaves.
+ */
 const TAG_STAYS_S = 6;
 
 export interface WayOut {
@@ -40,8 +43,10 @@ export function wayOut(g: Game, { leave, esc = false, go }: WayOut): () => void 
     g.listen({
       key: (key) => {
         const isOut = key === 'back' || (esc && key === 'menu');
-        if (isOut && performance.now() - g.windowClosedAt > ONE_TOO_MANY_MS) leave();
-        return isOut;
+        if (!isOut || performance.now() - g.windowClosedAt < ONE_TOO_MANY_MS) return isOut;
+        if (tag.classList.contains('on')) leave();
+        else nameTheKey();
+        return true;
       },
     }),
     () => paper.disconnect(),
@@ -49,12 +54,12 @@ export function wayOut(g: Game, { leave, esc = false, go }: WayOut): () => void 
     () => button.remove(),
   ];
   const end = (): void => endings.splice(0).forEach((stop) => stop());
-  watch(g, button, tag, end);
+  const nameTheKey = watch(g, button, tag, end);
   return end;
 }
 
-/** Takes the tag away after a while, and everything when the scene is over. */
-function watch(g: Game, button: HTMLElement, tag: HTMLElement, end: () => void): void {
+/** Takes the tag away after a while, and everything when the scene is over. What comes back shows the tag once more. */
+function watch(g: Game, button: HTMLElement, tag: HTMLElement, end: () => void): () => void {
   const { dir } = g;
   let left = TAG_STAYS_S;
   let before = performance.now();
@@ -66,6 +71,10 @@ function watch(g: Game, button: HTMLElement, tag: HTMLElement, end: () => void):
     requestAnimationFrame(look);
   };
   requestAnimationFrame(look);
+  return () => {
+    left = TAG_STAYS_S;
+    tag.classList.add('on');
+  };
 }
 
 /** For a scene that this player has seen before. Without `jump` it runs on to the next question, with it the scene is over. */

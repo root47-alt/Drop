@@ -9,7 +9,7 @@ import type { Game } from '../../game.ts';
 import { loud } from '../../ui/loud.ts';
 import { cap, note, win, type Pane } from '../../ui/parts.ts';
 import { edges, svg } from '../../ui/scrawl.ts';
-import { issueOf, keepIssue, todaysPost } from '../issues.ts';
+import { issueOf, keepIssue } from '../issues.ts';
 import './newspaper.css';
 
 const GREY_PAPER = '#efe6d2';
@@ -37,22 +37,19 @@ const photoUrl = ({ photo }: Post): string =>
 
 export class Newspaper {
   readonly el: HTMLElement;
-  private readonly post: Post;
   /** Until somebody has opened one. */
   private readonly readMe: HTMLElement | null;
 
   constructor(
     private readonly g: Game,
-    night: number,
+    private readonly post: Post,
   ) {
-    const { taught, profile } = g.data;
-    this.post = todaysPost(taught, { night, runs: profile.runs });
-    this.readMe = taught.includes(HAS_READ_ONE) ? null : h('span.sp-readme', null, g.tr(NEWS.read));
+    this.readMe = g.data.taught.includes(HAS_READ_ONE) ? null : h('span.sp-readme', null, g.tr(NEWS.read));
     this.el = h(
       'button.sp-news',
       { onclick: () => this.read(), 'aria-label': g.tr(SHOP.newspaper), 'data-perch': 'right' },
       h('b.sp-masthead', null, g.tr(SHOP.newspaper)),
-      photo(this.post, STRIP.wide, STRIP.high),
+      photo(post, STRIP.wide, STRIP.high),
       // The same button of a pad opens the notebook at the table.
       cap('note'),
     );
@@ -66,7 +63,7 @@ export class Newspaper {
     readIssue(this.g, this.post);
   }
 
-  /** You take it with you. Tomorrow there is another one. */
+  /** You take it with you. */
   takeAlong(): void {
     keepIssue(this.g, this.post);
   }

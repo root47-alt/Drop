@@ -45,6 +45,8 @@ export class ChargeMeter {
   private readonly missing = h('div.tb-missing');
   private readonly numbers: HTMLElement;
   private readonly nextLie = h('b');
+  /** So many lies in a row, as far as they have been shown. */
+  inARow = 0;
   private readonly waiting = h('div.tb-waiting');
   private shown: Meter = { volts: 0, amps: 1 };
   /** Numbers on their way here. */
@@ -125,6 +127,7 @@ export class ChargeMeter {
 
   /** What the next lie brings that you catch: one amp more for every lie in a row. */
   showRow(inARow: number): void {
+    this.inARow = inARow;
     const text = `+${inARow + 1}`;
     if (this.nextLie.textContent === text) return;
     const grows = inARow > 0;

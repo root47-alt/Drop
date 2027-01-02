@@ -1,12 +1,12 @@
 /**
  * The Evening Bulb has fourteen issues. At Watt's lies the first one that you do not have yet, and you take it along when you leave.
- * In the first run there is a new one every evening, and after it every second evening: so there is still news in the fourth.
+ * In the first run there is one every evening, and after it every second evening: so there is still news in the fourth run.
+ * On the other evenings there is none, and whoever has them all finds them in the collection.
  * What you have is remembered with the things that you have been told already (`taught`).
  */
 import { POSTS, type Post } from '../content/newspaper.ts';
 import { isPrintedHere } from '../edition.ts';
 import type { Game } from '../game.ts';
-import { NIGHTS } from '../rules/night.ts';
 
 /** Three that everybody should see in the first week: her new friend, her other account, and Watt. */
 const FIRST: readonly string[] = ['d1a', 'd2a', 'd3c', 'shop'];
@@ -31,12 +31,10 @@ export interface Evening {
   runs: number;
 }
 
-/** Without news the last issue is still lying there. Whoever has all of them gets the old ones again in turn: some are worth a second look. */
-export function todaysPost(taught: readonly string[], { night, runs }: Evening): Post {
-  const next = ISSUES.find((post) => !hasIssue(taught, post));
-  if (!next) return ISSUES[(runs * (NIGHTS - 1) + night) % ISSUES.length];
+/** `null`: there is no news tonight. */
+export function todaysPost(taught: readonly string[], { night, runs }: Evening): Post | null {
   const hasNews = runs === 0 || night % 2 === 0;
-  return hasNews ? next : (ISSUES.findLast((post) => hasIssue(taught, post)) ?? next);
+  return (hasNews && ISSUES.find((post) => !hasIssue(taught, post))) || null;
 }
 
 export const keepIssue = (g: Game, post: Post): void => void g.first(markOf(post));

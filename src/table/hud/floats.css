@@ -132,3 +132,8 @@
 .tb-sign.low small {
   font-size: 34px;
 }
+/* Beside the badge that says what the next lie brings. */
+.tb-float.row-over {
+  font-size: 46px;
+  color: var(--amps);
+}

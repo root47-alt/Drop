@@ -13,7 +13,7 @@ export const BILL = {
   longestRow: t('caught in a row', 'atrapadas seguidas'),
 
   /** Above the lamps, tricks and strings that its deeds have brought. */
-  brought: t('This run brought', 'Esta partida trajo'),
+  brought: t('This run brought', 'Lo nuevo de esta partida'),
   /** You have drawn her a mouth in this run. A click leads to her page in the collection. */
   newMouth: t('Her new mouth', 'Su boca nueva'),
   sheMayKeepIt: t(

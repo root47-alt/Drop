@@ -50,6 +50,10 @@ export const canTalk = (run: Run): boolean => !isTonight(run, 'earsShut');
 /** She learns from the first talk: after it only one part gives itself away. */
 const claimsPerTalk = (run: Run): number => (run.table.talks === 0 ? termsOf(run.tariff).firstHints : 1);
 
+/** At the next Blackout of this round fewer parts of her will point at a word than the first time. */
+export const willSayLess = (run: Run): boolean =>
+  run.table.talks > 0 && canTalk(run) && termsOf(run.tariff).firstHints > 1;
+
 /** Lets her point at the two words. */
 export function pointAtWords(run: Run): void {
   const round = run.table;

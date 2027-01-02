@@ -20,7 +20,7 @@ import { showNightCard } from './moments/nightcard.ts';
 import { powerCut } from './moments/powercut.ts';
 import { stillSober } from './moments/sober.ts';
 import { showTrick } from './moments/tricks.ts';
-import { tellHowItEnded } from './moments/verdict.ts';
+import { endTheRow, tellHowItEnded } from './moments/verdict.ts';
 import { weekIsWon } from './moments/won.ts';
 import { isCornered } from './nerves.ts';
 import { pointAtCards } from './pointing.ts';
@@ -148,10 +148,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     hud.meter.showRow(amps);
   },
 
-  'got away'({ hud, sounds }) {
-    hud.meter.showRow(0);
-    sounds.gotAway();
-  },
+  'got away': endTheRow,
 
   bow(table, _event, run) {
     table.sounds.bow();

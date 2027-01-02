@@ -18,7 +18,7 @@ export function navigate(counter: Counter): Nav {
 
   /** The key of the notebook at the table. Here lies something else to read. */
   const readsTheNews = (key: Key): boolean => {
-    if (key !== 'note' || counter.album) return false;
+    if (key !== 'note' || counter.album || !newspaper) return false;
     newspaper.read();
     return true;
   };
@@ -51,7 +51,7 @@ function placesOf(counter: Counter): Places {
   return {
     onYourString: mine.sockets,
     kiss: kiss.el,
-    newspaper: newspaper.el,
+    newspaper: newspaper?.el ?? null,
     onTheCable: offers.all.map(({ el }) => el),
     inYourPockets: () => pockets.things,
     notes: tomorrow.notes.all,

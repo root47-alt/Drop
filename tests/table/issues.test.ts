@@ -6,12 +6,15 @@ import { hasIssue, issueOf, ISSUES, markOf, todaysPost } from '../../src/table/i
 const EVENINGS = NIGHTS - 1;
 
 /** What lies at Watt's in so many runs of a whole week, evening after evening. */
-function read(runs: number): Post[][] {
+function read(runs: number): (Post | null)[][] {
   const taught: string[] = [];
   return Array.from({ length: runs }, (_, run) =>
     Array.from({ length: EVENINGS }, (_, night) => {
       const post = todaysPost(taught, { night, runs: run });
-      if (!hasIssue(taught, post)) taught.push(markOf(post));
+      if (post) {
+        expect(hasIssue(taught, post)).toBe(false); // never an old one
+        taught.push(markOf(post));
+      }
       return post;
     }),
   );
@@ -24,20 +27,24 @@ describe('The Evening Bulb', () => {
   });
 
   it('shows her new friend, her other account and Watt in the first run, and something new every evening', () => {
-    const photos = read(1)[0].map(({ photo }) => photo);
+    const photos = read(1)[0].map((post) => post?.photo);
     expect(photos.slice(0, 4)).toEqual(['d1a', 'd2a', 'd3c', 'shop']);
     expect(new Set(photos).size).toBe(EVENINGS);
   });
 
   it('has news in the second, third and fourth run as well, on every second evening', () => {
-    const numbers = read(4).map((week) => week.map(issueOf));
-    expect(numbers[1]).toEqual([7, 7, 8, 8, 9, 9]);
-    expect(numbers[2]).toEqual([10, 10, 11, 11, 12, 12]);
-    expect(numbers[3].slice(0, 3)).toEqual([13, 13, 14]);
+    const numbers = read(4).map((week) => week.map((post) => post && issueOf(post)));
+    expect(numbers[1]).toEqual([7, null, 8, null, 9, null]);
+    expect(numbers[2]).toEqual([10, null, 11, null, 12, null]);
+    expect(numbers[3]).toEqual([13, null, 14, null, null, null]);
   });
 
-  it('shows the old ones again to whoever has them all, every evening another one', () => {
-    const weeks = read(7).slice(5);
-    expect(new Set(weeks.flat()).size).toBe(2 * EVENINGS);
+  it('does not lie there any more once you have all of them', () => {
+    expect(
+      read(7)
+        .slice(4)
+        .flat()
+        .every((post) => post === null),
+    ).toBe(true);
   });
 });

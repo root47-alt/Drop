@@ -6,7 +6,8 @@ export interface Places {
   onYourString: readonly HTMLElement[];
   /** Hangs in the middle of your string, but only after the week. */
   kiss: HTMLElement;
-  newspaper: HTMLElement;
+  /** Not every evening. */
+  newspaper: HTMLElement | null;
   onTheCable: readonly HTMLElement[];
   inYourPockets: () => readonly HTMLElement[];
   /** Her notes for tomorrow. */
@@ -30,8 +31,9 @@ export function ways(places: Places, chosen: () => HTMLElement | null): Ways {
   const middle = onYourString.length / 2;
   const above = [...onYourString.slice(0, middle), kiss, ...onYourString.slice(middle)];
   const onTheCounter = [...notes, ...goods];
+  const toRead = newspaper ? [newspaper] : [];
   return {
-    rows: () => [above, [newspaper, ...onTheCable, ...inYourPockets()], onTheCounter, [wayOut]],
+    rows: () => [above, [...toRead, ...onTheCable, ...inYourPockets()], onTheCounter, [wayOut]],
     first: () => onTheCable.find(isThere) ?? goods.find(isThere) ?? wayOut,
     beyond: (dir) => {
       const place = onTheCounter.indexOf(chosen()!);

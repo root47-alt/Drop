@@ -65,6 +65,11 @@ export const TABLE = {
     one: t('Two pictures left: only one tag now', 'Quedan dos dibujos: ahora solo un papelito'),
     many: t('Two pictures left: only {n} tags now', 'Quedan dos dibujos: ahora solo {n} papelitos'),
   },
+  /** Instead of it, once a word has saved this round: before you dare the next card (rules/claims.ts, claimsPerTalk). */
+  nextTimeOneTag: t(
+    'She has learned: one more Blackout this round, and only one tag helps you',
+    'Ya aprendió: otro Apagón en esta ronda, y solo te ayuda un papelito',
+  ),
   /** Instead of it in the first run, while you look at a card with more than one tag. */
   sameCard: t(
     'Tags on the same card: all of them lie, or none',
@@ -167,6 +172,8 @@ export const TABLE = {
   giveUp: t('I give up', 'Me rindo'),
   caught: t('Caught!', '¡Te atrapé!'),
   inARow: t('{n} in a row!', '¡{n} seguidas!'),
+  /** The row was long enough to hurt: she got away with a lie, or you hold the Blackout. */
+  rowIsOver: t('{n} in a row: back to 0', '{n} seguidas: de vuelta a 0'),
   /** Every picture is out of her hand. Lamps and house rules call it by the same name. */
   jackpot: t('Jackpot!', '¡Premio mayor!'),
   /** Enough, and more light than you have ever sent at once. */

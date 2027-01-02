@@ -5,6 +5,7 @@ import { h } from '../../engine/dom.ts';
 import { canWorkTwice, socketsForGlass } from '../../rules/kisses.ts';
 import { Nav } from '../../ui/nav.ts';
 import { btn } from '../../ui/parts.ts';
+import { whatTheGlassWouldDo } from '../kisses.ts';
 import type { Counter } from './counter.ts';
 import { OnYourFinger } from './onyourfinger.ts';
 import './whichlamp.css';
@@ -62,7 +63,7 @@ export class WhichLamp {
     else this.counter.table.sounds.notPossible();
   }
 
-  /** Called all the time: a lamp says why it is out, or why it would be a waste, as soon as you look at it. */
+  /** Called all the time: a lamp says what it would get, why it is out, or why it would be a waste, as soon as you look at it. */
   update(dt: number): void {
     const { mine } = this.counter;
     this.kiss.update(dt, this.nav);
@@ -75,7 +76,7 @@ export class WhichLamp {
     const lamp = run.sockets[socket];
     if (!lamp) return '';
     if (lamp.underGlass) return g.tr(COUNTER.hasOne);
-    return canWorkTwice(lamp.id) ? '' : g.tr(COUNTER.onlySafe);
+    return canWorkTwice(lamp.id) ? g.tr(whatTheGlassWouldDo(run, socket)) : g.tr(COUNTER.onlySafe);
   }
 
   private close(): void {

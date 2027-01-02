@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blackoutsIn } from '../../src/rules/claims.ts';
+import { blackoutsIn, willSayLess } from '../../src/rules/claims.ts';
 import type { Choice, Event, Part, Run } from '../../src/rules/model.ts';
 import { startNight } from '../../src/rules/night.ts';
 import { afterSwitch, chanceOfMine, risks } from '../../src/rules/odds.ts';
@@ -228,15 +228,18 @@ describe('a round', () => {
   it('she asks every time, but after the first talk only one part gives itself away', () => {
     const run = tableWith([]);
     layCards(run, 'cat', 'spool', 'blackout');
+    expect(willSayLess(run)).toBe(false);
     for (const pointing of [2, 1, 1, 1]) {
       const events = take(run, 'blackout');
       expect(events.at(-1)).toMatchObject({ type: 'words', nth: run.table.talks + 1 });
       expect(run.table.wordClaims).toHaveLength(pointing);
       say(run, 'right');
+      expect(willSayLess(run)).toBe(true); // The sign on the table says so before you take the next card.
     }
     expect(run.phase).toBe('card');
     dealRound({ run, tell: () => {} });
     expect(run.table.talks).toBe(0);
+    expect(willSayLess(run)).toBe(false);
   });
 
   it('for some dust one more part points at a word, but only if it has said nothing yet', () => {

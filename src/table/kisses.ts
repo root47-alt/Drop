@@ -42,5 +42,12 @@ export function whatTheGlassDoes(run: Run, socket: number): T {
   return answersOf(run, socket) > 2 ? COUNTER.underGlassThrice : COUNTER.underGlass;
 }
 
+/** The same before you pay for it. */
+export function whatTheGlassWouldDo(run: Run, socket: number): T {
+  const richer = structuredClone(run);
+  richer.sockets[socket]!.underGlass = true;
+  return whatTheGlassDoes(richer, socket);
+}
+
 const canBeGiven = (run: Run, socket: number): boolean =>
   choices(run).some((choice) => choice.do === 'give' && choice.socket === socket);

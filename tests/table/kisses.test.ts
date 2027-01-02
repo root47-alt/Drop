@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'vitest';
+import { tr } from '../../src/engine/i18n.ts';
 import type { LampId } from '../../src/rules/lamps.ts';
 import type { Run } from '../../src/rules/model.ts';
 import { newRun } from '../../src/rules/run.ts';
 import { newLamp } from '../../src/rules/shop.ts';
-import { kissOn } from '../../src/table/kisses.ts';
+import { kissOn, whatTheGlassWouldDo } from '../../src/table/kisses.ts';
 
 /** A string with these lamps. She has kissed the first one. */
 function stringOf(...lamps: LampId[]): Run {
@@ -42,6 +43,13 @@ describe('the paper of a lamp that she has kissed', () => {
 
   test('with a safety bulb on the string no lamp goes out, so the paper does not say so', () => {
     expect(kissOn(stringOf('rose', 'fuse'), 0)).toBe('With her kiss it works twice.');
+  });
+
+  test('before you pay for the glass, it says what the lamp would do under it, and changes nothing', () => {
+    const run = stringOf('rose', 'heart', 'fuse');
+    expect(tr(whatTheGlassWouldDo(run, 0))).toContain('works three times');
+    expect(tr(whatTheGlassWouldDo(stringOf('rose'), 0))).toContain('works twice');
+    expect(run.sockets[0]!.underGlass).toBeFalsy();
   });
 
   test('under glass the kiss stays, and nothing about it can cost anything', () => {

@@ -3,7 +3,7 @@ import { h } from '../../engine/dom.ts';
 import { TABLE } from '../../content/table.ts';
 import { plural } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
-import { picturesIn } from '../../rules/claims.ts';
+import { picturesIn, willSayLess } from '../../rules/claims.ts';
 import type { Magic, Run } from '../../rules/model.ts';
 import type { HeadTube } from '../tube.ts';
 import { BigSum } from './bigsum.ts';
@@ -86,13 +86,15 @@ export class Hud {
   }
 
   /** It is your turn. */
-  askForACard({ table }: Run): void {
+  askForACard(run: Run): void {
     const { g } = this;
+    const { table } = run;
     const tags = table.claims.length;
     const hasFewer = picturesIn(table) === 2 && tags > 0;
     const { one, many } = TABLE.fewerTags;
-    const usual = hasFewer ? plural(tags, g.tr(one), g.tr(many)) : g.tr(TABLE.pickCard);
-    this.say(table.free ? g.tr(TABLE.freeCard) : usual);
+    const usual = g.tr(willSayLess(run) ? TABLE.nextTimeOneTag : TABLE.pickCard);
+    const now = hasFewer ? plural(tags, g.tr(one), g.tr(many)) : usual;
+    this.say(table.free ? g.tr(TABLE.freeCard) : now);
   }
 
   /** The night is over: the papers of the round and the switch slip off the table. Only the jar stays, for her dust. */

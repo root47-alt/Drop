@@ -173,7 +173,7 @@ function freeBlackout(story: Story): Moment[] {
     const at = story.after('umbrella');
     return saved.socket === null ? [moment('umbrella', 'always', at)] : firstTime('ufo', 'always', at);
   }
-  return story.has('free blackout') ? [moment('freeOne', 'often', story.after('free blackout'))] : [];
+  return story.has('free blackout') ? [moment('freeOne', 'always', story.after('free blackout'))] : [];
 }
 
 function word(story: Story): Moment[] {

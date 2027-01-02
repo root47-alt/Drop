@@ -27,7 +27,7 @@ export const JUST_CARDS = {
   /** On the bill. Then a stamp says what: see rules/ranks.ts. */
   litUp: t('You lit up', 'Iluminaste'),
   farthest: t('Farthest night', 'Noche más lejana'),
-  next: t('From night {n} on you light up:', 'Desde la noche {n} iluminas:'),
+  next: t('From night {n} on your light reaches:', 'Desde la noche {n} tu luz llega hasta:'),
   nothingBigger: t('There is nothing bigger.', 'No hay nada más grande.'),
 
   /** The first time that you choose it. */

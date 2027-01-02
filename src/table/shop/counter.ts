@@ -5,6 +5,7 @@ import type { Choice, Run } from '../../rules/model.ts';
 import type { Grace } from '../../ui/grace.ts';
 import type { Nav } from '../../ui/nav.ts';
 import type { CardTable } from '../cardtable.ts';
+import { todaysPost } from '../issues.ts';
 import { loadLamps, type LampPictures } from '../lampart.ts';
 import { Album } from './album.ts';
 import { showDeal } from './deals.ts';
@@ -47,7 +48,8 @@ export class Counter {
   /** While you choose a lamp for a kiss under glass. */
   whichLamp: WhichLamp | null = null;
   readonly tomorrow: Tomorrow;
-  readonly newspaper: Newspaper;
+  /** Not every evening. */
+  readonly newspaper: Newspaper | null;
   private readonly fuseArrow = new FuseArrow();
   readonly wayOut: HTMLElement;
   readonly hand: Hand;
@@ -86,12 +88,13 @@ export class Counter {
     this.watt = new Watt(g, run, this.till);
     this.pockets = new MyPockets(table, this.flights, (thing) => this.focus(thing));
     this.tomorrow = new Tomorrow(g, run, (note) => wishes.note(note));
-    this.newspaper = new Newspaper(g, run.night);
+    const post = todaysPost(g.data.taught, { night: run.night, runs: g.data.profile.runs });
+    this.newspaper = post && new Newspaper(g, post);
     this.wayOut = wayOut(g, run, () => this.grace.counts() && this.leave({ do: 'next night' }));
     this.hand = new Hand(this);
     this.hints = new Hints(this);
+    if (this.newspaper) this.el.append(this.newspaper.el);
     this.el.append(
-      this.newspaper.el,
       this.tomorrow.el,
       this.tomorrow.notes.el,
       this.goods.el,
@@ -151,7 +154,7 @@ export class Counter {
     this.hand.stopListening();
     this.pockets.close();
     this.mine.read(null);
-    this.newspaper.takeAlong();
+    this.newspaper?.takeAlong();
     g.spot = '';
     sounds.leaveShop();
     table.showOnlyHer();
