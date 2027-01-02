@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { BARKS, type Barks } from '../../src/content/barks.ts';
 import { MUMBLES, SUBJECTS } from '../../src/content/mumbles.ts';
-import { ENDLESS, nightText, seedThatTells } from '../../src/content/nights.ts';
+import { nightText, seedThatTells } from '../../src/content/nights.ts';
+import { ENDLESS } from '../../src/content/nights/endless.ts';
 import { WEEK } from '../../src/content/nights/week.ts';
 import { SHE_JUST_WON, SHE_WAKES_UP, SHE_WON, WON_WITH_TARIFF } from '../../src/content/results.ts';
 import { LAMP_IDS, PLAIN_LAMPS, type LampId } from '../../src/rules/lamps.ts';
