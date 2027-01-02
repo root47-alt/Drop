@@ -47,8 +47,8 @@ interface Page extends Sheet {
   bow: number;
 }
 
-/** The paper is smaller than its box: its sides are crooked, and its shadow needs room. */
-const MARGIN = 16;
+/** The paper is so much smaller than its box, on every side: it is crooked, and its shadow needs room. */
+export const PAPER_MARGIN = 16;
 /** The colour of ruled lines and of what lies in the shade of a hole. */
 const LILAC = '#b9add6';
 /** The inside of the paper. It shows where it is torn. */
@@ -82,12 +82,12 @@ function borderOf(page: Page): Border {
 }
 
 function cornersOf({ w, h, seed, bow }: Page): P2[] {
-  const [right, bottom] = [w - MARGIN, h - MARGIN];
+  const [right, bottom] = [w - PAPER_MARGIN, h - PAPER_MARGIN];
   const corners = [
-    [MARGIN, MARGIN],
-    [right, MARGIN],
+    [PAPER_MARGIN, PAPER_MARGIN],
+    [right, PAPER_MARGIN],
     [right, bottom],
-    [MARGIN, bottom],
+    [PAPER_MARGIN, bottom],
   ];
   return corners.map(([x, y], i) => [x + wob(i * 2 + 1, seed) * 5 * bow, y + wob(i * 2 + 2, seed) * 5 * bow]);
 }
@@ -147,7 +147,7 @@ function inkedSide(side: readonly P2[], nth: number, page: Page): string {
 /** Strokes below the lower side, a little drunk: they fringe the shadow. */
 function hatching({ w, h, seed, ink, drop }: Page): string {
   const left = w * 0.32;
-  const top = h - MARGIN - 3;
+  const top = h - PAPER_MARGIN - 3;
   const height = drop + 9;
   const lean = (y: number): number => 0.9 * (top + height - y);
   let strokes = '';
@@ -167,9 +167,9 @@ function hatching({ w, h, seed, ink, drop }: Page): string {
 
 function ruledLines({ w, h, seed, ruled }: Page): string {
   if (!ruled) return '';
-  const [left, right] = [MARGIN + 12, w - MARGIN - 12];
+  const [left, right] = [PAPER_MARGIN + 12, w - PAPER_MARGIN - 12];
   let lines = '';
-  for (let i = 0, y = MARGIN + ruled * 1.5; y < h - MARGIN - 14; i++, y += ruled) {
+  for (let i = 0, y = PAPER_MARGIN + ruled * 1.5; y < h - PAPER_MARGIN - 14; i++, y += ruled) {
     const stroke: P3[] = [
       [left, y + wob(i, seed) * 2, 1.6],
       [w * 0.5, y + wob(i, seed + 1) * 3, 2.4],
@@ -188,7 +188,7 @@ function binderHoles({ w, h, seed, ink, holes, eaten }: Page): string {
   let drawn = '';
   for (let i = 0; i < amount; i++) {
     const far = length * ((i + 0.5) / amount) + wob(i, seed) * 4;
-    const place: P2 = holes === 'l' ? [MARGIN + 27, far] : [far, MARGIN + 27];
+    const place: P2 = holes === 'l' ? [PAPER_MARGIN + 27, far] : [far, PAPER_MARGIN + 27];
     if (eaten && distance(cornerOfBox(eaten, w, h), place) < 190) continue;
     const [x, y] = place;
     drawn += spot(x, y, 11, ink, seed + i) + ring(x + 1, y + 1, 12.5, 2.4, LILAC, seed + i);

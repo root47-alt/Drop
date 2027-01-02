@@ -1,0 +1,84 @@
+/* A row of words, and a circle around the one that counts (picker.ts). */
+.tm-pick {
+  display: flex;
+  align-items: center;
+  height: 112px;
+}
+.tm-pick .lb {
+  width: 208px;
+  flex: none;
+  transition: transform 0.12s;
+  font-family: var(--num);
+  font-size: 44px;
+  line-height: 1;
+  text-wrap: balance;
+}
+.tm-pick.sel .lb {
+  transform: translateX(8px);
+  color: #d9155a;
+}
+.tm-pick .opts {
+  display: flex;
+  gap: 0;
+}
+.tm-opt {
+  position: relative;
+  min-width: 124px;
+  height: 100px;
+  padding: 0 23px 4px;
+  font-family: var(--body);
+  font-size: var(--fs, 42px);
+  color: #5d4d78;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  transition: transform 0.12s;
+  white-space: nowrap;
+}
+
+/* Too many for one line. */
+.tm-pick.rows {
+  height: 200px;
+  align-items: flex-start;
+}
+.tm-pick.rows .lb {
+  margin-top: 28px;
+}
+.tm-pick.rows .opts {
+  flex-wrap: wrap;
+}
+
+/* The one that counts, and the one the mouse is on. */
+.tm-opt.yes {
+  color: #17101f;
+}
+.tm-opt.sel {
+  transform: translateY(-4px) rotate(-2deg) scale(1.08);
+  color: #d9155a;
+}
+
+/* With keys the whole row is one thing to choose, and two arrows beside the circle say which way it can go. */
+[data-input='keys'] .tm-pick.sel .tm-opt.yes::before,
+[data-input='keys'] .tm-pick.sel .tm-opt.yes::after {
+  content: '';
+  position: absolute;
+  top: 35px;
+  width: 17px;
+  height: 30px;
+  background: #d9155a;
+  animation: tm-nudge 0.7s infinite alternate ease-in-out;
+}
+[data-input='keys'] .tm-pick.sel .tm-opt.yes::before {
+  left: -13px;
+  clip-path: polygon(100% 0, 92% 100%, 0 46%);
+  --by: -4px;
+}
+[data-input='keys'] .tm-pick.sel .tm-opt.yes::after {
+  right: -13px;
+  clip-path: polygon(0 0, 8% 100%, 100% 54%);
+  --by: 4px;
+}
+@keyframes tm-nudge {
+  to {
+    translate: var(--by) 0;
+  }
+}

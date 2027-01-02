@@ -1,0 +1,24 @@
+/* The moth that sits on whatever is chosen, for keys and pads (sitter.ts). The title has one of its own. */
+.sitter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  width: 92px;
+  height: 92px;
+  opacity: 0;
+  transition: opacity 0.12s;
+  pointer-events: none;
+  will-change: transform;
+}
+.sitter.on {
+  opacity: 1;
+}
+.sitter svg {
+  display: block;
+  overflow: visible;
+}
+/* So fast its wings beat on the way. Everything else about them stands in parts/moth.css. */
+.sitter.fly :is(.wl, .wr) {
+  animation: tmflap 0.13s infinite ease-in-out;
+}

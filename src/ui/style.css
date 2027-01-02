@@ -85,6 +85,11 @@ button {
   background: none;
   border: 0;
 }
+/* The browser draws a thin frame around a button that was clicked, as soon as somebody touches the keys. In this game the moth
+   shows where you are. */
+.stage-ui :focus {
+  outline: none;
+}
 .off {
   display: none !important;
 }
@@ -280,6 +285,8 @@ b,
   min-height: 128px;
   padding: 34px 90px 36px;
   text-align: center;
+  /* No word alone on the last line. */
+  text-wrap: balance;
   color: var(--cream);
   font-size: 42px;
 }
@@ -305,6 +312,7 @@ b,
   padding: 26px 44px 28px;
   font-size: 40px;
   line-height: 1.12;
+  text-wrap: balance;
   color: #17101f;
   background-size: 100% 100%;
   transition: transform 0.12s;

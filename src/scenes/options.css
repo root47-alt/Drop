@@ -1,0 +1,101 @@
+/* The options: two columns on one sheet of paper, sliders on the left, everything else on the right. */
+.tm-options h1 {
+  left: 116px;
+  top: 74px;
+}
+/* The line below the word. */
+.tm-options .under {
+  position: absolute;
+  left: 112px;
+  top: 176px;
+}
+.tm-options .col {
+  position: absolute;
+}
+.tm-options .a {
+  left: 92px;
+  top: 218px;
+  width: 790px;
+}
+.tm-options .b {
+  left: 944px;
+  top: 92px;
+  width: 820px;
+}
+.tm-options .a .tm-slide:nth-child(2n) {
+  margin-left: 8px;
+}
+/* So fast does she speak. */
+.tm-options .sample {
+  height: 50px;
+  margin: -4px 0 8px 224px;
+  font-size: 38px;
+  color: #4b2a86;
+  white-space: nowrap;
+}
+/* The key that hurries her. It is shown to everybody who has one, also while the mouse is in use. */
+.tm-options .rush {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 48px;
+  margin: -6px 0 6px 224px;
+  font-size: 34px;
+  color: #5d4d78;
+  white-space: nowrap;
+}
+html .tm-options .rush kbd.kc {
+  display: inline-block;
+  font-size: 30px;
+}
+html[data-input='touch'] .tm-options .rush {
+  display: none;
+}
+.tm-options .flips {
+  display: flex;
+  margin: 74px 0 0 -14px;
+}
+
+/* ---- below: she asks you to leave her voice on, with a kiss ---- */
+.tm-options .plea {
+  position: absolute;
+  left: 512px;
+  bottom: 60px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font: 400 62px/1 var(--hand);
+  color: #7a2fa8;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+}
+.tm-options .plea .kiss {
+  transform: rotate(-9deg) scale(0.86);
+}
+/* Muted: a cut-out of her face instead of the kiss. */
+.tm-options .plea.hurt {
+  left: 500px;
+  bottom: 30px;
+  gap: 40px;
+  font-size: 72px;
+}
+.tm-options .plea.hurt .kiss {
+  width: 260px;
+  height: 210px;
+  transform: rotate(-6deg);
+}
+
+/* ---- and to its left and right: erase everything, and back ---- */
+.tm-options .wipe {
+  position: absolute;
+  left: 100px;
+  bottom: 58px;
+  font-size: 40px;
+  color: #5d4d78;
+}
+.tm-options .end {
+  position: absolute;
+  right: 96px;
+  bottom: 50px;
+  min-width: 330px;
+}

@@ -1,4 +1,3 @@
-import '../ui/menu.css';
 import { ALL_NIGHTS, NOTHING_IS_SAVED } from '../allnights.ts';
 import type { P2, P3 } from '../art/brush.ts';
 import type { CardFace } from '../art/cards.ts';
@@ -42,6 +41,11 @@ import type { World } from './world.ts';
 import { curtain } from '../ui/curtain.ts';
 import { entryButton, titleEntries, type TitleActions } from './title_entries.ts';
 import { mouthBetweenRuns } from '../table/hermouth.ts';
+import './title.css';
+import './title/sign.css';
+import './title/entries.css';
+import './title/cord.css';
+import './title/welcome.css';
 
 /** Where she sits on the title: to the right, just far enough away that feathers and wings are in the picture. */
 const SEAT = { x: -402, y: 4, z: 0.98 };

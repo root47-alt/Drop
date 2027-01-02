@@ -1,7 +1,4 @@
 /* The sheet of the pause (pause.ts), the photo beside it and the list of what is still to do. */
-.hushed .tb-tip {
-  visibility: hidden;
-}
 .pa h1 {
   position: absolute;
   left: 100px;

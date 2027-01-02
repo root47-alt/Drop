@@ -4,9 +4,9 @@ import { h } from '../engine/dom.ts';
 import { onLang, tr } from '../engine/i18n.ts';
 import type { Game } from '../game.ts';
 import { cap, note } from './parts.ts';
-import './menu.css';
+import './corners.css';
 
-/** The scrap of paper leaves again after so many seconds. While the mouse is on the button it is there, too (menu.css). */
+/** The scrap of paper leaves again after so many seconds. While the mouse is on the button it is there, too (corners.css). */
 const TAG_STAYS_S = 6;
 
 export interface WayOut {

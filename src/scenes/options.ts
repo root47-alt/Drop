@@ -11,6 +11,7 @@ import { pace } from '../ui/line.ts';
 import { ask, btn, cap, cutout, flip, lettering, picker, slider, win } from '../ui/parts.ts';
 import { PINK, kissed, line, svg } from '../ui/scrawl.ts';
 import { photo } from './photo.ts';
+import './options.css';
 
 /** Every switch works at once and is remembered at once. Opens over the title or over the pause sheet and resolves when it is closed. */
 export async function openOptions(g: Game): Promise<void> { for (let at = ''; ;) { const again = await page(g, at); if (again === null) return; at = again; } }

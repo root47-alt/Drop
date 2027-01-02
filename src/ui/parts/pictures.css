@@ -1,0 +1,5 @@
+/* Small drawings between words (pictures.ts). */
+.tm-pic {
+  display: inline-block;
+  flex: none;
+}

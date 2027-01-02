@@ -1,0 +1,78 @@
+/* A slider: the moth is its knob, and at the end of the rail hangs a lamp that gets brighter (slider.ts). */
+.tm-slide {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 112px;
+  text-align: left;
+  font-family: var(--num);
+  font-size: 46px;
+  color: #17101f;
+}
+.tm-slide .lb {
+  width: 236px;
+  flex: none;
+  transition: transform 0.12s;
+}
+.tm-slide em {
+  width: 60px;
+  font-style: normal;
+  text-align: right;
+  font-size: 44px;
+  color: #5d4d78;
+}
+.tm-slide .rail {
+  position: relative;
+  width: 470px;
+  height: 92px;
+  flex: none;
+  touch-action: none;
+}
+.tm-slide .fill {
+  position: absolute;
+  left: 14px;
+  top: 38px;
+  height: 24px;
+  background: var(--pink);
+  border-radius: 60% 40% 50% 50% / 50% 60% 40% 50%;
+  transform: rotate(-0.5deg);
+}
+.tm-slide .rail > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.tm-slide .lamp {
+  position: absolute;
+  right: -26px;
+  top: -14px;
+}
+.tm-slide .lamp i {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.tm-slide .knob {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 92px;
+  height: 92px;
+  transition: transform 0.1s;
+}
+
+/* ---- held, and chosen ---- */
+.tm-slide .knob.hold {
+  transition: none;
+}
+.tm-slide .knob.hold :is(.wl, .wr) {
+  animation-duration: 0.16s;
+}
+.tm-slide.sel .lb {
+  transform: translateX(8px);
+  color: #d9155a;
+}
+.tm-slide.sel .knob svg {
+  filter: var(--edge);
+}
