@@ -1,0 +1,39 @@
+/* The curtain on the left, on the title and on the pages behind it (curtain.ts). It sways a little, all the time. */
+.tm-mass {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 40% 0;
+  animation: tmcurtain 9s infinite ease-in-out;
+  will-change: transform;
+}
+@keyframes tmcurtain {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: skewX(-0.5deg);
+  }
+}
+
+/* The page makes room for the table. What an animation moves cannot start a transition: so the curtain flies away in an
+   animation, too. */
+.tm.gone > :not(.tm-mass) {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.tm.gone > .tm-mass {
+  animation: tm-flies 0.4s forwards cubic-bezier(0.45, 0, 0.75, 0.5);
+}
+@keyframes tm-flies {
+  to {
+    transform: translateX(-1060px) skewX(9deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-mass {
+    animation: none !important;
+  }
+}

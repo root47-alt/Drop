@@ -1,0 +1,38 @@
+/* Photos with a white rim, and cut-outs without one (photos.ts). */
+.tm-print {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.tm-print .sheet1,
+.tm-print .shot,
+.tm-print .rim {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.tm-print .cap {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 16px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font: 400 40px/1 var(--hand);
+  color: #17101f;
+}
+.tm-print .cap.long {
+  left: 28px;
+  right: 28px;
+}
+
+.tm-cut {
+  position: absolute;
+  display: block;
+}
+.tm-cut > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+}

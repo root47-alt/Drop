@@ -1,0 +1,48 @@
+/* The title as a whole. Its sign, its entries, the cord of the lamp and the sheet of the first start: see title/. */
+/* The light is off. */
+.tm-title.dark .tm-mass {
+  filter: brightness(0.5) saturate(0.8);
+}
+
+/* Another page lies on top of it. */
+.tm-title.under .tm-menu,
+.tm-title.under .tm-cord,
+.tm-title.under .tm-moth {
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.tm-title.under button {
+  pointer-events: none;
+}
+
+/* She sits on the right here: her lines lie on the table between her elbows, so that both arms can be seen down to the end,
+   her handwriting next to her. The violet edge keeps the black paper apart from her black sleeves. */
+.stage-ui:has(.tm-title) .speech {
+  left: 1108px;
+  top: auto;
+  /* A third line grows upwards. */
+  bottom: 20px;
+  width: 484px;
+  min-height: 100px;
+  padding: 22px 36px 24px 34px;
+  font-size: 42px;
+  line-height: 1.1;
+  text-wrap: balance;
+  transform-origin: 56% 0;
+  filter: drop-shadow(0 -2.5px 0 #8a5cc0) drop-shadow(2.5px 0 0 #8a5cc0);
+}
+.stage-ui:has(.tm-title) .speech::before {
+  left: 236px;
+  top: -30px;
+  width: 42px;
+  height: 54px;
+  clip-path: polygon(20% 100%, 100% 100%, 70% 0);
+}
+.stage-ui:has(.tm-title) .writing {
+  left: 1090px;
+  top: 860px;
+  width: 720px;
+  font-size: 62px;
+  text-align: center;
+}

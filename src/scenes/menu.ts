@@ -1,5 +1,4 @@
 /** What opens the pause: Esc, Start on a pad, and the round button in the corner. They only work while a run is on the table. */
-import '../ui/menu.css';
 import { show } from '../engine/dom.ts';
 import type { Game } from '../game.ts';
 import { isPlayingARun, pauseTheTable } from '../table/pause.ts';

@@ -1,0 +1,164 @@
+/* The cord of the lamp on the title, and what may happen when somebody pulls it. */
+.tm-cord,
+.tm-cord > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.tm-cord {
+  z-index: 3;
+}
+/* Its end: a tassel, and a tag in her handwriting. */
+.tm-knob {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 150px;
+  height: 210px;
+  transform-origin: 75px 8px;
+  cursor: grab !important;
+  touch-action: none;
+}
+.tm-knob:active {
+  cursor: grabbing !important;
+}
+.tm-knob > svg {
+  transition: transform 0.13s cubic-bezier(0.2, 1.7, 0.4, 1);
+  transform-origin: 75px 8px;
+}
+.tm-knob.sel > svg {
+  transform: scale(1.14);
+  filter: var(--edge-pale);
+}
+.tm-knob .tag {
+  position: absolute;
+  left: 92px;
+  top: 18px;
+  width: 250px;
+  height: 96px;
+  transform: rotate(7deg);
+  transform-origin: 10px 40px;
+  animation: tmtag 4.4s infinite ease-in-out;
+}
+.tm-knob .tag i {
+  position: absolute;
+  left: 52px;
+  top: 52px;
+  width: 104px;
+  translate: 0 -50%;
+  text-align: center;
+  font: normal 40px/0.94 var(--hand);
+  color: #17101f;
+}
+@keyframes tmtag {
+  0%,
+  100% {
+    transform: rotate(7deg);
+  }
+  50% {
+    transform: rotate(13deg);
+  }
+}
+/* In some of her jokes the tag would be in the way. */
+.tm-knob.tagless .tag {
+  visibility: hidden;
+}
+
+/* ---- the light is off ---- */
+.tm-title.dark .tm-knob {
+  filter: brightness(0.42) saturate(0.8);
+}
+.tm-title.dark .tm-cord > svg {
+  filter: brightness(0.5);
+}
+.tm-night {
+  position: absolute;
+  inset: 0;
+  background: #030206;
+  opacity: 0;
+  pointer-events: none;
+}
+.tm-night.on {
+  opacity: 1;
+}
+/* The bulb bursts. */
+.tm-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 28% 25%,
+    #fff3dc 21%,
+    #ffc861 21.4% 37%,
+    rgba(255, 61, 139, 0.5) 37.4%
+  );
+  animation: tmflash 0.4s forwards;
+  pointer-events: none;
+}
+@keyframes tmflash {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---- she knocks on the glass from inside: her arm, and the rings around her fingertips ---- */
+.tm-hand {
+  position: absolute;
+  z-index: 4;
+  left: 700px;
+  top: 286px;
+  width: 527px;
+  height: 944px;
+  transform: rotate(-7deg) scale(0.78);
+  transform-origin: 236px 640px;
+  animation: tmhand 0.24s backwards cubic-bezier(0.2, 1.3, 0.4, 1);
+  pointer-events: none;
+  filter: brightness(0.93) drop-shadow(0 0 22px rgba(7, 5, 11, 0.5));
+}
+.tm-hand img {
+  position: absolute;
+  /* They are painted hanging down, and this arm comes from below. */
+  rotate: 180deg;
+}
+.tm-hand img:first-child {
+  left: 77px;
+  top: 802px;
+}
+.tm-hand img:last-child {
+  left: 0;
+  top: 0;
+}
+@keyframes tmhand {
+  from {
+    transform: translateY(620px) rotate(4deg) scale(0.78);
+  }
+}
+.tm-hand.away {
+  transform: translateY(800px) rotate(6deg) scale(0.78);
+  transition: transform 0.3s ease-in;
+}
+.tm-glass {
+  position: absolute;
+  z-index: 4;
+  left: 706px;
+  /* Its middle is at her fingertips. */
+  top: 246px;
+}
+.tm-glass i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: tmring 0.7s forwards ease-out;
+}
+@keyframes tmring {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}

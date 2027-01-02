@@ -1,0 +1,20 @@
+/* What every page of ink shares: its letters, and the line around whatever is chosen. The shapes themselves are drawings
+   (scrawl.ts): the style sheets only put them in their place and move them. */
+.tm {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  font-family: var(--body);
+  color: var(--cream);
+  /* What is chosen gets a marker line around it, never a soft glow. */
+  --edge: drop-shadow(4px 0 0 var(--pink)) drop-shadow(-4px 0 0 var(--pink)) drop-shadow(0 4px 0 var(--pink))
+    drop-shadow(0 -4px 0 var(--pink));
+  --edge-ink: drop-shadow(4px 0 0 #17101f) drop-shadow(-4px 0 0 #17101f) drop-shadow(0 4px 0 #17101f)
+    drop-shadow(0 -4px 0 #17101f);
+  --edge-pale: drop-shadow(3px 0 0 #fff3dc) drop-shadow(-3px 0 0 #fff3dc) drop-shadow(0 3px 0 #fff3dc)
+    drop-shadow(0 -3px 0 #fff3dc);
+}
+.tm svg {
+  display: block;
+  overflow: visible;
+}

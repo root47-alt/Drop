@@ -1,0 +1,145 @@
+/* The sheet of the first start: the languages, two switches, and the advice to take headphones. */
+.tm-hello .sheet0 {
+  position: absolute;
+  left: 96px;
+  top: 36px;
+  width: 1010px;
+  height: 850px;
+  color: #17101f;
+  transform: rotate(-1.4deg);
+}
+.tm-hello .sheet0 > svg {
+  position: absolute;
+}
+.tm-hello .tp {
+  position: absolute;
+  left: 390px;
+  top: -26px;
+  transform: rotate(3deg);
+}
+.tm-hello h1 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 66px;
+  text-align: center;
+  font: 400 88px/1 var(--num);
+}
+
+/* ---- the languages, and a brush stroke behind the one that counts ---- */
+.tm-hello .langs {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  top: 184px;
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+}
+.lang {
+  position: relative;
+  width: 400px;
+  height: 120px;
+  font-family: var(--num);
+  font-size: 66px;
+  line-height: 1;
+  color: #6b5a8c;
+  transition: transform 0.13s cubic-bezier(0.2, 1.7, 0.4, 1);
+}
+.lang > span:first-child {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.lang .tm-let {
+  position: relative;
+}
+.lang.yes {
+  color: #fff;
+}
+.lang.sel {
+  transform: rotate(-2deg) scale(1.06);
+}
+.lang.sel:not(.yes) {
+  color: #d9155a;
+}
+.lang.yes.sel > span:first-child {
+  filter: var(--edge-ink);
+}
+/* More than two: smaller, and each as wide as its name. The brush stroke is a little wider. */
+.tm-hello .langs.many {
+  left: 40px;
+  right: 64px;
+  gap: 0;
+  justify-content: space-between;
+}
+.langs.many .lang {
+  z-index: 1;
+  width: auto;
+  min-width: 120px;
+  padding: 0 9px;
+  font-size: 44px;
+  white-space: nowrap;
+}
+.langs.many .lang > span:first-child {
+  left: -14px;
+  top: 8px;
+}
+.langs.many .lang > span:first-child svg {
+  overflow: hidden;
+}
+.langs.many .lang.yes {
+  z-index: 0;
+  /* Its bristles end before the next name begins. */
+  margin: 0 50px 0 16px;
+}
+
+/* ---- the rest of the sheet ---- */
+.tm-hello .tm-flip {
+  position: absolute;
+  left: 110px;
+  width: 790px;
+  height: 124px;
+}
+.tm-hello .tm-flip:nth-of-type(1) {
+  top: 330px;
+}
+.tm-hello .tm-flip:nth-of-type(2) {
+  top: 466px;
+}
+.tm-hello .tm-flip .lb {
+  font-size: 56px;
+}
+.tm-hello .phones {
+  position: absolute;
+  left: 104px;
+  top: 606px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  font: 400 60px/1 var(--hand);
+  color: #4b2a86;
+}
+.tm-hello .phones span:last-child {
+  /* As far as the hole that a moth has eaten. */
+  max-width: 560px;
+  text-wrap: balance;
+}
+.tm-hello .start {
+  position: absolute;
+  left: 1140px;
+  top: 838px;
+  min-width: 690px;
+  padding-right: 150px;
+  min-height: 160px;
+  font-size: 80px;
+}
+.tm-hello .later {
+  position: absolute;
+  left: 258px;
+  top: 716px;
+  width: 560px;
+  font-size: 34px;
+  line-height: 1.1;
+  color: #5d4d78;
+}

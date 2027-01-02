@@ -1,0 +1,11 @@
+/* While a page lies over the scene nothing in it talks (still.ts): no bubble looks out from behind the paper, no answer shines
+   through. */
+.hushed > .line,
+.hushed > .layer > .choices,
+.hushed > .top > .toast,
+.hushed > .corner.skip,
+.hushed > .nook,
+.hushed > .layer > .tm-lipstick,
+.hushed .tb-tip {
+  visibility: hidden;
+}

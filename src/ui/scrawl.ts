@@ -8,7 +8,7 @@ export { CREAM, INK, LIP, PAPER, PINK } from './scrawl/colours.ts';
 export { at, clip, group, svg, uri } from './scrawl/svg.ts';
 export { blob, flow, ink, poly } from './scrawl/outlines.ts';
 export { area, edges, line, rim, ring, solid, spot } from './scrawl/lines.ts';
-export { paper, type Sheet } from './scrawl/paper.ts';
+export { paper, PAPER_MARGIN, type Sheet } from './scrawl/paper.ts';
 export { peg, tape } from './scrawl/holders.ts';
 export { swash } from './scrawl/swash.ts';
 export { kissed } from './scrawl/kiss.ts';

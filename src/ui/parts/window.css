@@ -1,0 +1,70 @@
+/* A sheet of paper over the scene, and the scene behind it gets dark (window.ts). It flies in from (--fx, --fy) and lies there
+   turned by --r. */
+.tm-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 3, 14, var(--dim));
+  pointer-events: auto;
+  animation: tmdim 0.22s backwards;
+}
+@keyframes tmdim {
+  from {
+    opacity: 0;
+  }
+}
+.tm-page {
+  position: absolute;
+  color: #17101f;
+  transform: rotate(var(--r));
+  animation: tmpage 0.34s backwards cubic-bezier(0.2, 1.15, 0.35, 1);
+  pointer-events: auto;
+}
+@keyframes tmpage {
+  from {
+    transform: translate(var(--fx), var(--fy)) rotate(calc(var(--r) * 5));
+  }
+}
+
+/* ---- what lies on it ---- */
+.tm-paper {
+  position: absolute;
+  inset: 0;
+}
+.tm-tape {
+  position: absolute;
+}
+.tm-page h1 {
+  position: absolute;
+  font: 400 104px/1 var(--num);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.tm-page p {
+  line-height: 1.14;
+}
+
+/* ---- it is there without flying in, it flies away, another one lies on top of it ---- */
+.tm-win.still .tm-page,
+.tm-win.still .tm-dim {
+  animation: none;
+}
+.tm-win.out .tm-page {
+  transform: translate(var(--fx), var(--fy)) rotate(calc(var(--r) * 5));
+  transition: transform 0.24s ease-in;
+}
+.tm-win.out .tm-dim {
+  opacity: 0;
+  transition: opacity 0.24s;
+}
+.tm-win.out {
+  pointer-events: none;
+}
+.tm-win.under .tm-page {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-page {
+    animation: none !important;
+  }
+}

@@ -1,6 +1,7 @@
 /** A blackout curtain, drawn aside, 1000 x 1080. The menu of the title and the strings of the start page hang on it. */
 import { curve, type P2, type P3 } from '../art/brush.ts';
 import { INK, PINK, at, clip, line, poly } from './scrawl.ts';
+import './curtain.css';
 
 /** Its right edge, from the rail down to the floor. */
 const EDGE: readonly P2[] = [

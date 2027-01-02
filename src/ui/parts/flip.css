@@ -1,0 +1,73 @@
+/* A light switch, on or off, and the word for it (flip.ts). */
+.tm-flip {
+  display: flex;
+  align-items: center;
+  height: 112px;
+  font-family: var(--num);
+  font-size: 44px;
+  line-height: 1;
+  color: #17101f;
+  text-align: left;
+}
+.tm-flip .lb {
+  flex: 1;
+  transition: transform 0.12s;
+}
+.tm-flip.sel .lb {
+  transform: translateX(8px);
+  color: #d9155a;
+}
+.tm-flip .lb small {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--body);
+  font-size: 32px;
+  color: #5d4d78;
+}
+.tm-flip .sw {
+  width: 154px;
+  height: 104px;
+  flex: none;
+  margin-left: 18px;
+}
+.tm-flip em {
+  width: 62px;
+  white-space: nowrap;
+  margin-left: 12px;
+  font-style: normal;
+  font-size: 40px;
+  color: #8d84ab;
+}
+.tm-flip.yes em {
+  color: #d9155a;
+}
+.tm-flip.sel .sw svg {
+  filter: var(--edge-ink);
+}
+
+/* ---- as a panel: several stand side by side, with their names below ---- */
+.tm-flip.panel {
+  position: relative;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 204px;
+  height: 212px;
+  text-align: center;
+}
+.tm-flip.panel .lb {
+  order: 2;
+  flex: none;
+  width: 204px;
+  margin-top: 14px;
+  font-size: 38px;
+  line-height: 1.02;
+}
+.tm-flip.panel .sw {
+  margin: 0;
+}
+.tm-flip.panel em {
+  display: none;
+}
+.tm-flip.panel.sel .lb {
+  transform: translateY(4px);
+}

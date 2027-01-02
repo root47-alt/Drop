@@ -1,0 +1,57 @@
+/* A button: a stroke of the brush, or a scrap of paper (button.ts). Its two pictures are --rest and --on. */
+.tm-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 104px;
+  padding: 14px 92px 18px 48px;
+  font-family: var(--num);
+  font-size: 48px;
+  line-height: 1;
+  color: var(--cream);
+  background: var(--rest) 0 0 / 100% 100% no-repeat;
+  transition: transform 0.13s cubic-bezier(0.2, 1.7, 0.4, 1);
+  white-space: nowrap;
+}
+/* One rule for every menu: what is pink is chosen. The answer that we suggest is pink, too, until something else is chosen. */
+.tm-btn.sel,
+.tm-btn:active,
+.tm-btn.hot {
+  background-image: var(--on);
+}
+[data-input='keys'] .tm-btn.hot:not(.sel),
+.tm:has(.sel) .tm-btn.hot:not(.sel) {
+  background-image: var(--rest);
+}
+.tm-btn.sel,
+.tm-btn:active {
+  transform: translateX(10px) rotate(-1.6deg) scale(1.06);
+  z-index: 2;
+}
+
+/* ---- kinds of buttons, and what can stand on them ---- */
+.tm-btn .kc {
+  margin-left: 18px;
+  margin-right: -26px;
+  font-size: 30px;
+}
+.tm-btn.big {
+  min-height: 118px;
+  font-size: 60px;
+}
+.tm-btn.scrap {
+  color: #17101f;
+  font-family: var(--num);
+  padding: 20px 44px 24px;
+}
+.tm-btn .ic {
+  width: 56px;
+  height: 56px;
+  margin-right: 20px;
+}
+.tm-btn small {
+  margin-left: 16px;
+  font-size: 30px;
+  opacity: 0.8;
+}

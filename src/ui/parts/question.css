@@ -1,0 +1,33 @@
+/* A small sheet with one question and its answers (question.ts). */
+.tm-ask .tm-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 22px 80px 14px;
+  text-align: center;
+}
+.tm-ask .q {
+  position: relative;
+  text-wrap: balance;
+  white-space: pre-line;
+  font: 400 72px/1.02 var(--num);
+}
+.tm-ask .s {
+  position: relative;
+  margin-top: 20px;
+  text-wrap: balance;
+  font-size: 40px;
+  color: #5d4d78;
+}
+.tm-ask .row {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  /* Room for the moth below the words. */
+  margin-top: 56px;
+}
+.tm-ask .tm-btn {
+  min-width: 290px;
+}
