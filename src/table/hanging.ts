@@ -8,6 +8,8 @@ export class Hanging {
   kissed = false;
   /** The kiss is under glass and stays for good. */
   underGlass = false;
+  /** What stands on the little paper at the lamp (growth.ts). */
+  counter = '';
   /** 0 dark, 1 lit, more for a moment when it flares. */
   readonly glow = new Spring(0, 0, 150, 0.5);
   readonly swing = new Spring(0, 0, 38, 0.15);

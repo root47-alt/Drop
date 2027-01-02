@@ -28,6 +28,8 @@ const HER_ARM = { right: 1262, shoulder: 640 };
 const BESIDE_HER_HEAD = 640;
 /** Below the string of lamps, at the edge of the table. While you look for the right word, nothing may hide it or her tags. */
 const AT_THE_EDGE = 296;
+/** On the left the list of what she still has lies further down, and it is needed for the same question. */
+const ABOVE_HER_LIST = 712;
 
 /** Where a paper hangs, once one knows how large it is. */
 type Hang = (width: number, height: number) => readonly [left: number, top: number];
@@ -57,18 +59,17 @@ export class Tips {
     const growth = growthOf(lamp);
     const moreLies = others.length ? TABLE.everyPartLies : part && TABLE.oneMoreLie[part];
     const state = lamp.dark ? TABLE.outTonight : moreLies;
-    const edge = x < STAGE.width / 2 ? 0 : STAGE.width;
-    this.show(
-      (width, height) =>
-        isAtTheEdge ? [edge, AT_THE_EDGE] : [x - width / 2, Math.min(y + 96, ABOVE_HER_SLEEVES - height)],
-      [
-        h('b', null, g.tr(name)),
-        h('p', null, keepUnits(g.tr(text))),
-        !!kiss && h('p.kiss', null, kiss),
-        state && h('p.lie', null, g.tr(state)),
-        !!growth && h('p.grown', null, growth),
-      ],
-    );
+    const belowIt: Hang = (width, height) => [x - width / 2, Math.min(y + 96, ABOVE_HER_SLEEVES - height)];
+    const atTheLeftEdge: Hang = (_, height) => [0, Math.min(AT_THE_EDGE, ABOVE_HER_LIST - height)];
+    const atTheRightEdge: Hang = () => [STAGE.width, AT_THE_EDGE];
+    const atTheEdge = x < STAGE.width / 2 ? atTheLeftEdge : atTheRightEdge;
+    this.show(isAtTheEdge ? atTheEdge : belowIt, [
+      h('b', null, g.tr(name)),
+      h('p', null, keepUnits(g.tr(text))),
+      !!kiss && h('p.kiss', null, kiss),
+      state && h('p.lie', null, g.tr(state)),
+      !!growth && h('p.grown', null, growth),
+    ]);
   }
 
   /** What a trick does, and why it does not help now. The paper hangs below the pocket, or at the edge of the table. */

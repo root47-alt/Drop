@@ -51,6 +51,10 @@ export const BRIGHT_LINES = [
     'Three in the morning, and I read my paper without a lamp.',
     'Las tres de la mañana, y leí el periódico sin lámpara.',
   ),
+  t('Somebody saw your window from a plane. He waved.', 'Alguien vio tu ventana desde un avión. Saludó.'),
+  t('Two ships turned around. I do not sell ships.', 'Dos barcos se dieron la vuelta. Yo no vendo barcos.'),
+  t('Every rooster in town started at three.', 'Todos los gallos de la ciudad cantaron a las tres.'),
+  t('The house across the street got a tan.', 'La casa de enfrente amaneció bronceada.'),
 ];
 
 /** She was not dizzy enough, and one of your lamps went home with her. */

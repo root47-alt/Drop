@@ -51,6 +51,10 @@
   padding-top: 14px;
   border-top: 3px dotted rgba(75, 42, 134, 0.35);
 }
+/* It asks at the edge of the table, where there is more room sideways than downwards. */
+.tb-tip.asking {
+  width: 412px;
+}
 /* What the paper beside it is about. A mouse lies on it anyway, but with keys one has to see where one is, also in the dark. */
 [data-input='keys'] .looked {
   filter: drop-shadow(0 0 5px #ffd23d) drop-shadow(0 0 16px rgba(255, 210, 61, 0.7)) !important;

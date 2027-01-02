@@ -161,7 +161,8 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   },
 
   lamp(table, event, run) {
-    const { release } = table;
+    const { release, strand } = table;
+    strand.count(run);
     return release.isOn ? release.answer(event, run) : answerOfALamp(table, event, run);
   },
 

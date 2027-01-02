@@ -44,6 +44,38 @@ export async function showSouvenir(g: Game, mouth: Drawn): Promise<void> {
   photoOfHer.remove();
 }
 
+const COMES_AND_GOES_MS = 380;
+const ABOVE: Keyframe = { transform: 'translate(-50%, -1100px) rotate(14deg)' };
+
+/** From her page of the collection, as often as you like. It hangs there until you have seen enough of it. */
+export async function showSouvenirAgain(g: Game, mouth: Drawn): Promise<void> {
+  const photoOfHer = h('div.tm-souvenir.again', null, await souvenirPicture(g, mouth, nthMouth(g, mouth)));
+  const curtain = h('div.tm-souvenir-curtain', null, photoOfHer);
+  g.ui.layer.append(curtain);
+  g.snd.sfx('page');
+  photoOfHer.animate([ABOVE, {}], { duration: COMES_AND_GOES_MS, easing: 'cubic-bezier(.2,1.2,.4,1)' });
+  await untilSeen(g);
+  g.snd.sfx('card_take');
+  curtain.classList.add('goes');
+  await photoOfHer.animate([{}, ABOVE], { duration: COMES_AND_GOES_MS, easing: 'ease-in' }).finished;
+  curtain.remove();
+}
+
+/** The same face as on the day when it was taken. */
+const nthMouth = (g: Game, mouth: Drawn): number => g.data.mouths.indexOf(mouth) + 1;
+
+/** A click, OK or Back. Nothing behind the photo hears any of them. */
+function untilSeen(g: Game): Promise<void> {
+  return new Promise((seen) => {
+    const stopListening = g.listen({ down: () => enough(), key: () => enough() });
+    function enough(): boolean {
+      stopListening();
+      seen();
+      return true;
+    }
+  });
+}
+
 function flashOfTheCamera(): HTMLElement {
   const flash = h('div.tm-snap', { onanimationend: () => flash.remove() });
   return flash;

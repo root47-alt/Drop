@@ -143,6 +143,8 @@ export const COLLECTION = {
   /** What a click does: from now on this is her mouth in every run. */
   keepIt: t('Let her keep it on', 'Que juegue siempre así'),
   keepsIt: t('She wears it in every run.', 'Así juega en todas las partidas.'),
+  /** What another click does: the photo that was taken of it. */
+  seePhoto: t('See the photo', 'Ver la foto'),
   /** The last paper of that row: a lipstick. */
   anotherMouth: t('A new mouth', 'Una boca nueva'),
   drawIt: t('Draw her another one', 'Dibújale otra'),

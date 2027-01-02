@@ -39,7 +39,7 @@ import type { Till } from './till.ts';
 const MANY_RINGS = 4;
 /** So many times over what she can take, and the light was seen in the whole street. */
 const BRIGHT = 20;
-/** After the week that often he says something about it. */
+/** After the week almost every night is that bright, and he has other things to say as well. */
 const AFTER_THE_WEEK = 0.5;
 
 /** Why you cannot have something. */
@@ -62,14 +62,15 @@ export class Watt {
 
   welcomes(): void {
     const { g, run } = this;
+    const isBright = run.head >= BRIGHT * run.limit;
+    const isUsedToIt = run.stats.won && Math.random() < AFTER_THE_WEEK;
     if (run.again) this.say(this.oneOf('sober', SOBER_LINES));
     else if (run.night === NIGHTS - 2 && !run.justCards)
       this.say(this.oneOf('last evening', LAST_EVENING_LINES));
     else if (g.first('shop.welcome')) this.say(FIRST_LINE);
     // The light of last night is still in her head.
-    else if (run.head >= BRIGHT * run.limit) this.say(this.oneOf('bright', BRIGHT_LINES));
-    else if (run.stats.won && Math.random() < AFTER_THE_WEEK)
-      this.say(this.oneOf('after', AFTER_THE_WEEK_LINES));
+    else if (isBright && !isUsedToIt) this.say(this.oneOf('bright', BRIGHT_LINES));
+    else if (isUsedToIt) this.say(this.oneOf('after', AFTER_THE_WEEK_LINES));
     else this.say(this.oneOf('welcome', WELCOME_LINES));
   }
 

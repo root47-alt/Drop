@@ -9,6 +9,7 @@ import { isKissed } from '../rules/sockets.ts';
 import type { Lights } from '../scenes/world.ts';
 import { CABLE_POINTS, SOCKET_PLACES, cableHeight } from './cable.ts';
 import { Current } from './current.ts';
+import { counterOf } from './growth.ts';
 import { Hanging } from './hanging.ts';
 import type { LampPicture, LampPictures } from './lampart.ts';
 import { LampSigns } from './lampsigns.ts';
@@ -74,7 +75,13 @@ export class Strand implements Lights {
       hanging.lit = !!lamp && !lamp.dark;
       hanging.kissed = isKissed(run, socket);
       hanging.underGlass = !!lamp?.underGlass;
+      hanging.counter = counterOf(lamp);
     });
+  }
+
+  /** What the lamps have collected by now. Everything else about them stays as it was. */
+  count(run: Run): void {
+    this.hangings.forEach((hanging, socket) => (hanging.counter = counterOf(run.sockets[socket] ?? null)));
   }
 
   /** Hangs up these lamps, all of them lit, with nothing that belongs to a game. */
@@ -227,7 +234,9 @@ export class Strand implements Lights {
     if (hanging.kissed) lampSigns.kiss(hung, picture, isKissBeating, time);
     if (hanging.kissed && hanging.underGlass) lampSigns.glass(hung, picture);
     if (isTouched) lampSigns.fingerprint(hung, picture);
-    if (!this.isDecoration && this.hasSigns) lampSigns.parts(hung, hanging.lamp!);
+    if (this.isDecoration || !this.hasSigns) return;
+    lampSigns.parts(hung, hanging.lamp!);
+    if (hanging.counter) lampSigns.counter(hung, picture, hanging.counter);
   }
 
   /** From 0 to 2. A lamp that does something needs no power for it: it flares up in the dark as well. */

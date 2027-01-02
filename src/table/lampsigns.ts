@@ -1,9 +1,10 @@
-/** What one sees on a lamp of the string besides its light: her kiss, her finger, and whom its colour helps to lie. */
+/** What one sees on a lamp of the string besides its light: her kiss, her finger, whom its colour helps to lie, and what it has collected. */
 import type { CardArt } from '../art/cards.ts';
 import { mul, place, type Gfx, type Mat, type Tex } from '../engine/gfx.ts';
 import { lampKind, type LampId } from '../rules/lamps.ts';
 import { PARTS_OF_COLOUR } from '../rules/model.ts';
 import type { LampPicture } from './lampart.ts';
+import { LampCounters } from './lampcounter.ts';
 import { paintFingerprint, paintGlass } from './strandart.ts';
 
 /** How strongly a kiss beats: always a little, and like a heart while the lamp could help you. */
@@ -13,6 +14,7 @@ const BEAT = { calm: 0.05, strong: 0.24, speed: 6 } as const;
 export class LampSigns {
   private readonly finger: Tex;
   private readonly cover: Tex;
+  private readonly counters: LampCounters;
 
   constructor(
     private readonly gfx: Gfx,
@@ -20,6 +22,7 @@ export class LampSigns {
   ) {
     this.finger = gfx.tex(paintFingerprint(), true);
     this.cover = gfx.tex(paintGlass(), true);
+    this.counters = new LampCounters(gfx);
   }
 
   /** Her kiss: this lamp works twice. */
@@ -42,6 +45,14 @@ export class LampSigns {
     const { finger } = this;
     const at = place(gx - ax, gy - ay, 0.25, 0.62, 0.62, finger.w / 2, finger.h / 2);
     this.gfx.sprite(finger, mul(hung, at));
+  }
+
+  /** A paper below the glass, a little to the right: the kiss and her finger have to stay visible. A lone number is what the lamp is about, so it is larger. */
+  counter(hung: Mat, { gx, gy, gr, ax, ay }: LampPicture, text: string): void {
+    const paper = this.counters.picture(text);
+    const size = text.length > 1 ? 0.5 : 0.8;
+    const at = place(gx - ax + gr * 0.5, gy - ay + gr * 0.8, 0.07, size, size, paper.w / 2, paper.h / 2);
+    this.gfx.sprite(paper, mul(hung, at));
   }
 
   /** A coloured lamp gives one of her parts one more lie. Its sign hangs at the socket. */

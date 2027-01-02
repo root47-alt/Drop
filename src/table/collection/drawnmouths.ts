@@ -6,6 +6,7 @@ import type { Drawn } from '../../art/drawnmouth.ts';
 import { COLLECTION } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
+import { showSouvenirAgain } from '../../scenes/drawing/souvenir.ts';
 import { cap, doodlePic } from '../../ui/parts.ts';
 import { PINK } from '../../ui/scrawl.ts';
 import { mouthPicture, type MouthFrame } from '../frame/mouthpicture.ts';
@@ -87,7 +88,13 @@ class MouthPaper {
       line: 4,
     });
     this.el.addEventListener('pick', () => showcase.tryOn(mouth, this.about()));
-    this.el.addEventListener('click', () => this.keepIt());
+    this.el.addEventListener('click', () => this.click());
+  }
+
+  private click(): void {
+    const { g, mouth } = this;
+    if (mouth && isWornForGood(g, mouth)) void showSouvenirAgain(g, mouth);
+    else this.keepIt();
   }
 
   /** A heart on the one that she wears in every run. */
@@ -104,11 +111,13 @@ class MouthPaper {
 
   private about(): HTMLElement[] {
     const { g, mouth } = this;
-    const { herLipstick, itsColor, yourDrawing, keepIt, keepsIt } = COLLECTION;
-    const what = [h('h2', null, g.tr(mouth ? yourDrawing : herLipstick))];
+    const { herLipstick, itsColor, yourDrawing, keepIt, keepsIt, seePhoto } = COLLECTION;
+    const what: HTMLElement[] = [h('h2', null, g.tr(mouth ? yourDrawing : herLipstick))];
     if (!mouth) what.push(h('p', null, g.tr(itsColor)));
+    what.push(h('hr'));
     const isKept = isWornForGood(g, mouth);
-    const choice = isKept ? h('p', null, g.tr(keepsIt)) : h('p.co-keep', null, g.tr(keepIt), cap('ok'));
-    return [...what, h('hr'), choice];
+    if (isKept) what.push(h('p', null, g.tr(keepsIt)));
+    if (mouth || !isKept) what.push(h('p.co-keep', null, g.tr(isKept ? seePhoto : keepIt), cap('ok')));
+    return what;
   }
 }
