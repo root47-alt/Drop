@@ -107,7 +107,7 @@ One question until then: which lamp is on in your room while you read this? Lumi
 Two things here were tried out on 2 January 2027. Try them again if the rules change:
 
 - The program in devlog 2: `node tools/run/measure.ts 200 blind`
-- The evening in devlog 3: `node tools/trailer/seek/night.ts 19804 19804 4 toast,rose,mirror,disco,lava,moon,siren,chandelier`. To look at it: address 4 at the end of [`../art/screenshots.en.md`](../art/screenshots.en.md)
+- The evening in devlog 3: `node tools/trailer/seek/night.ts 19804 19804 4 toast,rose,mirror,disco,lava,moon,siren,chandelier`. It is also the night of the trailer: `tools/trailer/shots/night.mjs`
 
 Her three sentences come from `src/content/barks/nerve.ts` (the notebook, the truth) and `many.ts` (the four liars). If they change there, change them here.
 

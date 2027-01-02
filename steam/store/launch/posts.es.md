@@ -308,12 +308,12 @@ Un juego de cartas donde una mentira es buena noticia. Hecho con IA. En Steam.
 
 ## Los videos
 
-**JUEGO** Se cortan de las tomas del tráiler: verticales, 1080 x 1920, cada uno del juego en español y del juego en inglés. No llevan palabras encima. Esas las escribes tú en TikTok.
+**JUEGO** `node tools/trailer/make.mjs es only=phones` los hace con las mismas tomas del tráiler, y con `en` en vez de `es` salen los que están en inglés: verticales, 1080 x 1920. No llevan palabras encima. Esas las escribes tú en TikTok.
 
-- **A, sigue a la mentirosa, unos 8 segundos.** La boca le pone su papelito a una carta, el puntero toma justo esa, y es una imagen inofensiva. "¡Te atrapé!"
-- **B, una palabra, unos 8 segundos.** La carta se voltea, se apagan las luces, dos globos. Se corta antes de la respuesta.
-- **C, el interruptor, unos 5 segundos, con sonido.** Baja el interruptor, las lámparas destellan una tras otra, de izquierda a derecha, y el número crece.
-- **D, su boca, unos 8 segundos.** El labial dibuja una línea chueca. Ella se mira en una cuchara.
+- **A, sigue a la mentirosa.** `phone_a_follow_the_liar_es.mp4` La boca le pone su papelito a una carta, el puntero toma justo esa, y es una imagen inofensiva. "¡Te atrapé!"
+- **B, una palabra.** `phone_b_one_word_es.mp4` La carta se voltea, se apagan las luces, dos globos. Se corta antes de la respuesta.
+- **C, el interruptor, con sonido.** `phone_c_the_switch_es.mp4` Baja el interruptor, las lámparas destellan una tras otra, de izquierda a derecha, y el número crece.
+- **D, su boca.** `phone_d_her_mouth_es.mp4` El labial dibuja una línea chueca. Ella se mira en una cuchara.
 
 ## De dónde salen sus frases
 

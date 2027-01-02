@@ -40,7 +40,7 @@ const CHAPTERS: Record<string, Chapter> = {
     about: 'What she says while you play, by moment and by how dizzy she is',
     files: ['barks'],
   },
-  nights: { name: 'Nights', about: 'The line that opens each night', files: ['nights'] },
+  nights: { name: 'Nights', about: 'The line that opens each night', files: ['nights', 'justcards'] },
   sleep: { name: 'Asleep', about: 'What she mumbles in her sleep', files: ['mumbles'], voice: 'write' },
   results: {
     name: 'Results',
@@ -66,7 +66,7 @@ const CHAPTERS: Record<string, Chapter> = {
     about: 'Buttons, rules and pages',
     files: [
       'table', 'lessons', 'howto', 'explain', 'frame', 'goals', 'collection', 'colours', 'drawing', 'idcard',
-      'pausemenu', 'buttons', 'pad', 'achievements', 'justcards',
+      'pausemenu', 'buttons', 'pad', 'achievements',
     ],
   },
 };

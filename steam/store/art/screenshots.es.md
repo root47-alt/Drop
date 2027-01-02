@@ -123,17 +123,11 @@ Cada captura existe dos veces, en español y en inglés: las mismas cartas, el m
 
 ## Para quien las toma
 
-Esto va al final de la dirección de la versión de desarrollo. `&lang=es` para español. Las cartas se cuentan desde la izquierda. Probado con las reglas del 28 de diciembre de 2026: de la 2 a la 8 ya se vieron en pantalla. La 1 solo se calculó con las reglas. Si cambian las reglas, cambian las cartas.
+Un comando toma las ocho, y otro toma los mismos momentos en inglés:
 
-**Primero, una partida guardada que no sea nueva.** En la primera partida de todas ella miente distinto, y nada de lo que sigue coincide. Abre la dirección 2, toma una carta y vuelve a cargar la página. Desde ahí ya coincide.
+    node tools/trailer/make.mjs es only=screenshots
+    node tools/trailer/make.mjs en only=screenshots
 
-`L4` quiere decir `lamps=toast,rose,mirror,disco,lava,moon,siren,chandelier`.
+Quedan en `out/store/es/screenshots` y `out/store/en/screenshots`, ya con el nombre correcto. Lo que pasa frente a la cámara está escrito en `tools/trailer/shots/stills.mjs`.
 
-- **1:** `?table=362&night=4&head=0.6&L4`, toma la carta 5 y luego la 1. Ahora la primera es segura y la última es el Apagón.
-- **2:** `?table=19804&night=4&L4`, toma 3, 6, 3, 2, baja el interruptor, toma 6, 1, 5, 1.
-- **3:** `?table=203&night=7&lamps=prism,cuckoo,kisses,mirror,cat,toast,dice,heart&auto=reader&until=charged`, espera a que el robot te deje la mesa y baja el interruptor. La imagen llega más o menos un segundo y medio después.
-- **4:** igual que la 2, pero para después de las primeras cuatro cartas.
-- **5:** igual que la 2, luego di "¡Tuya!" y baja el interruptor.
-- **6:** `?table=21&night=3&dust=14&lamps=toast,rose,mirror,disco&auto=reader&until=shop`
-- **7:** `?table=7&visit=4`, sigue leyendo hasta que salga el labial.
-- **8:** la colección, con una partida guardada que tenga todas las lámparas.
+Si cambian las reglas del juego, también cambian sus cartas. Entonces una captura se detiene con un mensaje, o muestra otra cosa que la que dice aquí. Cómo buscar otra noche: [`tools/trailer/README.md`](../../../tools/trailer/README.md) (en inglés).

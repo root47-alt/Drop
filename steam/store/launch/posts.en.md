@@ -308,12 +308,12 @@ A card game where a lie is good news. Made with AI tools. On Steam.
 
 ## The videos
 
-**BUILD** They are cut from the recordings for the trailer: upright, 1080 x 1920, each one from the English game and from the Spanish one. No words are added to them. You type those in on TikTok.
+**BUILD** `node tools/trailer/make.mjs en only=phones` makes them from the same recordings as the trailer, `es` instead of `en` makes the Spanish ones: upright, 1080 x 1920. No words are added to them. You type those in on TikTok.
 
-- **A, follow the liar, about 8 seconds.** Her mouth puts its tag on a card, the pointer takes exactly that card, and it is a harmless picture. "Caught!"
-- **B, one word, about 8 seconds.** The card turns over, the lights go out, two bubbles. The end comes before the answer.
-- **C, the switch, about 5 seconds, with sound.** The switch goes down, the lamps flare one after the other, from left to right, and the number grows.
-- **D, her mouth, about 8 seconds.** The lipstick draws a crooked line. She looks at it in a spoon.
+- **A, follow the liar.** `phone_a_follow_the_liar_en.mp4` Her mouth puts its tag on a card, the pointer takes exactly that card, and it is a harmless picture. "Caught!"
+- **B, one word.** `phone_b_one_word_en.mp4` The card turns over, the lights go out, two bubbles. The end comes before the answer.
+- **C, the switch, with sound.** `phone_c_the_switch_en.mp4` The switch goes down, the lamps flare one after the other, from left to right, and the number grows.
+- **D, her mouth.** `phone_d_her_mouth_en.mp4` The lipstick draws a crooked line. She looks at it in a spoon.
 
 ## Where her lines come from
 

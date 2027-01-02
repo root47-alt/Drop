@@ -123,17 +123,11 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 
 ## For whoever takes them
 
-These go to the end of the address of the development version. `&lang=es` for Spanish. Cards are counted from the left. Tried with the rules of 28 December 2026: numbers 2 to 8 have been seen on a screen. Number 1 was only worked out from the rules. If the rules change, the cards change too.
+One command takes all eight, and a second one takes the same moments in Spanish:
 
-**First, a save that is not new.** In the very first run of a save she lies differently, and nothing below fits. Open address 2, take one card and load the page again. From then on it fits.
+    node tools/trailer/make.mjs en only=screenshots
+    node tools/trailer/make.mjs es only=screenshots
 
-`L4` stands for `lamps=toast,rose,mirror,disco,lava,moon,siren,chandelier`.
+They land in `out/store/en/screenshots` and `out/store/es/screenshots` and already have their right names. What happens in front of the camera is written in `tools/trailer/shots/stills.mjs`.
 
-- **1:** `?table=362&night=4&head=0.6&L4`, take card 5, then card 1. Now the first card is safe and the last one is the Blackout.
-- **2:** `?table=19804&night=4&L4`, take 3, 6, 3, 2, flip the switch, take 6, 1, 5, 1.
-- **3:** `?table=203&night=7&lamps=prism,cuckoo,kisses,mirror,cat,toast,dice,heart&auto=reader&until=charged`, wait until the robot gives you the table, flip the switch. The picture comes about a second and a half later.
-- **4:** like 2, but stop after the first four cards.
-- **5:** like 2, then say "Yours!" and flip the switch.
-- **6:** `?table=21&night=3&dust=14&lamps=toast,rose,mirror,disco&auto=reader&until=shop`
-- **7:** `?table=7&visit=4`, read on until the lipstick appears.
-- **8:** the collection, with a save in which all lamps are won.
+If the rules of the game change, her cards change too. Then a picture stops with a message, or it shows something else than it says here. How to find another night: [`tools/trailer/README.md`](../../../tools/trailer/README.md).

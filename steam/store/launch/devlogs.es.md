@@ -107,7 +107,7 @@ Mientras tanto, una pregunta: ¿qué lámpara está prendida en tu cuarto ahora 
 Dos cosas de aquí se probaron el 2 de enero de 2027. Si cambian las reglas, pruébalas otra vez:
 
 - El programa del diario 2: `node tools/run/measure.ts 200 blind`
-- La noche del diario 3: la dirección 4 al final de [`../art/screenshots.es.md`](../art/screenshots.es.md)
+- La noche del diario 3: `node tools/trailer/seek/night.ts 19804 19804 4 toast,rose,mirror,disco,lava,moon,siren,chandelier`. También es la noche del tráiler: `tools/trailer/shots/night.mjs`
 
 Sus tres frases salen de `src/content/barks/nerve.ts` (la libreta, la verdad) y `many.ts` (las cuatro mentirosas). Si cambian ahí, cámbialas aquí.
 
