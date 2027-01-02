@@ -65,8 +65,8 @@ const RIGHT_HAND: P2 = [646, 685];
 /** A thing on the page that she holds on to. The scene draws her arm and tells the page where the picture of her hand goes. */
 export interface Grip {
   at: readonly [number, number];
-  /** `matrix` places the picture `art/lumi/reach_flat.webp` on the stage, null: no hand. `light`: 1 = as painted, less = darker. */
-  show(matrix: Mat | null, light: number): void;
+  /** `matrix` places the picture `art/lumi/reach_flat.webp` on the stage, null: no hand. `light`: its colour, white = as painted. */
+  show(matrix: Mat | null, light: RGB): void;
 }
 
 /** Where a card is: in her fan, out of it but still between her fingers, in the air, in front of you, or left lying on the table. */
@@ -1444,7 +1444,7 @@ export class World {
     const light = this.armLight;
     const { at, show } = this.gripped;
     const hand = isThere ? this.arms.drawHolding(this.lumiCam, at, this.gripNow, light, 'fore') : null;
-    show(hand, Math.max(...light.tint) * (1 - light.flat.k));
+    show(hand, light.tint.map((part) => part * (1 - light.flat.k)) as RGB);
     if (!isThere) this.gripped = this.holdsOnTo;
   }
 }

@@ -6,7 +6,6 @@ import type { Game } from '../../game.ts';
 import type { Magic, Meter, Run } from '../../rules/model.ts';
 import { wattsOf } from '../../rules/round.ts';
 import type { TrickId } from '../../rules/tricks.ts';
-import type { Grip } from '../../scenes/world.ts';
 import { cap } from '../../ui/parts.ts';
 import { Landings } from '../landings.ts';
 import { watts } from '../numbers.ts';
@@ -16,6 +15,7 @@ import { trickUrl } from '../trickart.ts';
 import { trueSum } from '../truesum.ts';
 import { ByLamps } from './bylamps.ts';
 import { Figure } from './figure.ts';
+import { HerHand } from './herhand.ts';
 import { boxOf, middleOf, type Box } from './middleof.ts';
 import { Prize } from './prize.ts';
 
@@ -45,9 +45,8 @@ export class ChargeMeter {
   private shown: Meter = { volts: 0, amps: 1 };
   /** Numbers on their way here. */
   private readonly landings = new Landings();
-  private readonly picture = h('img', { src: 'art/lumi/reach_flat.webp', alt: '' });
-  /** Lies over everything here, in places of the whole stage. */
-  readonly herHand = h('div.tb-herhand.off', null, this.picture);
+  /** She may hold the switch. */
+  readonly herHand = new HerHand();
   /** You flip the switch, look at it, or look away again. */
   onFlip: () => void = () => {};
   onLook: () => void = () => {};
@@ -178,17 +177,6 @@ export class ChargeMeter {
       line.style.scale = `${Math.min(1, ROOM / Math.max(1, line.offsetWidth))}`;
     }
   }
-
-  /** She may hold the switch (house rule `handOnSwitch`): the scene draws her arm, and this is where her hand goes. */
-  readonly grip: Grip = {
-    at: [1592, 902],
-    show: (matrix, light) => {
-      show(this.herHand, !!matrix);
-      if (!matrix) return;
-      this.herHand.style.setProperty('--light', light.toFixed(2));
-      this.picture.style.transform = `matrix(${matrix.map((v) => v.toFixed(4)).join()})`;
-    },
-  };
 
   /** Tricks and the sticker that wait for their moment. */
   showTricks({ safe, umbrella, nextPairCounts, sweet, sweetCards }: Magic): void {

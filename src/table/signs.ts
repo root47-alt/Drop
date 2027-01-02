@@ -60,7 +60,7 @@ export class Signs {
     mood.silence(silent);
     hud.slips.silence(silent);
     const holdsTheSwitch = isTonight('handOnSwitch') && table.pairs < pairsBeforeTheSwitch(run);
-    g.world.holdsOnTo = holdsTheSwitch ? hud.meter.grip : null;
+    g.world.holdsOnTo = holdsTheSwitch ? hud.meter.herHand.grip : null;
     this.habits = [];
     if (isTonight('openBook')) this.habits.push({ every: 1.1, act: () => mood.fidget() });
     if (isTonight('earsShut')) this.habits.push({ every: 1.5, act: () => this.hum() });

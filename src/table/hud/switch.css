@@ -89,12 +89,24 @@
   left: 0;
   top: 0;
   pointer-events: none;
-  filter: brightness(var(--light, 1)) drop-shadow(0 10px 7px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 10px 7px rgba(0, 0, 0, 0.45));
+}
+.tb-herhand div {
+  position: relative;
+  width: max-content;
+  isolation: isolate;
+  transform-origin: 0 0;
 }
 .tb-herhand img {
   display: block;
   max-width: none;
-  transform-origin: 0 0;
+}
+/* The light that falls on all of her. */
+.tb-herhand i {
+  position: absolute;
+  inset: 0;
+  mask-size: 100% 100%;
+  mix-blend-mode: multiply;
 }
 /* What stopping brings now, and the next goal. Or: how many pairs are missing. */
 .tb-prize {

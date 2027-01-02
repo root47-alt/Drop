@@ -49,7 +49,7 @@ export class Hud {
       this.slips.el,
       this.pockets.el,
       this.meter.el,
-      this.meter.herHand,
+      this.meter.herHand.el,
       this.head.el,
       this.sign,
       this.sum.el,
