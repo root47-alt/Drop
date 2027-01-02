@@ -56,7 +56,7 @@ Cuando una parte gasta su última mentira, recupera todas sus mentiras y verdade
 
 Ella lo dice así: "Se me acabó la VERDAD. A cualquiera le pasa."
 
-¿Vale la pena contar? Hay un programita que juega solo, para revisar las reglas. Una de sus versiones toma cualquier carta, compra cualquier lámpara y nunca la mira a ella. Jugó la semana 200 veces. No ganó ninguna.
+¿Vale la pena contar? Hay un programita que juega solo, para revisar las reglas. Una de sus versiones toma cualquier carta, compra cualquier lámpara y nunca la mira a ella. Jugó la semana 200 veces. Ganó dos.
 
 No tienes que contar desde el primer minuto. En tu primera noche de todas, su boca no hace más que mentir. Puedes empezar por ahí.
 

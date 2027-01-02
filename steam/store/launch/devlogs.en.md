@@ -56,7 +56,7 @@ When a part has used its last lie, it takes all of its lies and truths back. So 
 
 She puts it like this: "I ran out of TRUTH. It happens to everybody."
 
-Is it worth counting? There is a small program that plays the game by itself, to check the rules. One version of it takes any card, buys any lamp and never looks at her. It has played the week 200 times. It has won none of them.
+Is it worth counting? There is a small program that plays the game by itself, to check the rules. One version of it takes any card, buys any lamp and never looks at her. It has played the week 200 times. It has won two of them.
 
 You do not have to count from the first minute. On your very first night her mouth does nothing but lie. You can begin with that.
 
