@@ -35,7 +35,7 @@ jobs:
     name: Windows
     runs-on: windows-2025
     timeout-minutes: 45
-    env:                                                   # the free demo is a program of its own, with Demo behind its name
+    env: # the free demo is a program of its own, with Demo behind its name
       DEMO: ${{ contains(inputs.what, 'demo') && 'Demo' || '' }}
       WORD: ${{ contains(inputs.what, 'demo') && 'demo' || '' }}
       MAKE: ${{ contains(inputs.what, 'demo') && 'pack:demo' || 'pack:win' }}

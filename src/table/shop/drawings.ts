@@ -21,7 +21,11 @@ export function spareFuse(): string {
   const wire = stroke(points('50,30 50,52 43,62 57,74 43,86 50,96 50,120'), 4.6, '#ff6a1f', 3);
   const light = stroke(points('39,46 38,76 39,102'), 5, '#ffffff', 2);
   const body = at(poly(glass), '#a9e4ff', 'opacity=".72"') + wire + light + edges(glass, 4.5, 3, 1);
-  return svg(100, 150, `<g transform="translate(50 75) rotate(27) scale(.88) translate(-50 -75)">${body}${cap(2, 38)}${cap(112, 148)}</g>`);
+  return svg(
+    100,
+    150,
+    `<g transform="translate(50 75) rotate(27) scale(.88) translate(-50 -75)">${body}${cap(2, 38)}${cap(112, 148)}</g>`,
+  );
 }
 
 /** A glass bell on a wooden foot. Under it hangs a kiss of hers. */

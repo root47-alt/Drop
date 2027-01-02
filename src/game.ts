@@ -67,7 +67,7 @@ export class Game {
   windowClosedAt = -Infinity;
   /** The menu key was pressed, on the keyboard or on a pad (scenes/menu.ts). */
   onMenu: () => void = () => {};
-  /** When the last picture was drawn, and how many of them were late. tools/film.mjs holds `slow` at 0. */
+  /** When the last picture was drawn, and how many of them were late. tools/trailer/record holds `slow` at 0. */
   private last = 0;
   private slow = 0;
   /** Takes the input layers of the running scene away. */

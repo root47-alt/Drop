@@ -1,6 +1,6 @@
 /** Volts, amps, and the switch that sends them to her head. */
 import { TABLE } from '../../content/table.ts';
-import { clear, h, show } from '../../engine/dom.ts';
+import { clear, h } from '../../engine/dom.ts';
 import { lerp } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
 import type { Magic, Meter, Run } from '../../rules/model.ts';

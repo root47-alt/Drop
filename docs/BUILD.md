@@ -144,7 +144,7 @@ Tools that look at the game need a running one (`npm run dev`, or another addres
 | `node tools/tour.mjs <folder>` | photographs every page of the game and reports letters that are cut off, too small or on top of each other. `lang=es only=shop,visit4 size=844x390` |
 | `node tools/shot.mjs <picture.png> "?table=7"` | one picture |
 | `node tools/monkey.mjs "?table=7" 300 12` | 300 seconds of somebody who presses everything. Reports errors, and when nothing moves any more |
-| `node tools/film.mjs <shots.mjs> <folder>`, `python tools/mix.py` | a film, frame by frame, and its sound: for the trailer |
+| `node tools/trailer/make.mjs <en\|es> [quick]` | the trailer, the upright films, the screenshots and the moving pictures of the store page, all filmed in the real game. See `tools/trailer/README.md` |
 | `node tools/logo.mjs` | the name of the game as files for the press, in `steam/store/art/logo/`. It needs Playwright, but no running game |
 | `node tools/run/measure.ts` and its neighbors | robots play whole runs without a picture: is the game any good? See `GAME.md`, "How to measure" |
 | `node tools/lint_text.ts` | the rules of `WRITING.md`; what they are stands in `tools/textrules.ts` |

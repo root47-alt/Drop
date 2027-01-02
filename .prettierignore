@@ -1,4 +1,8 @@
-# Written by tools/fonts.mjs
+# Written by programs
 src/ui/fonts/*.css
+src/art/faceink.ts
+src/art/lipsheet.ts
+public/**/*.json
+tools/audio/hook.json
 # A table in Markdown that is padded to equal columns cannot be read in a diff
 *.md
