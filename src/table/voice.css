@@ -85,6 +85,11 @@
   -webkit-text-stroke: 2.5px #ff5c9f;
 }
 
+/* After a run there is a lot of room above the papers, but it is not high. */
+.rs :is(.tb-say, .tb-write) p {
+  max-width: 560px;
+}
+
 /* ---- the dizzier she is, the less her letters stay where they are ---- */
 .tb-say .sung .c,
 .tb-say:is([data-dizzy='2'], [data-dizzy='3'], [data-dizzy='4']) .c {

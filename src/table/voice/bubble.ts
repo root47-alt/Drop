@@ -20,18 +20,20 @@ export interface Line {
 
 /** The middle of the table. The two places beside her head mirror each other. */
 const MIDDLE = 960;
-/** From the middle to the first letter, and from the top of the stage to the lower end of the text. `tight`: above the tags of the two words. */
-const PLACE: Record<Tongue, { out: number; bottom: number; tight: number }> = {
-  say: { out: 200, bottom: 520, tight: 418 },
-  write: { out: 176, bottom: 560, tight: 450 },
+/** From the middle to the first letter, and from the top of the stage to the lower end of the text. */
+const PLACES: Record<Room['place'], Record<Tongue, { out: number; bottom: number }>> = {
+  'beside her lips': { say: { out: 200, bottom: 520 }, write: { out: 176, bottom: 560 } },
+  'above the tags': { say: { out: 200, bottom: 418 }, write: { out: 176, bottom: 450 } },
+  'above the papers': { say: { out: 300, bottom: 252 }, write: { out: 262, bottom: 270 } },
 };
-/** The night note on the left and the pockets on the right: her brush runs dry before them. */
+/** The night note on the left and the pockets on the right: her brush runs dry before them. On the page after a run there are no pockets. */
 const EDGES = { left: 404, right: 1560 };
+const EDGE_OF_THE_PAGE = 1880;
 /** A line with more rows than this would grow up into the lamps. */
 const MOST_ROWS = 4;
 /** The tail ends at the corner of her lips: so far from the place where the dotted lines of her mouth begin. */
 const LIPS = { beside: 74, above: 24 };
-/** Above the tags of the two words her eye is in the way. There the tail is a short flick down into her hair: so far from the corner of the text. */
+/** Everywhere else her eye is in the way. There the tail is a short flick down into her hair: so far from the corner of the text. */
 const HAIR = { beside: 16, below: 44 };
 /** Seconds from word to word, and how long a line stays once all of it stands there. */
 const PACE: Record<Tongue, number> = { say: 0.085, write: 0.13 };
@@ -81,22 +83,24 @@ export class Bubble {
   }
 
   /** Puts the text beside her head and paints what is behind it. All sizes are known only now. */
-  private place(el: HTMLElement, text: HTMLElement, { tongue, room: { side, isTight } }: Line): void {
+  private place(el: HTMLElement, text: HTMLElement, { tongue, room }: Line): void {
+    const { side, place } = room;
     // Where there is no room for it, her letters are smaller. A REFRIGERADOR needs even smaller ones.
-    el.classList.toggle('long', isTight || !hasRoom(rowsOf(text), side));
-    el.classList.toggle('longest', !hasRoom(rowsOf(text), side));
+    el.classList.toggle('long', place === 'above the tags' || !hasRoom(rowsOf(text), room));
+    el.classList.toggle('longest', !hasRoom(rowsOf(text), room));
     // As wide as its longest row, or a very long word would run over her face. The sizes are rounded, so a little more.
     const width = `${widest(rowsOf(text)) + 3}px`;
     Object.assign(text.style, { width, maxWidth: width });
     const rows = rowsOf(text);
-    const { out, bottom, tight } = PLACE[tongue];
+    const { out, bottom } = PLACES[place][tongue];
     const left = side === 'right' ? MIDDLE + out : MIDDLE - out - el.offsetWidth;
-    const top = (isTight ? tight : bottom) - el.offsetHeight;
+    const top = bottom - el.offsetHeight;
     Object.assign(el.style, { left: `${left}px`, top: `${top}px` });
     if (tongue === 'write') el.style.backgroundImage = torn(el.offsetWidth, el.offsetHeight, rows.length + 2);
     else {
-      const tip = isTight ? besideHerEye(text, side) : this.cornerOfHerLips(side, [left, top]);
-      el.prepend(paintBehind(text, rows, side, tip, EDGES[side] - left));
+      const isBesideHerLips = place === 'beside her lips';
+      const tip = isBesideHerLips ? this.cornerOfHerLips(side, [left, top]) : besideHerEye(text, side);
+      el.prepend(paintBehind(text, rows, side, tip, edgeOf(room) - left));
     }
   }
 
@@ -186,10 +190,13 @@ function paintBehind(
 
 const widest = (rows: readonly Row[]): number => Math.max(...rows.map((row) => row.w));
 
+const edgeOf = ({ side, place }: Room): number =>
+  place === 'above the papers' ? EDGE_OF_THE_PAGE : EDGES[side];
+
 /** It stays below the lamps, and no word is so long that it reaches the papers at the edge. */
-function hasRoom(rows: readonly Row[], side: Side): boolean {
-  const room = Math.abs(EDGES[side] - MIDDLE) - PLACE.say.out - RUN_OUT.atLeast;
-  return rows.length <= MOST_ROWS && widest(rows) <= room;
+function hasRoom(rows: readonly Row[], room: Room): boolean {
+  const wide = Math.abs(edgeOf(room) - MIDDLE) - PLACES[room.place].say.out - RUN_OUT.atLeast;
+  return rows.length <= MOST_ROWS && widest(rows) <= wide;
 }
 
 /** Where the browser has broken the lines. */

@@ -98,7 +98,7 @@ export const RESULT = {
     'No perdiste ni una noche. ¡Así que puedes saltarte la tarifa {a}!',
   ),
   /** Lamps that were yours for the first time. */
-  newOnYourWall: t('New on your wall', 'Nuevas en tu pared'),
+  newInYourCollection: t('New in your collection', 'Nuevas en tu colección'),
   nearly: t('So close', 'Por poquito'),
   /** For somebody who has done all deeds. Every lamp gets a moon when a run is won with it. */
   moons: t('Moons', 'Lunas'),
@@ -112,6 +112,8 @@ export const RESULT = {
   again: t('Again!', '¡Otra vez!'),
   anotherString: t('Other lights', 'Otras luces'),
   toTitle: t('Title', 'Inicio'),
+  /** Below it: what most players would not find otherwise. */
+  collectionToo: t('and your collection', 'y tu colección'),
   stayUp: t('Endless nights', 'Noches sin fin'),
   /** The paper about it, as soon as you touch the button. */
   notTired: t('Not tired yet?', '¿Aún sin sueño?'),
@@ -199,6 +201,8 @@ export const OUT_OF_BREATH = [
 export const ENDING = {
   fresh: t('New!', '¡Nuevo!'),
   count: t('{n} of {m} endings', '{n} de {m} finales'),
+  /** Behind that number: so many more have been earned. They come with the next runs. */
+  developing: t('{n} still developing', '{n} en el revelado'),
   missing: t('Still dark', 'Todavía a oscuras'),
   again: t('See it again', 'Verlo otra vez'),
   /** Below the photo, when it is one that you know: so many runs you have won. */

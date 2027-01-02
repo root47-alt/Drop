@@ -14,6 +14,12 @@ export const BILL = {
 
   /** Above the lamps, tricks and strings that its deeds have brought. */
   brought: t('This run brought', 'Esta partida trajo'),
+  /** You have drawn her a mouth in this run. A click leads to her page in the collection. */
+  newMouth: t('Her new mouth', 'Su boca nueva'),
+  sheMayKeepIt: t(
+    'Choose it in your collection, and she wears it in every run.',
+    'Elígela en tu colección, y así jugará en todas las partidas.',
+  ),
   /** The first time that lamps have won a run. */
   moonForEach: t('A moon for every lamp', 'Una luna para cada lámpara'),
   /** Above the count of a goal that begins at the start again with every run. */

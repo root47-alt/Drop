@@ -3,7 +3,7 @@
  * for its deed. Nobody has to touch anything to see it. Whoever does gets the whole story on the paper below.
  */
 import { BILL } from '../../content/bill.ts';
-import { RESULT, START } from '../../content/frame.ts';
+import { COLLECTION, RESULT, START } from '../../content/frame.ts';
 import { GOALS } from '../../content/goals.ts';
 import { JUST_CARDS } from '../../content/justcards.ts';
 import { h } from '../../engine/dom.ts';
@@ -13,9 +13,11 @@ import type { News } from '../../rules/books.ts';
 import { DEEDS, type DeedId } from '../../rules/deeds.ts';
 import { HARDEST_TARIFF, TARIFFS } from '../../rules/tariffs.ts';
 import { doodlePic } from '../../ui/parts.ts';
+import { freshlyDrawnMouth } from '../hermouth.ts';
 import { aboutLamp, broughtBy, type Brought } from './brought.ts';
 import { tickMark } from './checkbox.ts';
 import { moonFor } from './moon.ts';
+import { mouthPicture, type MouthFrame } from './mouthpicture.ts';
 import type { AfterRun } from './nextbuttons.ts';
 import { onPaper } from './onpaper.ts';
 import { stampMark } from './stamp.ts';
@@ -28,6 +30,13 @@ const FEW = 3;
 /** So many stand side by side with their names. If there are more, only the pictures are left. */
 const SOME = 6;
 type HowMany = 'few' | 'some' | 'crowd';
+/** Your drawing is as large as a lamp. */
+const MOUTH: MouthFrame = {
+  width: 84,
+  height: 84,
+  middle: { x: 42, y: 42 },
+  room: { width: 82, height: 58 },
+};
 /** From one thing to the next. */
 const NEXT_THING_MS = 260;
 
@@ -49,8 +58,8 @@ export class Harvest {
   static from(g: Game, sounds: FrameSounds, news: News): Harvest | null {
     const things = thingsOf(g, news);
     if (things.length) return new Harvest(g, sounds, BILL.brought, things);
-    const firsts = news.firsts.map((id) => aboutLamp(g, id, RESULT.newOnYourWall));
-    return firsts.length ? new Harvest(g, sounds, RESULT.newOnYourWall, firsts) : null;
+    const firsts = news.firsts.map((id) => aboutLamp(g, id, RESULT.newInYourCollection));
+    return firsts.length ? new Harvest(g, sounds, RESULT.newInYourCollection, firsts) : null;
   }
 
   private constructor(
@@ -59,7 +68,7 @@ export class Harvest {
     heading: T,
     private readonly things: readonly Thing[],
   ) {
-    const isWithoutNames = things.length > SOME || heading === RESULT.newOnYourWall;
+    const isWithoutNames = things.length > SOME || heading === RESULT.newInYourCollection;
     this.howMany = isWithoutNames ? 'crowd' : things.length > FEW ? 'some' : 'few';
     this.buttons = things.map((thing) => this.button(thing));
     this.el = onPaper(
@@ -103,7 +112,7 @@ export class Harvest {
     });
   }
 
-  /** The new way to play can be tried at once. */
+  /** A new way to play can be tried at once, and a new mouth can be put on. */
   get ways(): [HTMLElement, AfterRun][] {
     return this.things.flatMap(({ leadsTo }, nth) => (leadsTo ? [[this.buttons[nth], leadsTo]] : []));
   }
@@ -138,6 +147,7 @@ export class Harvest {
 }
 
 const thingsOf = (g: Game, { arrived, tariffs, isFirstMoon, opensJustCards }: News): Thing[] => [
+  ...aboutHerNewMouth(g),
   ...(opensJustCards ? [aboutJustCards(g)] : []),
   ...(tariffs.length ? [aboutTariffs(g, tariffs)] : []),
   ...(isFirstMoon ? [aboutMoons(g)] : []),
@@ -145,6 +155,21 @@ const thingsOf = (g: Game, { arrived, tariffs, isFirstMoon, opensJustCards }: Ne
     broughtBy(g, { deed, ...reward }).map((thing) => ({ ...thing, deed, isEarly })),
   ),
 ];
+
+/** You drew it in this run. With the next one she puts on fresh lipstick, unless she may keep yours. */
+function aboutHerNewMouth(g: Game): Thing[] {
+  const mouth = freshlyDrawnMouth(g);
+  if (!mouth) return [];
+  return [
+    {
+      kind: g.tr(COLLECTION.yourDrawing),
+      name: g.tr(BILL.newMouth),
+      text: g.tr(BILL.sheMayKeepIt),
+      picture: h('i.fr-brought.mouth', null, mouthPicture(mouth, MOUTH)),
+      leadsTo: 'her mouth',
+    },
+  ];
+}
 
 /** With the first week that is won. */
 const aboutJustCards = (g: Game): Thing => ({

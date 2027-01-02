@@ -31,6 +31,8 @@ export async function showResult(table: CardTable, facts: BillFacts): Promise<Af
 const ANSWERS: readonly Key[] = ['ok', 'back', 'menu'];
 /** Every new thing shines, and the room gets a little brighter. */
 const LIGHT_OF_A_NEW_THING = 0.035;
+/** From the paper with what the run has brought to the one below it. */
+const SECOND_PAPER_MS = 420;
 /** Whatever a run brings, there is always room for the next things to do. */
 const ROOM_FOR_GOALS = 250;
 
@@ -124,10 +126,7 @@ class ResultPage {
   }
 
   private explain(button: HTMLElement, about: Label): void {
-    const tell = (): void => {
-      if (!this.isWon) this.table.voice.hush(); // after a lost run her bubble hangs where the papers do
-      this.whatNext.tell(about);
-    };
+    const tell = (): void => this.whatNext.tell(about);
     const rest = (): void => this.whatNext.rest();
     button.addEventListener('pick', tell);
     button.addEventListener('pointerenter', tell);
@@ -160,8 +159,7 @@ class ResultPage {
       () => this.lamps.giveMoons(moons),
     ];
     const herExcuse = excuse ? [() => sheStirs(this, excuse)] : [];
-    const whatComesOfIt = [() => this.layOutTheHarvest(), () => this.tellWhatIsNext()];
-    for (const chapter of [howItWas, herExcuse, whatComesOfIt]) {
+    for (const chapter of [howItWas, [() => this.layOutThePapers()], herExcuse]) {
       this.table.g.dir.hold();
       for (const part of chapter) {
         await part();
@@ -204,24 +202,23 @@ class ResultPage {
 
   // ------------------------------------------------------------------ the picture
 
-  /** What this run has brought. Until then her words hang where that paper goes. */
-  private async layOutTheHarvest(): Promise<void> {
-    const { harvest, table, room } = this;
-    if (!harvest) return;
-    await table.voice.makesRoom();
-    await harvest.reveal(() => {
+  /** What this run has brought, and a reason for the next one: nobody waits for the second paper until everything has popped up on the first. */
+  private async layOutThePapers(): Promise<void> {
+    const { harvest, room, table } = this;
+    const brings = harvest?.reveal(() => {
       room.level += LIGHT_OF_A_NEW_THING;
     });
+    if (harvest) await table.g.wait(SECOND_PAPER_MS);
+    this.tellWhatIsNext();
+    await Promise.all([brings, table.g.wait(300)]);
+    this.isComplete = true;
+    this.nav.grace.begin(); // From now on a key is an answer, but not one that was meant to hurry the papers.
   }
 
-  /** Always a reason for the next run. From now on a key is an answer, but not one that was meant to hurry the papers. */
-  private async tellWhatIsNext(): Promise<void> {
-    const { whatNext, harvest, papers, sounds, table } = this;
+  private tellWhatIsNext(): void {
+    const { whatNext, harvest, papers, sounds } = this;
     whatNext.fitInto(papers.offsetHeight - (harvest ? whatNext.el.offsetTop : 0));
     whatNext.appear();
     sounds.paper();
-    this.isComplete = true;
-    this.nav.grace.begin();
-    await table.g.wait(300);
   }
 }

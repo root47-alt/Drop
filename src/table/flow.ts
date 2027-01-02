@@ -17,6 +17,7 @@ import type { StringId } from '../rules/strings.ts';
 import { lift } from '../scenes/fade.ts';
 import { title } from '../scenes/title.ts';
 import { CardTable } from './cardtable.ts';
+import { collectionPage } from './collection.ts';
 import { celebrateAgain, showEnding } from './ending.ts';
 import type { BillFacts } from './frame/bill.ts';
 import { showDeedNote, takeDeedNotesAway } from './frame/deednote.ts';
@@ -237,6 +238,7 @@ function leave(g: Game, next: Exclude<AfterRun, 'stay up'>, plan: Plan): void {
     again: startPlan(plan),
     'another string': startPage,
     'just cards': startPage,
+    'her mouth': (game) => collectionPage(game, 'your drawing'),
     title: (game) => title(game),
   };
   g.flow(scenes[next]);

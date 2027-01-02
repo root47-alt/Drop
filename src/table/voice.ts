@@ -28,7 +28,6 @@ import './voice.css';
 /** Seconds after a line in which only something big makes her speak again. */
 const BREATH = 4;
 /** After a lost run the bill lies on the left side of the page. */
-const BESIDE_THE_BILL: Room = { side: 'right', isTight: false };
 
 /** When these begin she falls silent: numbers are going to count up, the lights go out, or you have answered her. */
 const SILENCING: ReadonlySet<Event['type']> = new Set([
@@ -202,20 +201,24 @@ export class Voice {
     return planned && planned.at > index ? this.roomOf(planned.bark).side : null;
   }
 
-  /** She has won the whole run, and talks on in the dark. Her face stays as it is: her eyes are the only light there. */
+  /** She talks on while the bill is printed, high enough that no paper has to wait for her. Her face stays as it is. */
   gloats(page: HTMLElement, bark: Bark): void {
-    this.onThePage(page, bark, false);
+    this.onThePage(page, bark, { place: 'above the papers', stays: false });
   }
 
   /** Her last word. It belongs to the page, and leaves with it. */
   hasTheLastWord(page: HTMLElement, bark: Bark): void {
-    this.onThePage(page, bark, true);
+    this.onThePage(page, bark, { place: 'beside her lips', stays: true });
   }
 
-  private onThePage(page: HTMLElement, { say, write }: Bark, stays: boolean): void {
+  private onThePage(
+    page: HTMLElement,
+    { say, write }: Bark,
+    { place, stays }: Pick<Room, 'place'> & { stays: boolean },
+  ): void {
     const text = this.table.g.tr((say ?? write)!);
     const tongue = say ? 'say' : 'write';
-    this.bubble.show({ text, tongue, room: BESIDE_THE_BILL, dizzy: 0, stays }, () => {}, page);
+    this.bubble.show({ text, tongue, room: { side: 'right', place }, dizzy: 0, stays }, () => {}, page);
   }
 
   /** The side of the table where a paper lies just now: about the rule of the first night (moments/nightcard.ts), about a lamp or a trick (tips.ts), or a lesson that you may still be reading. */
@@ -254,8 +257,8 @@ export class Voice {
     if (bark) this.speak(bark);
   }
 
-  /** Papers are going to hang where her words stand. First you may read them, and a click hurries. */
-  async makesRoom(): Promise<void> {
+  /** You may read her words in peace, or hurry them with a click. Then they are gone. */
+  async untilRead(): Promise<void> {
     await this.bubble.untilRead();
     this.hush();
   }

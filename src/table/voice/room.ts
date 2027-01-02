@@ -21,8 +21,8 @@ export interface Pointing {
 
 export interface Room {
   side: Side;
-  /** Tags hang right below this place, so the line has to end higher up. */
-  isTight: boolean;
+  /** Below some places hangs something that you want to read as well, so the line has to end higher up. */
+  place: 'beside her lips' | 'above the tags' | 'above the papers';
 }
 
 const USUAL: Record<Tongue, Side> = { say: 'right', write: 'left' };
@@ -50,7 +50,8 @@ export function roomFor(tongue: Tongue, pointing: Pointing): Room {
     side === pointing.paper ? Infinity : busy.filter((taken) => taken === side).length;
   const usual = USUAL[tongue];
   const side = inTheWay(usual) > inTheWay(OTHER[usual]) ? OTHER[usual] : usual;
-  return { side, isTight: pointing.words.length > 0 && inTheWay(side) > 0 };
+  const isTight = pointing.words.length > 0 && inTheWay(side) > 0;
+  return { side, place: isTight ? 'above the tags' : 'beside her lips' };
 }
 
 /** Only her wings and antennae reach into the room beside her head. */

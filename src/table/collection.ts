@@ -21,7 +21,7 @@ import { LampWall } from './collection/lampwall.ts';
 import { NewsStand } from './collection/newsstand.ts';
 import { Showcase } from './collection/showcase.ts';
 import { SleepTalk } from './collection/sleeptalk.ts';
-import { THE_MOUTH_SHE_WEARS } from './collection/drawnmouths.ts';
+import { THE_MOUTH_SHE_WEARS, YOUR_NEWEST_DRAWING } from './collection/drawnmouths.ts';
 import { ThingsBoard } from './collection/things.ts';
 import { PAGES, Tabs, type Count, type PageId } from './collection/tabs.ts';
 import { drawnCurtain } from './frame/drawncurtain.ts';
@@ -31,11 +31,17 @@ import { hasIssue, ISSUES } from './issues.ts';
 import { Sleeper } from './sleeper.ts';
 import './collection.css';
 
-/** `start`: whoever has just drawn her a mouth comes back to the page about her, and to the mouth that she wears now. */
-export async function collectionPage(g: Game, start: 'lamps' | 'her mouth' = 'lamps'): Promise<void> {
+/** Where one begins, and what one looks at first there. */
+const STARTS = {
+  lamps: { page: 'lamps' },
+  'her mouth': { page: 'her', chosen: THE_MOUTH_SHE_WEARS },
+  'your drawing': { page: 'her', chosen: YOUR_NEWEST_DRAWING },
+} as const;
+
+export async function collectionPage(g: Game, start: keyof typeof STARTS = 'lamps'): Promise<void> {
   const [sleeper] = await Promise.all([Sleeper.load(g), loadLampMeasures()]);
   const page = new CollectionPage(g, sleeper);
-  page.begin(start === 'lamps' ? { page: 'lamps' } : { page: 'her', chosen: THE_MOUTH_SHE_WEARS });
+  page.begin(STARTS[start]);
   await page.closed;
   g.flow((game) => title(game, 'collection'));
 }

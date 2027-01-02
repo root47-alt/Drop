@@ -25,22 +25,22 @@ export const ON_ITS_WAY = {
 
 /**
  * A photo of an ending that you have earned while another picture went first. It hangs in red light until it is dry:
- * it comes at the end of a run that is over in the same way, unless that one has a new picture of its own.
+ * it comes at the end of one of the next runs that are over in the same way, as soon as one has no new picture of its own.
  */
 export const DEVELOPING = {
-  name: t('Still developing', 'Aún se está revelando'),
+  name: t('Still developing', 'Todavía se está revelando'),
   waitsFor: {
     lost: t(
-      'One ending per run. This one waits until you lose again.',
-      'Un final por partida. Este espera a que pierdas otra vez.',
+      'One ending per run. This one comes with one of your next lost runs.',
+      'Un final por partida. Este llega con una de tus próximas derrotas.',
     ),
     won: t(
-      'One ending per run. This one waits until you win again.',
-      'Un final por partida. Este espera a que ganes otra vez.',
+      'One ending per run. This one comes with one of your next wins.',
+      'Un final por partida. Este llega con una de tus próximas victorias.',
     ),
     'stayed up': t(
-      'One ending per run. This one waits until you win and play the endless nights again.',
-      'Un final por partida. Este espera a que ganes y juegues otra vez las noches sin fin.',
+      'One ending per run. This one comes when you win and play the endless nights again.',
+      'Un final por partida. Este llega cuando ganes y juegues otra vez las noches sin fin.',
     ),
   },
 };

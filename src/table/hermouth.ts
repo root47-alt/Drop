@@ -20,6 +20,10 @@ export function wearForGood({ data }: Game, mouth: Drawn | null): void {
   data.worn = { mouth, forGood: true };
 }
 
+/** You drew it in this run, and she is going to lose it with the next one. */
+export const freshlyDrawnMouth = ({ data }: Game): Drawn | null =>
+  data.worn && !data.worn.forGood ? data.worn.mouth : null;
+
 /** A saved game knows only how a mouth looks, not which one of them it was. */
 export function isWornForGood({ data }: Game, mouth: Drawn | null): boolean {
   const { worn } = data;

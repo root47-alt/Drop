@@ -212,8 +212,8 @@ describe('where her words stand', () => {
   const nothing = { cards: [], fan: 7, words: [] };
 
   it('she speaks on the right and writes on the left', () => {
-    expect(roomFor('say', nothing)).toEqual({ side: 'right', isTight: false });
-    expect(roomFor('write', nothing)).toEqual({ side: 'left', isTight: false });
+    expect(roomFor('say', nothing)).toEqual({ side: 'right', place: 'beside her lips' });
+    expect(roomFor('write', nothing)).toEqual({ side: 'left', place: 'beside her lips' });
   });
 
   it('but not over a wing that is pointing there', () => {
@@ -240,11 +240,11 @@ describe('where her words stand', () => {
   it('and never in front of the tags on the two words', () => {
     expect(roomFor('say', { ...nothing, words: ['yours', 'yours'] })).toEqual({
       side: 'left',
-      isTight: false,
+      place: 'beside her lips',
     });
     expect(roomFor('say', { ...nothing, words: ['mine', 'yours'] })).toEqual({
       side: 'right',
-      isTight: true,
+      place: 'above the tags',
     });
   });
 });

@@ -95,7 +95,7 @@ export async function sheSleeps({ table, room, sounds }: HerStage, dreams: boole
   await g.wait(700);
 }
 
-/** She sits up, has an excuse for everything, and down she goes again. Her words hang where the papers come next. */
+/** All papers are there. She sits up, has an excuse for everything, and down she goes again. */
 export async function sheStirs(stage: HerStage, excuse: Bark): Promise<void> {
   const { g, voice } = stage.table;
   await g.wait(BEFORE_SHE_STIRS);
@@ -104,7 +104,7 @@ export async function sheStirs(stage: HerStage, excuse: Bark): Promise<void> {
   await g.wait(UNTIL_SHE_SITS);
   if (stage.hasChosen) return;
   voice.gloats(stage.root, excuse);
-  await voice.makesRoom();
+  await voice.untilRead();
   await g.wait(UNTIL_HER_WORDS_ARE_GONE);
   if (stage.hasChosen) return;
   await sheFalls(stage.table);

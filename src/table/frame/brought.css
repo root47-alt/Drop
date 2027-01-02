@@ -21,7 +21,8 @@
   height: 24%;
   translate: none;
 }
-.fr-brought .wire svg {
+.fr-brought .wire svg,
+.fr-brought.mouth canvas {
   display: block;
   width: 100%;
   height: 100%;

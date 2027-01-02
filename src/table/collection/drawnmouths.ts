@@ -29,14 +29,16 @@ const ROW = 790;
 /** Null: her own lipstick. */
 type Mouth = Drawn | null;
 
-/** Where one looks first after drawing (../collection.ts). */
+/** Where one looks first after drawing, and where after a run in which she wore a new one (../collection.ts). */
 export const THE_MOUTH_SHE_WEARS = '.co-mouth.is-kept';
+export const YOUR_NEWEST_DRAWING = '.co-mouth.is-newest';
 
 /** A row of little papers, or nothing: it begins with the first mouth that you have drawn, in the fourth night. */
 export function mouthsToChoose(g: Game, showcase: Showcase): HTMLElement[] {
   if (!g.data.mouths.length) return [];
   const newestFirst = [...g.data.mouths].reverse();
   const papers = [null, ...newestFirst].map((mouth, nth) => new MouthPaper(g, showcase, mouth, nth));
+  papers[1].el.classList.add('is-newest');
   const markTheChosenOne = (): void => papers.forEach((paper) => paper.mark());
   for (const paper of papers) paper.el.addEventListener('click', markTheChosenOne);
   markTheChosenOne();

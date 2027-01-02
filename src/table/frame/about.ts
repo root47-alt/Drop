@@ -12,9 +12,11 @@ import type { Label } from './whatnext.ts';
 
 export function aboutEnding(g: Game, id: EndingId): Label {
   const { name, closer } = ENDING_WORDS[id];
-  const seen = g.data.profile.endings.length;
+  const { endings, earned } = g.data.profile;
+  const count = g.tr(ENDING.count, { n: endings.length, m: ENDINGS_HERE.length });
+  const more = earned.length ? [g.tr(ENDING.developing, { n: earned.length })] : [];
   return {
-    kind: g.tr(ENDING.count, { n: seen, m: ENDINGS_HERE.length }),
+    kind: [count, ...more].join(', '),
     name: g.tr(name),
     text: g.tr(closer),
     earned: g.tr(endingKind(id).hint),

@@ -8,9 +8,9 @@ import { btn, type BtnOpt } from '../../ui/parts.ts';
 import { PINK } from '../../ui/scrawl.ts';
 import type { FrameSounds } from './sounds.ts';
 
-/** `just cards`: to the start page as well, but with the other tag in front. */
-export type AfterRun = 'again' | 'another string' | 'just cards' | 'stay up' | 'title';
-type Button = Exclude<AfterRun, 'just cards'>;
+/** `just cards`: to the start page as well, but with the other tag in front. `her mouth`: to her page in the collection. */
+export type AfterRun = 'again' | 'another string' | 'just cards' | 'her mouth' | 'stay up' | 'title';
+type Button = Exclude<AfterRun, 'just cards' | 'her mouth'>;
 
 const WORDS: Record<Button, T> = {
   again: RESULT.again,
@@ -43,7 +43,7 @@ export class NextButtons {
     this.again = this.button('again', { seed: 4, fill: PINK, key: 'ok', sub: deal });
     this.stayUp = mayStayUp ? this.button('stay up', { seed: 9, icon: 'moon' }) : null;
     this.another = this.button('another string', { seed: 6 });
-    this.title = this.button('title', { seed: 8 });
+    this.title = this.button('title', { seed: 8, sub: g.tr(RESULT.collectionToo) });
     this.el.append(...this.big, h('div.rs-others', null, this.another, this.title));
   }
 
