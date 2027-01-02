@@ -2,6 +2,7 @@
 import type { P2 } from '../art/brush.ts';
 import { CH, CW, type CardArt, type CardFace } from '../art/cards.ts';
 import { Lumi, MID, type LumiLight } from '../art/lumi.ts';
+import { needsTheRightArm } from '../art/gestures.ts';
 import type { ArmLight } from '../art/reach.ts';
 import { paintTable } from '../art/tabletop.ts';
 import { paintMoons, paintTheHourBeforeDawn, paintWindowLeaf, withoutItsMoon } from '../art/window.ts';
@@ -882,7 +883,8 @@ export class World {
     }
     finger.there = damp(finger.there, tip ? 1 : 0, 0.07, dt);
     this.gripped = this.holdsOnTo ?? this.gripped;
-    this.gripNow = damp(this.gripNow, this.holdsOnTo ? 1 : 0, 0.07, dt);
+    const holdsOn = this.holdsOnTo && !needsTheRightArm(lumi.hands);
+    this.gripNow = damp(this.gripNow, holdsOn ? 1 : 0, 0.07, dt);
     // Both of these hands are the ones that hold her cards.
     lumi.away[0] = clamp(this.palm.x * 3);
     lumi.away[1] = Math.max(clamp(this.gripNow * 4), finger.there);

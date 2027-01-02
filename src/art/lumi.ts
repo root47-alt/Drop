@@ -19,7 +19,15 @@ import {
 import { CORD, CORD_PICTURE } from './dangling.ts';
 import type { Strokes } from './drawnmouth.ts';
 import { FACE_BOX, drawEyes, drawMouth, drawNose, type EyeName, type FaceLook } from './face.ts';
-import { CUT_ROW, isGesture, live, type Gesture, type GesturePieces, type GestureTex } from './gestures.ts';
+import {
+  CUT_ROW,
+  isGesture,
+  live,
+  RESTS,
+  type Gesture,
+  type GesturePieces,
+  type GestureTex,
+} from './gestures.ts';
 import type { ReachFile, ReachTex } from './reach.ts';
 
 /** Where a cut-out sits in the master drawing (1152 x 896). */
@@ -47,6 +55,9 @@ interface Parts<Picture> {
   cardsR: Picture;
   nearL: Picture;
   nearR: Picture;
+  /** One arm alone at rest on the table, while the other one is raised. */
+  liesL: Picture;
+  liesR: Picture;
   /** Her sleeves hang down and her hands are in her lap, below the edge of the table: both, or only the left one while the right arm works. */
   lap: Picture;
   lapLeft: Picture;
@@ -895,16 +906,28 @@ export class Lumi {
   }
 
   // ---------------------------------------------------------------- her arms on the table, drawn after the table
-  /** Her folded arms, or the lower part of a raised one. */
+  /** Her folded arms. Or one arm at rest, and the lower part of the other, raised one. */
   onTable(cam: Mat): void {
     if (this.showNow < 0.01 || this.hang || this.hasDucked) return;
-    const { act, tex, rig, handsNow } = this;
+    const { act, tex, rig, resting } = this;
     const sunk = this.body === 'flop' ? Math.max(0, this.by.x - this.seat.y) : 0;
     const how = { gesture: act?.gesture, isRaised: true, sunk };
     const m = this.armsLieAt(cam);
+    if (resting) this.lay(tex[resting], rig[resting], m, { ...how, isRaised: false });
+    if (act?.tex.front && act.pieces.front) this.lay(act.tex.front, act.pieces.front, m, how);
+  }
+
+  /** What rests on the table: both arms, or the one that nobody needs. She has only two: whatever reaches for something else does not lie here as well. */
+  private get resting(): 'front' | 'liesL' | 'liesR' | null {
+    const { act, handsNow, away } = this;
+    const isHere = { liesL: away[0] <= AWAY, liesR: away[1] <= AWAY && !this.rightArmWorks };
     if (act) {
-      if (act.tex.front && act.pieces.front) this.lay(act.tex.front, act.pieces.front, m, how);
-    } else if (handsNow === 'arms' || isGesture(handsNow)) this.lay(tex.front, rig.front, m, how);
+      const arm = RESTS[act.gesture];
+      return arm && isHere[arm] ? arm : null;
+    }
+    if (handsNow !== 'arms' && !isGesture(handsNow)) return null;
+    if (isHere.liesL && isHere.liesR) return 'front';
+    return isHere.liesL ? 'liesL' : isHere.liesR ? 'liesR' : null;
   }
 
   /** Lays a cut-out on the table. In the dark it gets the line of light that her hair has. */

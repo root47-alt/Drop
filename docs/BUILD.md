@@ -75,7 +75,7 @@ A subject that needs more than one file has a folder with its own name beside it
 2. **`world.draw()`** paints from back to front: sky, weather and flying figure behind the glass, the room, light on the wall, Lumi, the lamps, the table and what lies on it, your cards, her hands, dust. The end of it (`gfx.end`) puts glow, colors, paper grain and the lids of your eyes over the whole picture.
 3. **HTML** lies on top. The stage is always 1920 x 1080 and is scaled as one piece (`engine/stage.ts`). On an upright phone it is turned by a quarter.
 
-If an opaque page covers everything (`g.covered`), step 2 is left out. If many pictures in a row are late, the game paints with fewer pixels (`watchTheSpeed`). A picture never waits for the clock of the computer, so `tools/film.mjs` can make a film frame by frame.
+If an opaque page covers everything (`g.covered`), step 2 is left out. If many pictures in a row are late, the game paints with fewer pixels (`watchTheSpeed`). A picture never waits for the clock of the computer, so the camera in `tools/trailer/record/` can make a film frame by frame.
 
 ## 5. Scenes and stage directions
 

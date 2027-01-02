@@ -27,8 +27,26 @@ export const GESTURES = [
 ] as const;
 export type Gesture = (typeof GESTURES)[number];
 
+/** Most gestures need one arm. This is the picture of the other one: it rests on the table, on the left or on the right as you see her. */
+export const RESTS: Partial<Record<Gesture, 'liesL' | 'liesR'>> = {
+  cheek: 'liesL',
+  wave: 'liesL',
+  point: 'liesL',
+  pinky: 'liesL',
+  hush: 'liesR',
+  hold: 'liesR',
+  dangle: 'liesR',
+  heart: 'liesR',
+  kiss: 'liesR',
+};
+
 export function isGesture(hands: string): hands is Gesture {
   return (GESTURES as readonly string[]).includes(hands);
+}
+
+/** This gesture takes her arm on the right, or both of them: whatever that hand lies on, it lets go. */
+export function needsTheRightArm(hands: string): boolean {
+  return isGesture(hands) && RESTS[hands] !== 'liesR';
 }
 
 /** The pictures of a gesture. A raised arm is drawn whole, from the fingers to the elbow, in `over` and `front`. */
