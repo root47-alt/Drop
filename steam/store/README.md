@@ -44,7 +44,7 @@ En español: [`README.es.md`](README.es.md). How the program gets into Steam: [`
 | `pictures/` | all pictures for the page and the library, finished. Its `README.md` says which one goes into which box |
 | `logo/` | the name of the game as a picture, for press and posts |
 | `screenshots.*.md` | the eight screenshots: what is on them, their order, their file names |
-| `trailer.*.md` | the trailer: about 80 seconds of the real game, words in both languages |
+| `trailer.*.md` | the trailer, 95 seconds of the real game, and four short films for phones |
 | `capsule-brief.*.md` | only if you want a person to paint the cover again |
 
 **`launch/`** · telling people about it

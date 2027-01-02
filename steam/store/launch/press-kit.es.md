@@ -106,7 +106,7 @@ En el juego no hay canciones con derechos de otra gente. Si alguna vez te llega 
 | `logo_dark.svg`, `logo_dark.png` | El nombre con la luz apagada, fondo transparente |
 | `logo_on_its_wire.svg`, `logo_on_its_wire.png` | El nombre con su cable, para colgarlo de algún lado, fondo transparente |
 | [EN CUANTO EXISTAN] | Ocho capturas, 1920 x 1080, en español y en inglés |
-| [EN CUANTO EXISTA] | El tráiler, unos 80 segundos, hecho solo con imágenes del juego, en español y en inglés |
+| [EN CUANTO EXISTA] | El tráiler, 95 segundos, hecho solo con imágenes del juego, en español y en inglés |
 
 Puedes usar todas en artículos, videos y publicaciones sobre el juego. Por si te preguntas por la portada: la sonrisa está pintada en el reverso de sus cartas, y ella está mirando la lámpara del nombre.
 

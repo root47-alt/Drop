@@ -45,7 +45,7 @@ In English: [`README.md`](README.md). Cómo entra el programa en Steam: [`../REA
 | `pictures/` | todas las imágenes de la página y de la biblioteca, terminadas. Su `README.md` dice cuál va en qué casilla (en inglés) |
 | `logo/` | el nombre del juego como imagen, para prensa y publicaciones |
 | `screenshots.*.md` | las ocho capturas: qué se ve, en qué orden, cómo se llaman los archivos |
-| `trailer.*.md` | el tráiler: unos 80 segundos del juego real, con palabras en los dos idiomas |
+| `trailer.*.md` | el tráiler, 95 segundos del juego de verdad, y cuatro películas cortas para teléfonos |
 | `capsule-brief.*.md` | solo si quieres que una persona vuelva a pintar la portada |
 
 **`launch/`** · contárselo a la gente

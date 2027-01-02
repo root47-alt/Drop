@@ -106,7 +106,7 @@ There are no licensed songs in the game. If you ever get a claim because of the 
 | `logo_dark.svg`, `logo_dark.png` | The name with the light out, transparent |
 | `logo_on_its_wire.svg`, `logo_on_its_wire.png` | The name with its wire, to hang it somewhere, transparent |
 | [AS SOON AS THEY EXIST] | Eight screenshots, 1920 x 1080, in English and in Spanish |
-| [AS SOON AS IT EXISTS] | The trailer, about 80 seconds, all of it the real game, in English and in Spanish |
+| [AS SOON AS IT EXISTS] | The trailer, 95 seconds, all of it the real game, in English and in Spanish |
 
 You may use all of them in articles, videos and posts about the game. If you wonder about the cover: the grin is painted on the backs of her cards, and she is looking at the lamp in the name.
 
