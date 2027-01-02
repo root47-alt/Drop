@@ -265,15 +265,15 @@ const THE_WARDROBE: readonly Beat[] = [
       'She gives you the lipstick. The color is called MOMMY.',
       'Te da el labial. El color se llama MAMI.',
     ),
-    pose: { eyes: 'away' },
+    pose: { eyes: 'away', hands: 'dangle' },
   },
+  { fx: 'no-lipstick' },
   {
     write: t(
       'they had two left. the other one was called accountant.',
       'solo quedaban dos. el otro se llamaba contadora.',
     ),
   },
-  { fx: 'no-lipstick' },
   { fx: 'near' },
   { pose: { eyes: 'closed', ant: 'calm', wings: 'calm' }, ms: 500 },
   {

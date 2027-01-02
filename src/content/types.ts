@@ -106,12 +106,12 @@ export type Fx =
   // What lies on the table.
   | 'plate'
   | 'no-plate'
-  | 'lipstick'
-  | 'no-lipstick'
   | 'crumbs'
   | 'shed'
   | 'wipe'
   // What she does.
+  | 'lipstick'
+  | 'no-lipstick'
   | 'hang'
   | 'thud'
   | 'dust'

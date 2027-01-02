@@ -31,15 +31,10 @@
   padding-block: 16px 18px;
 }
 
-/* Nobody sees her yet, so the tail of her bubble points at the place where her voice comes from. */
+/* Nobody sees her yet, so the tail of her bubble points at the place where her voice comes from: the rail with your clothes, on the left. */
 .speech[data-from='wardrobe'] {
-  left: 962px;
-  top: 492px;
-}
-.speech[data-from='wardrobe']::before {
-  left: auto;
-  right: -74px;
-  transform: scaleX(-1.5) scaleY(1.2);
+  left: 356px;
+  top: 470px;
 }
 .speech[data-from='ceiling'] {
   left: 650px;

@@ -1,5 +1,5 @@
 /**
- * What a scene puts on the table between you: a plate with toast, crumbs, a candle, a lipstick.
+ * What a scene puts on the table between you: a plate with toast, crumbs, a candle.
  * The scene only says that a thing is there or not. It comes and goes by itself, a little softer than a cut.
  */
 import { INK, stroke } from '../art/brush.ts';
@@ -10,8 +10,8 @@ import { damp, lerp } from '../engine/ease.ts';
 import { mul, place, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
 import { Candle } from './candle.ts';
 
-export type Thing = 'plate' | 'lipstick' | 'crumbs' | 'candle';
-const THINGS: readonly Thing[] = ['plate', 'lipstick', 'crumbs', 'candle'];
+export type Thing = 'plate' | 'crumbs' | 'candle';
+const THINGS: readonly Thing[] = ['plate', 'crumbs', 'candle'];
 
 /** Half of the way takes so many seconds. */
 const COMING = 0.09;
@@ -19,11 +19,9 @@ const GOING = 0.12;
 /** What is being put down is a little nearer to you, and higher. */
 const PUT_DOWN = { larger: 0.12, higher: 26 } as const;
 
-/** Painted things: where their foot stands on the stage, and how wide the picture is there. */
+/** The painted one: where its foot stands on the stage, and how wide the picture is there. */
 const PAINTED = {
   plate: { file: 'props/plate.webp', x: 960, y: 985, width: 330 },
-  /** Right in front of you, beside her sleeve. */
-  lipstick: { file: 'props/lipstick_pointer.webp', x: 1462, y: 880, width: 124 },
 } as const;
 type Painted = keyof typeof PAINTED;
 const isPainted = (thing: Thing): thing is Painted => thing in PAINTED;
@@ -36,7 +34,7 @@ const CRUMBS = { x: 1480, y: 930, width: 190, flat: 0.55 } as const;
 export class Things {
   private readonly there = new Set<Thing>();
   /** How much of each thing can be seen, from 0 to 1. */
-  private readonly presence: Record<Thing, number> = { plate: 0, lipstick: 0, crumbs: 0, candle: 0 };
+  private readonly presence: Record<Thing, number> = { plate: 0, crumbs: 0, candle: 0 };
   private readonly candle: Candle;
   private readonly crumbs: Tex;
   /** They are only loaded when somebody puts them down. */
@@ -87,9 +85,7 @@ export class Things {
   draw(camera: Mat, light: RGB): void {
     const { presence } = this;
     if (presence.crumbs > 0.01) this.drawCrumbs(camera, light, presence.crumbs);
-    for (const thing of ['plate', 'lipstick'] as const) {
-      if (presence[thing] > 0.01) this.drawPainted(thing, camera, light, presence[thing]);
-    }
+    if (presence.plate > 0.01) this.drawPainted('plate', camera, light, presence.plate);
     this.candle.draw(camera, light, presence.candle);
   }
 

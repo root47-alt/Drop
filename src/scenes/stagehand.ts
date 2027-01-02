@@ -3,6 +3,7 @@
  * Each one says how things have to be from now on, never "the other way round", so it may come twice, or in a hurry.
  * Nobody waits for them longer than a beat: they go on while the next line is being typed.
  */
+import { texture } from '../art/load.ts';
 import type { Fx } from '../content/types.ts';
 import { outCubic } from '../engine/ease.ts';
 import type { RGB } from '../engine/gfx.ts';
@@ -128,8 +129,6 @@ const DIRECTIONS: Record<Fx, Direction> = {
   // ---------------------------------------------------------------- what lies on the table
   plate: (g) => putDown(g, 'plate'),
   'no-plate': (g) => takeAway(g, 'plate'),
-  lipstick: (g) => putDown(g, 'lipstick'),
-  'no-lipstick': (g) => takeAway(g, 'lipstick'),
   crumbs: (g) => putDown(g, 'crumbs'),
   /** The dust of her wings covers the table. */
   shed(g) {
@@ -148,6 +147,17 @@ const DIRECTIONS: Record<Fx, Direction> = {
   },
 
   // ---------------------------------------------------------------- what she does
+  /** She holds her lipstick out to you. */
+  async lipstick(g) {
+    const { lumi } = g.world;
+    const tex = await texture(g.gfx, 'props/lipstick_pointer.webp');
+    lumi.held = { ...LIPSTICK, tex };
+    lumi.hands = 'dangle';
+  },
+  /** You have taken it. */
+  'no-lipstick'(g) {
+    g.world.lumi.hands = 'arms';
+  },
   /** She hangs from the ceiling. */
   hang(g) {
     g.world.lumi.hang = 1;
@@ -210,6 +220,9 @@ const DIRECTIONS: Record<Fx, Direction> = {
   camera: (_g, house) => house.camera?.(),
 };
 
+/** In units of her drawing. She holds it by its lower end. */
+const LIPSTICK = { w: 128, h: 156, ax: 0.76, ay: 0.84 } as const;
+
 /** Between the cold green of moonlight (1) and the warm one of lamps (0): how she was painted. */
 const LAMPLIGHT = 0.5;
 
@@ -238,7 +251,6 @@ async function moveTheWindow(g: Game, isOpen: boolean): Promise<void> {
 /** How it sounds when a thing is put down. When it is taken away one hears the same, softer. */
 const DOWN: Record<Thing, { sound: string; vol: number; rate: number }> = {
   plate: { sound: 'tap', vol: 0.8, rate: 1.45 },
-  lipstick: { sound: 'tap', vol: 0.6, rate: 1.8 },
   crumbs: { sound: 'dust', vol: 0.35, rate: 1.4 },
   candle: { sound: 'tap', vol: 0.7, rate: 0.85 },
 };
