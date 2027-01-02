@@ -166,7 +166,7 @@ class Trailer:
         night = self.shots.marks("night")
         self.card("the switch", LATE_BAR / 2, [[0.03, 0.12], [beat, beat * 1.25]], seed=5)
         self.game("night", night["flipped"] - 0.25, 2 * LATE_BAR, to=(960, 500, 1.08))
-        self.game("night", night["one"] - 2.2, LATE_BAR, look=(860, 470, 1.45), to=(860, 460, 1.52))
+        self.game("night", night["second round"] - 2.2, LATE_BAR, look=(860, 470, 1.45), to=(860, 460, 1.52))
 
     def the_truth(self) -> float:
         """The one time she tells it. Returns when the lights and the band are gone."""
@@ -189,8 +189,8 @@ class Trailer:
         beat = GLARE_BAR / 4
         self.card("buy more lamps", GLARE_BAR, [[0.03, beat], [2 * beat]], seed=11)
         shop = self.shots.marks("shop")
-        self.game("shop", shop["buy3"] - 0.62, GLARE_BAR, look=(1050, 420, 1.3), to=(900, 330, 1.42))
-        self.game("shop", shop["buy2"] - 0.62, GLARE_BAR, look=(900, 420, 1.3), to=(860, 330, 1.42))
+        self.game("shop", shop["buy 3"] - 0.62, GLARE_BAR, look=(1050, 420, 1.3), to=(900, 330, 1.42))
+        self.game("shop", shop["buy 2"] - 0.62, GLARE_BAR, look=(900, 420, 1.3), to=(860, 330, 1.42))
         for boom in ("boom1", "boom2", "boom3"):
             # The sum stands on the third beat.
             self.game(
@@ -250,7 +250,7 @@ class Trailer:
         draw = self.shots.marks("draw")
         self.card("her mouth", GLARE_BAR, [[0.03], [beat, beat * 1.5]], seed=13, loud=0.4)
         self.game("draw", draw["line"] + 0.1, 2.2 * GLARE_BAR, to=(960, 560, 1.12))
-        self.game("draw", draw["line1"] - 1.6, 1.8 * GLARE_BAR, look=(960, 520, 1.1), to=(960, 500, 1.2))
+        self.game("draw", draw["has an opinion"] - 1.6, 1.8 * GLARE_BAR, look=(960, 520, 1.1), to=(960, 500, 1.2))
 
     def fourteen_endings(self) -> None:
         """The drums come back: an ending on every beat."""

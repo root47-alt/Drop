@@ -12,7 +12,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listen } from '../../browser.mjs';
-import { Camera } from './camera.mjs';
+import { Camera, SMALL_WINDOW } from './camera.mjs';
 import { clock } from './clock.mjs';
 import { hasGestures, isReady, layDownSave, loadDice, prepare } from './page.mjs';
 import { offlineSound, RATE } from './sound.mjs';
@@ -27,8 +27,7 @@ const FRAME = 4;
 /** `how`: { base, language, folder, width, height, fps, sharp }. Returns the number of pictures. */
 export async function record(browser, shot, how) {
   mkdirSync(how.folder, { recursive: true });
-  const { width, height } = how;
-  const context = await browser.newContext({ viewport: { width, height } });
+  const context = await browser.newContext({ viewport: SMALL_WINDOW });
   try {
     const page = await context.newPage();
     listen(page, (error) => console.log(`   ${shot.name}: ${error}`));
@@ -59,7 +58,9 @@ async function openGame(page, shot, { base, language }) {
   await page.goto(`${base}/?${shot.query}&lang=${language}`, { waitUntil: 'load', timeout: PATIENCE_MS });
   await page.waitForFunction(isReady, null, { timeout: PATIENCE_MS });
   await page.waitForFunction(hasGestures, null, { timeout: PATIENCE_MS });
-  return page.evaluate(prepare, { hasPointer: !!shot.hasPointer, hasMusic: !!shot.hasMusic });
+  const { hasPointer, hasMusic } = shot;
+  // A screenshot has to look like the game.
+  return page.evaluate(prepare, { hasPointer, hasMusic, keepsGrain: !shot.seconds });
 }
 
 /** The pictures go to ffmpeg one by one. A shot that only takes stills makes no film. */

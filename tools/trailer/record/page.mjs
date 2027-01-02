@@ -20,13 +20,13 @@ export const isReady = () => window.__ready === true;
 export const hasGestures = () => !!window.game.world.lumi.gestures?.chin;
 
 /** The game is there, and nobody has touched it yet. Returns how strong the grain of its picture is. */
-export const prepare = async ({ hasPointer, hasMusic }) => {
+export const prepare = async ({ hasPointer, hasMusic, keepsGrain }) => {
   const g = window.game;
   await prepareSound(g);
   window.__clock.hold();
   drawEverything(g);
   if (hasPointer) addPointer(g);
-  return takeOffGrain(g);
+  return keepsGrain ? 0 : takeOffGrain(g);
 
   async function prepareSound({ snd }) {
     snd.unlock();
@@ -59,7 +59,7 @@ export const prepare = async ({ hasPointer, hasMusic }) => {
 
   /**
    * The picture of the game has a fine grain that is new in every picture. It would make the files ten times as large,
-   * so it is left out here, and the cutter puts the same grain back (cutter/pictures.py).
+   * so a film is taken without it, and the cutter puts the same grain back (cutter/pictures.py).
    */
   function takeOffGrain({ gfx }) {
     const { grain } = gfx.post;

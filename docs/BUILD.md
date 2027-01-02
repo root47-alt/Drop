@@ -9,7 +9,7 @@ The first version of the game, a story week, was taken out after commit `1835e23
 | | |
 |---|---|
 | `npm install` | once |
-| `npm run dev` | the game in a browser, http://127.0.0.1:5173. `NOHMR=1 npm run dev` does not reload the page while you type |
+| `npm run dev` | the game in a browser, http://127.0.0.1:5173. `npm run dev -- --mode film` does not reload the page while you type |
 | `npm run typecheck`, `npm test` | the compiler, and all tests (Vitest). Both have to be quiet before you commit |
 | `node tools/lint_text.ts` | checks every text of the game: length, capitals, forbidden words |
 | `npm run build` | the finished game in `dist/` |
@@ -213,4 +213,4 @@ The `.cjs` files are the program, the `.mjs` files are tools for us and never ge
 - `hands` lasts until her next pose with a face or a body. Repeat it in every pose that should keep it.
 - A class field must not use `this.g` in its initialiser: with the class fields of modern JavaScript it runs before the constructor has set it.
 - Class names of the interface are global. `.toast`, `.line`, `.paper` and `.choice` are taken (`src/ui/style.css`).
-- With `NOHMR=1` a running server can still deliver old files after a merge: start it again.
+- A server with `--mode film` can still deliver old files after a merge: start it again.

@@ -7,6 +7,8 @@ const LOOKS_EVERY = 0.1;
 /** Her eyelids: 0 is open. Nobody wants a still of her with half open eyes. */
 const EYES_OPEN = 0.02;
 const JPEG = { format: 'jpeg', quality: 97 };
+/** Nobody sees how the game loads and what happens between two pieces. So that happens in a small window: drawing takes the time. */
+export const SMALL_WINDOW = { width: 960, height: 540 };
 /** The arrow that page.mjs has put onto the stage. */
 const POINTER = '#film-pointer';
 
@@ -35,7 +37,7 @@ export class Camera {
   // ---------------------------------------------------------------- the camera
   /** From now on every picture counts. */
   async roll() {
-    await this.focus(this.sharp);
+    await this.lookClosely();
     this.isRolling = true;
     await this.ask(() => (window.__heard.length = 0));
     this.takes.push([await this.ask(() => window.__soundTime())]);
@@ -45,18 +47,25 @@ export class Camera {
     if (!this.isRolling) return;
     this.isRolling = false;
     this.takes.at(-1).push(await this.ask(() => window.__soundTime()));
-    await this.focus(1);
+    await this.lookAway();
   }
 
   mark(name) {
     this.marks[name] = this.pictures / this.fps;
   }
 
-  /** Only what is kept is drawn with more pixels. Everything before it would take minutes. */
-  async focus(sharp) {
-    const { width, height } = this;
-    const metrics = { width, height, deviceScaleFactor: sharp, mobile: false };
-    await this.lens.send('Emulation.setDeviceMetricsOverride', metrics);
+  /** Only what is kept is drawn with all its pixels. */
+  lookClosely() {
+    const { width, height, sharp } = this;
+    return this.resize({ width, height, deviceScaleFactor: sharp });
+  }
+
+  lookAway() {
+    return this.resize({ ...SMALL_WINDOW, deviceScaleFactor: 1 });
+  }
+
+  async resize(size) {
+    await this.lens.send('Emulation.setDeviceMetricsOverride', { ...size, mobile: false });
     await this.ask(() => window.game.stage.fit());
   }
 
@@ -68,11 +77,11 @@ export class Camera {
   /** One exact picture of this moment. Nothing moves on, and nothing is filmed. */
   async still(name) {
     for (let i = 0; i < 20 && (await this.ask(areHerEyesMoving, EYES_OPEN)); i++) await this.hurry(0.1);
-    await this.focus(this.sharp);
+    await this.lookClosely();
     // The new size has emptied the canvas, so it is drawn twice, a moment apart.
     for (let i = 0; i < 2; i++) await this.ask(nextPicture, 1);
     this.keep(name, await this.photo({ format: 'png' }));
-    await this.focus(1);
+    await this.lookAway();
   }
 
   // ---------------------------------------------------------------- time
