@@ -54,7 +54,7 @@ const THE_WINDOW: readonly Beat[] = [
   },
 ];
 
-/** Your answers to "Cards?", before the very first one. Between her two lines one sees the comic "How it works". */
+/** Your answers to "Cards?", before the very first one. Between her two lines one sees the first page of "How it works". */
 export const BEFORE_THE_FIRST_CARD: {
   readonly justDeal: T;
   readonly showMe: T;

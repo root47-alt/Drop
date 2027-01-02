@@ -88,6 +88,11 @@ export const TABLE = {
     'One word saves this round. Every tag says: not this one!',
     'Una palabra salva esta ronda. Cada papelito dice: ¡esta no!',
   ),
+  /** The same, if only one part of her points at a word. */
+  oneTagSaysIt: t(
+    'One word saves this round. The tag says: not this one!',
+    'Una palabra salva esta ronda. El papelito dice: ¡esta no!',
+  ),
   /** She asks again in the same round, and fewer parts of her point at a word than before. */
   sheHasLearned: {
     one: t(
@@ -174,6 +179,8 @@ export const TABLE = {
     wings: t('Her wings have one more lie.', 'Sus alas tienen una mentira más.'),
   },
   outTonight: t('It is out for tonight.', 'Se apagó por esta noche.'),
+  /** It burns low: what it waits for cannot happen any more in this round. */
+  restsNow: t('Right now it cannot do anything.', 'Ahora mismo no puede hacer nada.'),
   /** At the lamp, in the moment when it happens. */
   goesOut: {
     one: t('Out for tonight!', '¡Apagada por hoy!'),

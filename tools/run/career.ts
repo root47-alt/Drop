@@ -142,8 +142,8 @@ function sheMumbles(profile: Profile, events: readonly Event[]): Profile {
   return after;
 }
 
-const isNew = ({ arrived, tariff, ending }: News): boolean =>
-  arrived.length > 0 || tariff !== null || !!ending?.isNew;
+const isNew = ({ arrived, tariffs, ending }: News): boolean =>
+  arrived.length > 0 || tariffs.length > 0 || !!ending?.isNew;
 const percent = (part: number, whole: number): string => `${Math.round((100 * part) / whole)}%`.padStart(4);
 
 function report(who: Who, careers: readonly Career[]): void {

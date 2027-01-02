@@ -79,7 +79,9 @@ export const noStats = (): Stats => ({
   kissesBought: 0,
   fullString: false,
   lostByLittle: false,
+  nightsLost: 0,
   won: false,
+  flawless: false,
 });
 
 export function newRun(seed: number, options: RunOptions = {}, tell: Session['tell'] = () => {}): Run {

@@ -2,9 +2,14 @@
 import { Spring, damp } from '../engine/ease.ts';
 import type { LampId } from '../rules/lamps.ts';
 
+/** How bright a lamp is that has nothing to do. An unlit one is at 0. */
+const LOW = 0.34;
+
 export class Hanging {
   lamp: LampId | null = null;
   lit = false;
+  /** It is lit, but there is nothing left for it to do in this round: so it burns low. */
+  rests = false;
   kissed = false;
   /** The kiss is under glass and stays for good. */
   underGlass = false;
@@ -20,7 +25,7 @@ export class Hanging {
   hotNow = 0;
 
   step(dt: number): void {
-    this.glow.to = this.lamp && this.lit ? 1 : 0;
+    this.glow.to = this.lamp && this.lit ? (this.rests ? LOW : 1) : 0;
     this.glow.step(dt);
     this.swing.step(dt);
     this.aside.step(dt);

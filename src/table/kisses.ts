@@ -2,7 +2,9 @@
 import { COUNTER } from '../content/counter.ts';
 import { TABLE } from '../content/table.ts';
 import { tr } from '../engine/i18n.ts';
+import type { T } from '../engine/i18n.ts';
 import { answersOf } from '../rules/flares.ts';
+import { canWorkTwice } from '../rules/kisses.ts';
 import type { Run } from '../rules/model.ts';
 import { choices } from '../rules/run.ts';
 import { isKissed, isLit, workingLamp } from '../rules/sockets.ts';
@@ -16,9 +18,15 @@ export function kissOn(run: Run, socket: number): string {
   if (run.phase === 'word' && canBeGiven(run, socket)) return tr(TABLE.canBeGiven);
   const isUnderGlass = !!run.sockets[socket]?.underGlass;
   const worksThrice = answersOf(run, socket) > 2;
-  if (isUnderGlass && !worksThrice) return tr(COUNTER.underGlass);
+  if (isUnderGlass) return tr(whatTheGlassDoes(run, socket));
   const works = tr(worksThrice ? TABLE.kissedThrice : TABLE.kissedTwice);
-  return isUnderGlass || isLit(run, 'fuse') ? works : `${works} ${tr(TABLE.kissCosts)}`;
+  return isLit(run, 'fuse') ? works : `${works} ${tr(TABLE.kissCosts)}`;
+}
+
+/** A heart bulb on your string makes every kiss count three times, but not for itself. */
+export function whatTheGlassDoes(run: Run, socket: number): T {
+  if (!canWorkTwice(run.sockets[socket]!.id)) return COUNTER.underGlassAsBefore;
+  return answersOf(run, socket) > 2 ? COUNTER.underGlassThrice : COUNTER.underGlass;
 }
 
 const canBeGiven = (run: Run, socket: number): boolean =>

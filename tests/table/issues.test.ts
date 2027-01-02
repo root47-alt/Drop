@@ -10,7 +10,7 @@ function read(runs: number): Post[][] {
   const taught: string[] = [];
   return Array.from({ length: runs }, (_, run) =>
     Array.from({ length: EVENINGS }, (_, night) => {
-      const post = todaysPost(taught, { night, isFirstRun: run === 0 });
+      const post = todaysPost(taught, { night, runs: run });
       if (!hasIssue(taught, post)) taught.push(markOf(post));
       return post;
     }),
@@ -36,8 +36,8 @@ describe('The Evening Bulb', () => {
     expect(numbers[3].slice(0, 3)).toEqual([13, 13, 14]);
   });
 
-  it('shows the old ones again to whoever has them all', () => {
-    const all = ISSUES.map(markOf);
-    expect(ISSUES).toContain(todaysPost(all, { night: 0, isFirstRun: false }));
+  it('shows the old ones again to whoever has them all, every evening another one', () => {
+    const weeks = read(7).slice(5);
+    expect(new Set(weeks.flat()).size).toBe(2 * EVENINGS);
   });
 });

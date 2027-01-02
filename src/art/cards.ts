@@ -58,7 +58,7 @@ export async function loadCards(gfx: Gfx): Promise<CardArt> {
     dot: picture(softLight(64, [[0, 1], [0.35, 0.8], [1, 0]])), // prettier-ignore
     star: picture(iconCanvas('dust', 96)),
     bow: picture(iconCanvas('bow', 128)),
-    kiss: picture(kiss()),
+    kiss: picture(withRim(kiss())),
     urls: forEach(faces, (id) => `url(${fronts[id].toDataURL()})`),
   };
 }
@@ -133,6 +133,23 @@ export function kiss(): HTMLCanvasElement {
     ];
     stroke(pen, crease, '#000', 0.6, i);
   }
+  return canvas;
+}
+
+/** Nobody would see black lips on dark glass, so a thin light rim runs around them. */
+const RIM = { width: 4, colour: '#ffb3cf', copies: 12 };
+
+function withRim(print: HTMLCanvasElement): HTMLCanvasElement {
+  const [canvas, pen] = newCanvas(print.width, print.height);
+  for (let i = 0; i < RIM.copies; i++) {
+    const angle = (i / RIM.copies) * Math.PI * 2;
+    pen.drawImage(print, Math.cos(angle) * RIM.width, Math.sin(angle) * RIM.width);
+  }
+  pen.globalCompositeOperation = 'source-in';
+  pen.fillStyle = RIM.colour;
+  pen.fillRect(0, 0, canvas.width, canvas.height);
+  pen.globalCompositeOperation = 'source-over';
+  pen.drawImage(print, 0, 0);
   return canvas;
 }
 

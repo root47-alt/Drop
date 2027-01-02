@@ -43,14 +43,14 @@
 .pa-list .tm-btn:nth-child(4) {
   margin-left: 30px;
 }
-.pa-list .tm-btn.home {
+.pa-list .tm-btn.two {
   display: grid;
   grid-template-columns: auto auto;
   align-content: center;
   height: 132px;
   margin-left: 14px;
 }
-.pa-list .tm-btn.home .ic {
+.pa-list .tm-btn.two .ic {
   grid-row: span 2;
 }
 .pa-list small {
@@ -66,8 +66,8 @@
   height: 96px;
   font-size: 52px;
 }
-.pa-list.six .tm-btn.home {
-  height: 122px;
+.pa-list.six .tm-btn.two {
+  height: 116px;
 }
 
 /* ---- she holds her breath ---- */

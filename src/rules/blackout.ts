@@ -8,11 +8,12 @@ import { finishRound } from './night.ts';
 import { layOpen } from './slips.ts';
 import { isLit } from './sockets.ts';
 
-/** Dust for the first part of her that you pay in a night, so that it points at a word. */
-export const BRIBE = 2;
-
-/** They talk to each other: every further part of her that you pay tonight wants 1 more. */
-export const bribePrice = ({ paidTonight }: Run): number => BRIBE + paidTonight;
+/**
+ * Dust for one more part of her that points at a word. They know how much there is to lose: a word costs as much as the
+ * night has for a number. And they talk to each other: every further part that you pay tonight wants 1 more.
+ */
+export const bribePrice = ({ night, paidTonight }: Pick<Run, 'night' | 'paidTonight'>): number =>
+  night + 1 + paidTonight;
 
 export function takeBlackout(session: Session, free: boolean): void {
   const { run, tell } = session;

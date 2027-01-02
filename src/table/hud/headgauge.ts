@@ -4,7 +4,7 @@ import { clamp } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
 import { TABLE } from '../../content/table.ts';
 import { OVERLOAD_STEPS } from '../../rules/night.ts';
-import { amount } from '../numbers.ts';
+import { amount, watts } from '../numbers.ts';
 import type { HeadTube } from '../tube.ts';
 import { middleOf } from './middleof.ts';
 
@@ -47,7 +47,7 @@ export class HeadGauge {
     const times = head / limit;
     this.shown = { head, max: limit };
     this.number.textContent = amount(head);
-    this.limit.textContent = ` / ${amount(limit)} W`;
+    this.limit.textContent = ` / ${watts(limit)}`;
     this.tube.fill = times;
     this.el.classList.toggle('full', times >= 1);
     const step = stepReached(times);

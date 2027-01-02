@@ -89,7 +89,7 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
       "there's a puddle at the bus stop with a street lamp in it. i visit.",
       'en la parada del autobús hay un charco con un farol adentro. a veces lo visito.',
     ),
-    busDriver: t('the driver of the nine waves first now.', 'el chofer del nueve ya saluda primero.'),
+    busDriver: t('the driver of bus nine waves first now.', 'el chofer del nueve ya saluda primero.'),
     bicycle: t(
       'a man leaned his bicycle on me once. he thought i was the tree. i held it until six.',
       'una vez un señor recargó en mí la bicicleta. creyó que yo era el árbol. se la cuidé hasta las seis.',

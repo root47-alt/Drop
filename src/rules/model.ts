@@ -203,7 +203,10 @@ export interface Stats {
   fullString: boolean;
   /** She stayed sober, but less than a tenth was missing. */
   lostByLittle: boolean;
+  nightsLost: number;
   won: boolean;
+  /** The week was won, and not one night of it was lost. */
+  flawless: boolean;
 }
 
 export interface Run {

@@ -6,6 +6,7 @@ import { JUST_CARDS } from '../content/justcards.ts';
 import { FIRST_RUN_SEED } from '../content/lessons.ts';
 import { endOfTheDemo, isTheEndOfTheDemo } from '../demo.ts';
 import { afterRun, beginRun, closeBooks, counts, doneSince, keepBooks } from '../rules/books.ts';
+import { endingOf } from '../rules/endings.ts';
 import { dailyOf, daysInARow } from '../rules/daily.ts';
 import type { DeedId } from '../rules/deeds.ts';
 import type { Run } from '../rules/model.ts';
@@ -81,6 +82,10 @@ export function giveUpRun(run: Run): Scene {
 }
 
 const givenUp = (run: Run): Run => ({ ...run, phase: 'lost', gaveUp: true });
+
+/** Would this player see a picture for the first time by going to bed now? */
+export const isNewPictureWaiting = ({ data }: Game, run: Run): boolean =>
+  !run.justCards && !data.profile.endings.includes(endingOf(givenUp(run), data.profile));
 
 async function forgetTheRun(g: Game): Promise<void> {
   throwAwayRun(g);

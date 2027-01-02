@@ -317,7 +317,10 @@ export const LAMPS = {
   }),
   moon: lamp({
     name: t('Moon lamp', 'Lámpara de luna'),
-    text: t('Jackpot: amps x2 on top.', 'Premio mayor: además, amperes x2.'),
+    text: t(
+      'With a jackpot: amps x2, after all your other lamps.',
+      'Con el premio mayor: amperes x2, después de tus demás lámparas.',
+    ),
     colour: 'violet',
     price: 7,
     deed: 'jackpots',
@@ -672,8 +675,8 @@ export const LAMPS = {
   ring: lamp({
     name: t('Ring light', 'Aro de luz'),
     text: t(
-      'Each pair: +4 A for every tag that told the truth.',
-      'Cada par: +4 A por cada papelito que dijo la verdad.',
+      'Each pair, after your other lamps: +4 A for every tag that told the truth.',
+      'Cada par, después de tus demás lámparas: +4 A por cada papelito que dijo la verdad.',
     ),
     colour: 'clear',
     price: 3,

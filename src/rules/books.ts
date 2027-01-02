@@ -27,6 +27,8 @@ import {
   type Running,
 } from './profile.ts';
 
+import { HARDEST_TARIFF } from './tariffs.ts';
+
 export type RecordName = 'watts' | 'night' | 'streak';
 
 /** The picture in which a run has ended. */
@@ -60,8 +62,8 @@ export interface News {
   goals: NextGoal[];
   /** The goal that this run came closest to without reaching it, or null if none was close. */
   nearly: Goal | null;
-  /** A tariff that has just opened. */
-  tariff: number | null;
+  /** Tariffs that have just opened: one, or two after a week without a lost night. */
+  tariffs: number[];
   /** From now on this player may play just cards. */
   opensJustCards: boolean;
   /** The first run that this player has won with its tariff. */
@@ -198,7 +200,7 @@ export function afterRun(before: Profile, run: Run): { profile: Profile; news: N
     waiting: profile.doneEarly.length,
     goals: goalsOf(profile, null).map((goal) => ({ ...goal, isNew: !running.goals.includes(goal.deed) })),
     nearly: nearestGoal(goalsOf(profile, run)),
-    tariff: isOpen > wasOpen ? isOpen : null,
+    tariffs: Array.from({ length: isOpen - wasOpen }, (_, nth) => wasOpen + 1 + nth),
     opensJustCards: mayPlayJustCards(profile) && !mayPlayJustCards(before),
     isFirstWin: hasWonWith(profile, run.tariff) && !hasWonWith(before, run.tariff),
     records: recordsOf(before, profile),
@@ -235,7 +237,10 @@ export function closeBooks(before: Profile, run: Run): Profile {
   if (!counts(run)) return profile;
   noteRecords(profile, run);
   // The run of the day is a world of its own: it opens no tariff, and the start page knows nothing of it.
-  if (!plan.day) noteBest(profile, run, !running.counted);
+  if (!plan.day) {
+    noteBest(profile, run, !running.counted);
+    openTariffs(before, profile, run);
+  }
   if (running.counted) return profile;
   countRun(profile, run, running.wonWith);
   bringWhatWaits(profile, running);
@@ -284,6 +289,14 @@ function noteBest({ best }: Profile, run: Run, isFirstTime: boolean): void {
     watts: Math.max(watts, run.stats.bestWatts),
     wins: wins + (run.stats.won && isFirstTime ? 1 : 0),
   };
+}
+
+/** The start page offers the next tariff as soon as it is open. Nobody has to take it. */
+function openTariffs(before: Profile, profile: Profile, { tariff, stats }: Run): void {
+  const twoFurther = Math.min(tariff + 2, HARDEST_TARIFF);
+  if (stats.flawless) profile.skippedTo = Math.max(profile.skippedTo, twoFurther);
+  const next = hardestOpenTariff(before) + 1;
+  if (hardestOpenTariff(profile) >= next) profile.plan = { ...profile.plan, tariff: next };
 }
 
 /** Only the first try counts, also if it was given up at once. If it was won, the endless nights still belong to it. */

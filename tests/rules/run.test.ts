@@ -105,15 +105,15 @@ describe('a night', () => {
     expect(run.phase).toBe('shop');
   });
 
-  it('far too much light makes dust fall off her wings', () => {
+  it('far too much light makes dust fall off her wings, 1 for every step', () => {
     for (const [watts, extra] of [
       [100, 0],
       [199, 0],
       [200, 1],
       [300, 2],
-      [500, 4],
-      [1000, 6],
-      [100_000, 22],
+      [500, 3],
+      [1000, 4],
+      [100_000, 12],
     ]) {
       const run = tableWith([]);
       run.limit = 100;

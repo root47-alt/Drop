@@ -2,6 +2,7 @@
 import { EXPLAIN } from '../content/explain.ts';
 import { TABLE } from '../content/table.ts';
 import { isTonight } from '../rules/houserules.ts';
+import { canStillWork } from '../rules/kisses.ts';
 import { reasonAgainst } from '../rules/magic.ts';
 import type { Part } from '../rules/model.ts';
 import type { PictureId } from '../rules/pictures.ts';
@@ -106,7 +107,10 @@ export class Looking {
     strand.point([socket]);
     mood.watch(strand.at(socket));
     sounds.lookAtLamp(socket);
-    this.tips.lamp(lamp, kissOn(run, socket), strand.at(socket), run.phase === 'word');
+    this.tips.lamp(lamp, kissOn(run, socket), strand.at(socket), {
+      rests: this.table.isPlaying && !canStillWork(run, socket),
+      isAtTheEdge: run.phase === 'word',
+    });
   }
 
   atTrick(trick: TrickId, pocket: HTMLElement): void {

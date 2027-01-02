@@ -39,22 +39,11 @@ const WEAKER_FOR_EVERY_DUST = 0.05;
 const DUST_FOR_A_NIGHT = 4;
 const DUST_FOR_AN_UNUSED_ROUND = 1;
 const DUST_FROM_HER_WINGS = 4;
-/** So many times over what she can take, and the dust it shakes out of her wings: there is always a next goal, and it is worth a risk. */
-const OVERLOAD: readonly { times: number; dust: number }[] = [
-  { times: 2, dust: 1 },
-  { times: 3, dust: 2 },
-  { times: 5, dust: 4 },
-  { times: 8, dust: 6 },
-  { times: 12, dust: 8 },
-  { times: 20, dust: 10 },
-  { times: 30, dust: 12 },
-  { times: 50, dust: 14 },
-  { times: 100, dust: 16 },
-  { times: 200, dust: 18 },
-  { times: 500, dust: 20 },
-  { times: 1000, dust: 22 },
-];
-export const OVERLOAD_STEPS: readonly number[] = OVERLOAD.map(({ times }) => times);
+/**
+ * So many times over what she can take: every step shakes 1 dust more out of her wings. So there is always a next goal,
+ * but a strong string does not fill the jar on its own: with a full one, no lamp and no word is a real choice any more.
+ */
+export const OVERLOAD_STEPS: readonly number[] = [2, 3, 5, 8, 12, 20, 30, 50, 100, 200, 500, 1000];
 
 /** From so many times over on, she says one thing more in her sleep. */
 const TALKATIVE: readonly number[] = [3, 8, 20];
@@ -160,7 +149,7 @@ function burnDown({ run, tell }: Session): void {
 }
 
 export const overloadDust = (overload: number): number =>
-  OVERLOAD.findLast(({ times }) => overload >= times)?.dust ?? 0;
+  OVERLOAD_STEPS.filter((times) => overload >= times).length;
 
 /** The more light, the more she says in her sleep. */
 export const sentencesFor = (overload: number): number =>
@@ -191,6 +180,7 @@ function sheFlops(session: Session): void {
 /** She has slept for the seventh time. Usually that is the end of it, and you decide whether you stay up. */
 function winTheWeek({ run, tell }: Session): void {
   run.stats.won = true;
+  run.stats.flawless = run.stats.nightsLost === 0;
   if (!run.justCards) run.phase = 'won';
   tell({ type: 'won' });
 }
@@ -216,6 +206,7 @@ export function callItANight(session: Session): void {
 /** She is not even warm. With a spare fuse she takes a lamp home and comes again tomorrow, without one she takes them all. */
 function sheStaysSober(session: Session): void {
   const { run, tell } = session;
+  run.stats.nightsLost++;
   if (run.head > run.limit * 0.9) run.stats.lostByLittle = true;
   if (run.fuses === 0) {
     run.phase = 'lost';

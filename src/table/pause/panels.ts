@@ -8,12 +8,12 @@ import { houseRule } from '../../rules/houserules.ts';
 import type { LampId } from '../../rules/lamps.ts';
 import type { Part, Word } from '../../rules/model.ts';
 import { overloadDust } from '../../rules/night.ts';
-import { BRIBE } from '../../rules/round.ts';
 import { cable } from '../frame/garland.ts';
 import type { LampPictures } from '../lampart.ts';
 import { inHerFingers } from '../mood.ts';
 import { spareFuse } from '../shop/drawings.ts';
 import { TariffDial } from '../start/dial.ts';
+import { gapsFor } from './gaps.ts';
 import * as prop from './props.ts';
 
 const { put, number, FRAME, PINK_ROW } = prop;
@@ -134,7 +134,7 @@ const THE_BLACKOUT: Record<keyof Pages['blackout']['panels'], Picture> = {
   bribe: (g) => [
     prop.her(g, { pose: BEAMING, ...HER_FACE }),
     put(prop.image('table/jar.webp', 'hw-jar'), 74, 384, -5),
-    put(number(`-${BRIBE}`, 'dust'), 146, 334, -5),
+    put(number(`-${gapsFor(g.data.table).bribe}`, 'dust'), 146, 334, -5),
     put(prop.arrow(92), 176, 420, -4),
     put(prop.bubble(g, 'yours'), 306, 414, 3),
     put(prop.openTag(g, 'wings', { lies: 1, truths: 2 }), 318, 318, 5),

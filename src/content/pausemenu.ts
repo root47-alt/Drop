@@ -6,7 +6,7 @@ export const PAUSE_MENU = {
   /** Under it, and one can hear that it is true. */
   holdingHerBreath: t('She is holding her breath.', 'Ella aguanta la respiración.'),
   backToTitle: t('Back to title', 'Volver al inicio'),
-  callItANight: t('Call it a night', 'Hasta aquí por hoy'),
+  callItANight: t('Let her win tonight', 'Hoy que gane ella'),
   endThisNight: t('End this night? She wins it.', '¿Terminar esta noche? La gana ella.'),
   endIt: t('End the night', 'Terminarla'),
   playOn: t('Play on', 'Seguir jugando'),

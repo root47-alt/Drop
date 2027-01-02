@@ -1,6 +1,7 @@
 /** Which lesson comes when. Only the rules are asked here, so that it can be tested without a table. */
 import type { LessonId } from '../../content/lessons.ts';
 import { canTalk, isDarkCard, picturesIn } from '../../rules/claims.ts';
+import { VERY_LATE } from '../../rules/endings.ts';
 import { lampKind } from '../../rules/lamps.ts';
 import { PARTS_OF_COLOUR, type Claim, type Event, type Part, type Run } from '../../rules/model.ts';
 import { afterSwitch } from '../../rules/odds.ts';
@@ -30,6 +31,7 @@ const AT_ONCE: readonly Lesson[] = [
   { id: 'enough', isDue: ({ run }) => afterSwitch(run).dust > 0 },
   { id: 'switch', isDue: ({ run }) => canFlipSwitch(run) },
   { id: 'learned', isDue: ({ run }) => hasLearnedToLie(run) },
+  { id: 'last', isDue: ({ run }) => couldLoseALamp(run) },
   { id: 'kiss', isDue: ({ run }) => run.table.kissed.length > 0 },
   { id: 'more', isDue: ({ run }) => run.night > 0 && hasRoundToSpare(run) && afterSwitch(run).next !== null },
   { id: 'row', isDue: ({ run }) => run.inARow > 1 && !run.table.free && hasLearnedToLie(run) },
@@ -43,6 +45,7 @@ const WITH_TIME: readonly Lesson[] = [
   { id: 'light', isDue: ({ run }) => run.table.pairs > 0 },
   { id: 'jackpot', isDue: ({ run }) => picturesIn(run.table) <= 2 },
   { id: 'help', after: 'light', isDue: () => true },
+  { id: 'tenth', isDue: ({ run }) => !run.justCards && run.stats.won && run.night + 1 >= VERY_LATE },
   { id: 'notebook', isDue: ({ run }) => !missingAt(run).includes('notebook') && hasPinkRow(run) },
   { id: 'fresh', after: 'notebook', isDue: (moment) => refilled(moment) !== null },
   { id: 'both', after: 'notebook', isDue: ({ run }) => cardWithTwoTags(run) !== null },
@@ -86,6 +89,10 @@ const hasPinkRow = ({ table }: Run): boolean => Object.values(table.slips).some(
 
 /** Even without this round there is one left tonight. */
 const hasRoundToSpare = ({ round, rounds }: Run): boolean => round < rounds - 1;
+
+/** After this round she either sleeps, or she goes home with one of your lamps. Without a spare fuse the run would be over. */
+const couldLoseALamp = (run: Run): boolean =>
+  !hasRoundToSpare(run) && run.fuses > 0 && run.sockets.some((lamp) => lamp && !lamp.underGlass);
 
 /** A part of her that has nothing but lies left points at this card. */
 export function certainLie({ table }: Run): Claim | null {

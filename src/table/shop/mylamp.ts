@@ -2,14 +2,13 @@
 import { COUNTER } from '../../content/counter.ts';
 import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
-import type { T } from '../../engine/i18n.ts';
-import { answersOf } from '../../rules/flares.ts';
 import { lampKind } from '../../rules/lamps.ts';
 import type { Run } from '../../rules/model.ts';
 import { sellingPrice } from '../../rules/shop.ts';
 import { touchedSocket } from '../../rules/sockets.ts';
 import type { CardTable } from '../cardtable.ts';
 import { growthAtWatts } from '../growth.ts';
+import { whatTheGlassDoes } from '../kisses.ts';
 import { tomorrowWith } from './ahead.ts';
 import { lampWords, nowLine } from './lampwords.ts';
 import { closeUp, inColours } from './paper.ts';
@@ -36,9 +35,5 @@ export function paperAbout({ g, run }: CardTable, socket: number): HTMLElement {
   paper.setAttribute('aria-label', g.tr(lampKind(lamp.id).name));
   return paper;
 }
-
-/** A heart bulb on your string makes every kiss count three times. */
-const whatTheGlassDoes = (run: Run, socket: number): T =>
-  answersOf(run, socket) > 2 ? COUNTER.underGlassThrice : COUNTER.underGlass;
 
 const isUnderHerFinger = (run: Run, socket: number): boolean => touchedSocket(tomorrowWith(run)) === socket;

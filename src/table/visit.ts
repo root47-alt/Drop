@@ -11,7 +11,7 @@ import { cutin } from '../ui/cutin.ts';
 import { askForChoice } from './asking.ts';
 import type { CardTable } from './cardtable.ts';
 import { wearThisWeek } from './hermouth.ts';
-import { lookItUp } from './pause/howto.ts';
+import { readTheFirstPage } from './pause/howto.ts';
 import { wantsScenes } from './scenes.ts';
 
 /** Between the cold green of moonlight (1) and the warm one of lamps (0). */
@@ -55,14 +55,14 @@ export async function playVisit(table: CardTable, night: number): Promise<void> 
   await lift(g, 320);
 }
 
-/** She has asked: "Cards?" Whoever wants to see first how it works gets the whole comic. */
+/** She has asked: "Cards?" Whoever wants to see first how it works gets the first page of the comic. */
 async function offerTheRules(g: Game): Promise<void> {
   const { justDeal, showMe, theRules, andNow } = BEFORE_THE_FIRST_CARD;
   const answer = await g.ui.choose([{ t: justDeal }, { t: showMe }]);
   g.ui.hush();
   if (answer === 0) return;
   await play(g, theRules);
-  await lookItUp(g);
+  await readTheFirstPage(g);
   await play(g, andNow);
 }
 

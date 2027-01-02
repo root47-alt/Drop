@@ -25,13 +25,17 @@ export function chooseKisses(run: Run, kissedLast: readonly number[]): number[] 
   return [...kisses, ...pickSome(run.random, sameAgain, count - kisses.length)];
 }
 
+/** Is there anything left in this round that the lamp in this socket can do? */
+export function canStillWork(run: Run, socket: number): boolean {
+  const lamp = actingLamp(run, socket);
+  return !!lamp && (lampKind(lamp.id).canWork?.(run, lamp) ?? true);
+}
+
 /** Would it change anything in this round if the lamp in this socket worked twice? */
 export function isWorthAKiss(run: Run, socket: number): boolean {
-  const lamp = actingLamp(run, socket);
-  if (!lamp || run.sockets[socket]!.underGlass) return false;
-  const { on, canWork } = lampKind(lamp.id);
-  const answersInARound = isCounted(lamp.id) || Object.keys(on).some((moment) => moment !== 'night');
-  return answersInARound && (canWork?.(run, lamp) ?? true);
+  if (!canStillWork(run, socket) || run.sockets[socket]!.underGlass) return false;
+  const { id } = actingLamp(run, socket)!;
+  return isCounted(id) || Object.keys(lampKind(id).on).some((moment) => moment !== 'night');
 }
 
 // ------------------------------------------------------------------ under glass
@@ -41,13 +45,13 @@ const DEARER_EVERY_TIME = 4;
 
 export const kissPrice = ({ stats }: Run): number => FIRST_KISS + DEARER_EVERY_TIME * stats.kissesBought;
 
-/** Some lamps would do nothing more if they worked twice: nobody can waste a kiss on them. */
-const canWorkTwice = (id: LampId): boolean =>
+/** Some lamps would do nothing more if they worked twice. Under glass they are only safe from her. */
+export const canWorkTwice = (id: LampId): boolean =>
   copiesItsNeighbour(id) || isCounted(id) || Object.keys(lampKind(id).on).length > 0;
 
 /** Lamps that can still get a kiss under glass. */
 export const socketsForGlass = ({ sockets }: Run): number[] =>
-  sockets.flatMap((lamp, socket) => (lamp && !lamp.underGlass && canWorkTwice(lamp.id) ? [socket] : []));
+  sockets.flatMap((lamp, socket) => (lamp && !lamp.underGlass ? [socket] : []));
 
 export function putUnderGlass({ run, tell }: Session, socket: number): void {
   const lamp = run.sockets[socket]!;

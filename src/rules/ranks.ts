@@ -27,6 +27,9 @@ export const RANKS: readonly Rank[] = [
   { from: 17, name: t('THE SUN', 'EL SOL') },
 ];
 
+/** The rank that begins with this night, if one does. */
+export const rankFrom = (night: number): Rank | undefined => RANKS.find(({ from }) => from === night);
+
 /** For a run that ended in this night. */
 export const rankOf = (night: number): Rank => RANKS.findLast(({ from }) => from <= night) ?? RANKS[0];
 

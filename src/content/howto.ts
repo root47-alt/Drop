@@ -41,8 +41,8 @@ export const HOW_IT_WORKS = {
           'Partes de ella señalan una carta. La mentira ∿ señala una carta buena; la verdad ▮, el Apagón. ¡Sigue sus mentiras!',
         ),
         small: t(
-          'After every card she shuffles and points again.',
-          'Después de cada carta, ella baraja y vuelve a señalar.',
+          'After every card she shuffles and points again. With only two pictures left, one part fewer points.',
+          'Después de cada carta, ella baraja y vuelve a señalar. Con solo dos imágenes, señala una parte menos.',
         ),
       },
       switch: {
@@ -105,8 +105,12 @@ export const HOW_IT_WORKS = {
       },
       bribe: {
         words: t(
-          'Not sure? For {bribe} dust, one more part of her points at a word. It can lie, too. The next one tonight costs 1 more.',
-          '¿Dudas? Por {bribe} de polvo, otra parte de ella señala una palabra. También puede mentir. La siguiente de hoy cuesta 1 más.',
+          'Not sure? For {bribe} dust, one more part of her points at a word. It can lie, too.',
+          '¿Dudas? Por {bribe} de polvo, otra parte de ella señala una palabra. También puede mentir.',
+        ),
+        small: t(
+          'That costs 1 more every night, and 1 more every time you do it again tonight.',
+          'Cuesta 1 más cada noche, y 1 más cada vez que lo repites en la misma noche.',
         ),
       },
       gift: {
@@ -183,6 +187,12 @@ export const HOW_IT_WORKS = {
     },
   },
 } satisfies Record<string, ComicPage>;
+
+/** Whoever asks before the very first card only gets the first page. */
+export const FIRST_PAGE = {
+  nowDeal: t('Now deal!', '¡Ahora reparte!'),
+  theRest: t('The rest comes while you play.', 'Lo demás viene mientras juegas.'),
+};
 
 /** What the first card of a round is: a tariff or a house rule can take that away. */
 export const FIRST_CARD = {

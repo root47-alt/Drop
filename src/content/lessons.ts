@@ -104,6 +104,11 @@ export const LESSONS = {
   ),
 
   // ---------------------------------------------------------------- at the end of a night, and later
+  /** For the first time there is no round after this one. */
+  last: t(
+    'The last round tonight! If she is still awake after it, your spare fuse burns out, and she takes a lamp home.',
+    '¡La última ronda de hoy! Si después sigue despierta, se quema tu fusible de repuesto y ella se lleva una lámpara.',
+  ),
   fuse: t(
     'She stayed awake, and your spare fuse has burned out. You play night {night} once more. Without a fuse, the run would be over.',
     'Se quedó despierta y se quemó tu fusible de repuesto. Juegas la noche {night} otra vez. Sin fusible se habría acabado la partida.',
@@ -111,6 +116,11 @@ export const LESSONS = {
   sleep: t(
     'She talks in her sleep. It is always true. After a lot of light, she says more.',
     'Habla dormida. Siempre es verdad. Con mucha luz dice más.',
+  ),
+  /** In the endless nights: here begins the picture of two who have stayed up far too long. */
+  tenth: t(
+    'Night ten! Whenever you have had enough: "Menu", then "Go to bed". Another ending waits for you there.',
+    '¡Noche diez! Cuando ya no quieras más: "Menú" y luego "Irme a dormir". Ahí te espera otro final.',
   ),
   help: t(
     'The question mark in the corner explains everything, whenever you like.',

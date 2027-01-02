@@ -1,8 +1,8 @@
-/** You want a kiss under glass, and one of your lamps gets it. Those that can use it shine, the others are out as long as you choose. */
+/** You want a kiss under glass, and one of your lamps gets it. Those that have one already are out as long as you choose. */
 import { COUNTER } from '../../content/counter.ts';
 import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
-import { socketsForGlass } from '../../rules/kisses.ts';
+import { canWorkTwice, socketsForGlass } from '../../rules/kisses.ts';
 import { Nav } from '../../ui/nav.ts';
 import { btn } from '../../ui/parts.ts';
 import type { Counter } from './counter.ts';
@@ -62,14 +62,20 @@ export class WhichLamp {
     else this.counter.table.sounds.notPossible();
   }
 
-  /** Called all the time: a lamp that is out says why, as soon as you look at it. */
+  /** Called all the time: a lamp says why it is out, or why it would be a waste, as soon as you look at it. */
   update(dt: number): void {
-    const { g, mine, run } = this.counter;
+    const { mine } = this.counter;
     this.kiss.update(dt, this.nav);
-    const socket = mine.sockets.indexOf(this.nav.el!);
-    const isOut = socket >= 0 && !this.possible.includes(socket);
-    const why = isOut ? g.tr(run.sockets[socket]?.underGlass ? COUNTER.hasOne : COUNTER.noUse) : '';
+    const why = this.about(mine.sockets.indexOf(this.nav.el!));
     if (this.why.textContent !== why) this.why.textContent = why;
+  }
+
+  private about(socket: number): string {
+    const { g, run } = this.counter;
+    const lamp = run.sockets[socket];
+    if (!lamp) return '';
+    if (lamp.underGlass) return g.tr(COUNTER.hasOne);
+    return canWorkTwice(lamp.id) ? '' : g.tr(COUNTER.onlySafe);
   }
 
   private close(): void {

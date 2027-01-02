@@ -166,9 +166,10 @@ export class Good {
     this.el.setAttribute('aria-label', name);
     if (typeof picture === 'string') this.thing.innerHTML = picture;
     else Object.assign(this.thing.style, picture);
-    const words = problem ? h('p.sp-problem', null, problem) : h('p', null, ...inColours(text ?? ''));
+    const whatItDoes = text ? [h('b.sp-name', null, name), h('p', null, ...inColours(text))] : [];
     this.paper.replaceChildren(
-      ...(text ? [h('b.sp-name', null, name), words] : [h('b.sp-only', null, name)]),
+      ...(text ? whatItDoes : [h('b.sp-only', null, name)]),
+      ...(problem ? [h('p.sp-problem', null, problem)] : []),
       ...(forTheList && !problem ? [listLine(forTheList)] : []),
     );
     onPaper(this.paper, this.seed);

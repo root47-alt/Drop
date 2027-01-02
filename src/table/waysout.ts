@@ -39,7 +39,7 @@ const withSmallLetter = (text: string): string => text.charAt(0).toLowerCase() +
  */
 export function stakes({ magic, wordClaims }: Round, learnedTo: number | null, tr: Translate): string {
   if (magic.honest) return tr(TABLE.cannotLieNow);
-  if (wordClaims.length !== learnedTo) return tr(TABLE.sayIt);
+  if (wordClaims.length !== learnedTo) return tr(wordClaims.length === 1 ? TABLE.oneTagSaysIt : TABLE.sayIt);
   const { one, many } = TABLE.sheHasLearned;
   return tr(learnedTo === 1 ? one : many, { n: learnedTo });
 }

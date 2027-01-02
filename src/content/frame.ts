@@ -36,6 +36,11 @@ export const START = {
     'Opens when you win all seven nights on tariff {n}.',
     'Se abre cuando ganes las siete noches con la tarifa {n}.',
   ),
+  /** The other way to open it. */
+  orSkipOne: t(
+    'Or win tariff {n} without losing a single night.',
+    'O gana con la tarifa {n} sin perder ni una noche.',
+  ),
   stringLocked: t('What opens it:', 'Para tenerlas:'),
   /** About the empty cables. */
   roomForMore: t(
@@ -86,6 +91,12 @@ export const RESULT = {
   newTrick: t("New trick at Watt's", 'Truco nuevo con Watt'),
   newString: t('New string', 'Luces nuevas'),
   newTariff: t('New tariff', 'Tarifa nueva'),
+  /** After a week without a lost night two of them open at once. */
+  twoTariffs: t('Tariffs {a} and {b}', 'Tarifas {a} y {b}'),
+  maySkipOne: t(
+    'You did not lose a single night. So you may skip tariff {a}!',
+    'No perdiste ni una noche. ¡Así que puedes saltarte la tarifa {a}!',
+  ),
   /** Lamps that were yours for the first time. */
   newOnYourWall: t('New on your wall', 'Nuevas en tu pared'),
   nearly: t('So close', 'Por poquito'),
@@ -156,11 +167,18 @@ export const PAUSE = {
   goOn: t('Play on', 'Seguir jugando'),
   howItWorks: t('How it works', 'Cómo funciona'),
   giveUp: t('Give up', 'Rendirse'),
+  /** Once the week is won, nobody gives up any more. */
+  goToBed: t('Go to bed', 'Irme a dormir'),
   where: t('Night {n}, round {round} of {rounds}', 'Noche {n}, ronda {round} de {rounds}'),
   counter: t("At Watt's, after night {n}", 'Con Watt, después de la noche {n}'),
   reallyGiveUp: t('End this run?', '¿Terminar esta partida?'),
   whatStays: t('What you have found stays yours.', 'Lo que encontraste sigue siendo tuyo.'),
   endIt: t('End it', 'Terminarla'),
+  reallyGoToBed: t('Go to bed now?', '¿Ya te vas a dormir?'),
+  weekIsWon: t('The week is won, and it stays won.', 'La semana ya está ganada, y así se queda.'),
+  goodNight: t('Good night', 'Buenas noches'),
+  /** There is a picture for it that this player has never seen. */
+  endingWaits: t('Another ending waits for you.', 'Te espera otro final.'),
   /** Below the way back to the title. */
   isSaved: t('Your run waits for you.', 'Tu partida te espera.'),
 

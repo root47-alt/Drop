@@ -1,7 +1,7 @@
 /** How it works, as a comic of a few pages with four panels each. The words: src/content/howto.ts, the pictures: panels.ts. */
 import { loadGestures } from '../../art/load.ts';
 import { BUTTONS } from '../../content/buttons.ts';
-import { HOW_IT_WORKS, type PanelWords } from '../../content/howto.ts';
+import { FIRST_PAGE, HOW_IT_WORKS, type PanelWords } from '../../content/howto.ts';
 import { keyOfLesson } from '../../content/lessons.ts';
 import { h } from '../../engine/dom.ts';
 import type { T } from '../../engine/i18n.ts';
@@ -41,14 +41,22 @@ const herHands = (g: Game): Promise<void> => (hands ??= loadGestures(g.gfx, g.wo
 
 /** Resolves when the reader has had enough. */
 export async function openHowItWorks(g: Game): Promise<void> {
-  await new Comic(g, await getComicReady(g)).closed;
+  await new Comic(g, await getComicReady(g), PAGES, BUTTONS.gotIt).closed;
 }
 
-/** The same from the table or out of a scene, which stands still meanwhile. From now on nobody has to tell you where it is. */
+/** The same from the table, which stands still meanwhile. From now on nobody has to tell you where it is. */
 export async function lookItUp(g: Game): Promise<void> {
   g.first(keyOfLesson('help'));
   standStill(g, true);
   await openHowItWorks(g);
+  standStill(g, false);
+}
+
+/** Before the very first card a round is enough. Everything else has its own paper as soon as it comes up. */
+export async function readTheFirstPage(g: Game): Promise<void> {
+  standStill(g, true);
+  await new Comic(g, await getComicReady(g), PAGES.slice(0, 1), FIRST_PAGE.nowDeal, FIRST_PAGE.theRest)
+    .closed;
   standStill(g, false);
 }
 
@@ -60,6 +68,10 @@ class Comic {
   constructor(
     private readonly g: Game,
     private readonly lamps: LampPictures,
+    private readonly pages: readonly Page[],
+    /** On the pink button of the last page. */
+    private readonly lastWord: T,
+    private readonly remark?: T,
   ) {
     this.sheet = win(g, {
       ...{ w: 1820, h: 1000, y: 40, rot: -0.5, tape: false, cls: 'hw' },
@@ -75,7 +87,7 @@ class Comic {
   /** `by`: 1 leads to the next page, -1 to the one before. Before the first and after the last one there is nothing. */
   private turn(by: number): void {
     const next = this.at + by;
-    if (!PAGES[next]) return this.refuse(by);
+    if (!this.pages[next]) return this.refuse(by);
     this.at = next;
     this.g.snd.sfx('page');
     this.write();
@@ -106,16 +118,18 @@ class Comic {
   }
 
   private write(): void {
-    const { g, at, sheet } = this;
-    const { title, panels } = PAGES[at];
+    const { g, at, sheet, pages, remark } = this;
+    const { title, panels } = pages[at];
+    const number = pages.length > 1 && h('small', null, `${at + 1} / ${pages.length}`);
     sheet.page.querySelector('.hw-page')?.remove();
     const entries = Object.entries(panels) as [PanelId, PanelWords][];
     sheet.page.append(
       h(
         'div.hw-page',
         null,
-        h('h1', null, lettering(g.tr(title), 3), h('small', null, `${at + 1} / ${PAGES.length}`)),
+        h('h1', null, lettering(g.tr(title), 3), number),
         h('div.hw-strip', null, ...entries.map(([id, words]) => this.panel(id, words))),
+        remark && h('p.hw-remark', null, g.tr(remark)),
         this.buttons(),
       ),
     );
@@ -149,11 +163,11 @@ class Comic {
 
   /** The pink one leads to the next page, and from the last page back to the game. */
   private buttons(): HTMLElement {
-    const { g, at, sheet } = this;
-    const [before, next] = [PAGES[at - 1], PAGES[at + 1]];
+    const { g, at, sheet, pages, lastWord } = this;
+    const [before, next] = [pages[at - 1], pages[at + 1]];
     const back =
       before && btn('', () => this.turn(-1), { seed: 5, icon: 'arrow', key: 'prev', cls: 'hw-back' });
-    const close = btn(g.tr(BUTTONS.back), sheet.close, {
+    const close = btn(g.tr(next ? BUTTONS.back : lastWord), sheet.close, {
       seed: 8,
       key: 'back',
       cls: next ? 'hw-close' : 'hot',

@@ -72,8 +72,9 @@ export class Slip extends PaperSlip {
 
   /** Somebody tried a tariff that is not open yet. */
   showLockedTariff(start: StringId, tariff: number): void {
-    const how = this.g.tr(START.tariffLocked, { n: tariff - 1 });
-    this.write(...this.about(start), this.nameOf(tariff), h('p.fr-red', null, how));
+    const how = [this.g.tr(START.tariffLocked, { n: tariff - 1 })];
+    if (tariff > 2) how.push(this.g.tr(START.orSkipOne, { n: tariff - 2 }));
+    this.write(...this.about(start), this.nameOf(tariff), ...how.map((way) => h('p.fr-red', null, way)));
   }
 
   /** Somebody has turned to the other tag: what is different there. */

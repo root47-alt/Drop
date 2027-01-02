@@ -4,6 +4,7 @@ import { clamp, damp, lerp } from '../engine/ease.ts';
 import { apply, mul, place, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { LampId } from '../rules/lamps.ts';
+import { canStillWork } from '../rules/kisses.ts';
 import type { Run } from '../rules/model.ts';
 import { isKissed } from '../rules/sockets.ts';
 import type { Lights } from '../scenes/world.ts';
@@ -79,10 +80,17 @@ export class Strand implements Lights {
     this.count(run);
   }
 
-  /** What the lamps have collected by now, and how many pairs an egg timer has seen. Everything else about them stays as it was. */
-  count({ sockets, phase, table }: Run): void {
-    const pairs = phase === 'shop' ? null : table.pairs;
-    this.hangings.forEach((hanging, socket) => (hanging.counter = counterOf(sockets[socket] ?? null, pairs)));
+  /**
+   * What the lamps have collected by now, how many pairs an egg timer has seen, and which of them still have something to do.
+   * Everything else about them stays as it was.
+   */
+  count(run: Run): void {
+    const { sockets, phase, table } = run;
+    const isPlaying = phase === 'card' || phase === 'word';
+    this.hangings.forEach((hanging, socket) => {
+      hanging.counter = counterOf(sockets[socket] ?? null, phase === 'shop' ? null : table.pairs);
+      hanging.rests = isPlaying && !canStillWork(run, socket);
+    });
   }
 
   /** Hangs up these lamps, all of them lit, with nothing that belongs to a game. */

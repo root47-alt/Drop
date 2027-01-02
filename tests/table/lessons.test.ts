@@ -4,7 +4,7 @@ import { FIRST_RUN_SEED, LESSONS, type LessonId } from '../../src/content/lesson
 import { nightText } from '../../src/content/nights.ts';
 import { WEEK } from '../../src/content/nights/week.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
-import { BRIBE } from '../../src/rules/round.ts';
+import { bribePrice } from '../../src/rules/round.ts';
 import { play } from '../../src/rules/run.ts';
 import { missingAt, type Thing } from '../../src/table/lessons/opening.ts';
 import { stepAside } from '../../src/table/lessons/places.ts';
@@ -154,9 +154,18 @@ describe('one paper after the other', () => {
     expect(lesson(run, allBut('more'))).toBeNull();
   });
 
+  it('warns before the last round of a night, as long as there is a lamp that she could take home', () => {
+    const run = tableWith(['rose'], 5);
+    expect(lessonAtOnce(run, allBut('last'))).toBeNull();
+    run.round = run.rounds - 1;
+    expect(lessonAtOnce(run, allBut('last'))).toBe('last');
+    run.sockets[0]!.underGlass = true;
+    expect(lessonAtOnce(run, allBut('last'))).toBeNull();
+  });
+
   it('says that dust loosens her tongue only while nobody can know the right word', () => {
     const run = tableWith([], 5);
-    run.dust = BRIBE;
+    run.dust = bribePrice(run);
     run.phase = 'word';
     run.table.wordClaims = [{ part: 'mouth', word: 'yours', lie: true }];
     setSlips(run, { mouth: { lies: 2, truths: 0 } });

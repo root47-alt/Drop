@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { answersOf } from '../../src/rules/flares.ts';
-import { isWorthAKiss, kissPrice, socketsForGlass } from '../../src/rules/kisses.ts';
+import { canWorkTwice, isWorthAKiss, kissPrice, socketsForGlass } from '../../src/rules/kisses.ts';
 import type { LampId } from '../../src/rules/lamps.ts';
 import type { Run } from '../../src/rules/model.ts';
 import { startNight } from '../../src/rules/night.ts';
@@ -129,9 +129,14 @@ describe('a kiss under glass', () => {
     ]);
   });
 
-  it('cannot be bought without dust, nor for a lamp for which it means nothing', () => {
+  it('cannot be bought without dust', () => {
     expect(choices(shopAfterTheWeek(['warm'], 9)).some((choice) => choice.do === 'buy kiss')).toBe(false);
-    expect(socketsForGlass(shopAfterTheWeek(['fuse', 'heart', 'genie', 'fairy']))).toEqual([2, 3]);
+  });
+
+  it('fits on every lamp, because she cannot take it then, but some of them work as before', () => {
+    const lamps: LampId[] = ['fuse', 'heart', 'genie', 'fairy'];
+    expect(socketsForGlass(shopAfterTheWeek(lamps))).toEqual([0, 1, 2, 3]);
+    expect(lamps.filter(canWorkTwice)).toEqual(['genie', 'fairy']);
   });
 
   it('works twice for good, and three times with a heart bulb', () => {

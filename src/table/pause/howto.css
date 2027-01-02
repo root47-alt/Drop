@@ -238,6 +238,14 @@
   rotate: -9deg;
   clip-path: polygon(0 34%, 98% 0, 100% 62%, 2% 100%);
 }
+.hw-remark {
+  position: absolute;
+  right: 78px;
+  bottom: 34px;
+  font-size: 40px;
+  opacity: 0.8;
+  transform: rotate(-1deg);
+}
 .hw-buttons {
   position: absolute;
   right: 74px;

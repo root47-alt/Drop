@@ -125,9 +125,9 @@ export class Harvest {
   }
 }
 
-const thingsOf = (g: Game, { arrived, tariff, isFirstMoon, opensJustCards }: News): Thing[] => [
+const thingsOf = (g: Game, { arrived, tariffs, isFirstMoon, opensJustCards }: News): Thing[] => [
   ...(opensJustCards ? [aboutJustCards(g)] : []),
-  ...(tariff ? [aboutTariff(g, tariff)] : []),
+  ...(tariffs.length ? [aboutTariffs(g, tariffs)] : []),
   ...(isFirstMoon ? [aboutMoons(g)] : []),
   ...arrived.flatMap(({ deed, isEarly, ...reward }) =>
     broughtBy(g, { deed, ...reward }).map((thing) => ({ ...thing, deed, isEarly })),
@@ -151,13 +151,14 @@ const aboutMoons = (g: Game): Thing => ({
   picture: h('i.fr-brought', null, moonFor(HARDEST_TARIFF / 2)),
 });
 
-const aboutTariff = (g: Game, tariff: number): Thing => ({
+/** One that has just opened, or two after a week without a lost night. */
+const aboutTariffs = (g: Game, [a, b]: readonly number[]): Thing => ({
   kind: g.tr(RESULT.newTariff),
-  name: g.tr(START.tariff, { n: tariff }),
-  text: g.tr(TARIFFS[tariff - 1]),
+  name: b ? g.tr(RESULT.twoTariffs, { a, b }) : g.tr(START.tariff, { n: a }),
+  text: b ? g.tr(RESULT.maySkipOne, { a }) : g.tr(TARIFFS[a - 1]),
   picture: h(
     'i.fr-brought',
     null,
-    stampMark(String(tariff), { size: 48, colour: '#d9155a', turn: -6, seed: 8 }),
+    stampMark(String(b ?? a), { size: 48, colour: '#d9155a', turn: -6, seed: 8 }),
   ),
 });

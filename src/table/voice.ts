@@ -4,10 +4,12 @@
  */
 import type { Bark, Pose } from '../content/types.ts';
 import { nightText, type NightText } from '../content/nights.ts';
+import { JUST_CARDS } from '../content/justcards.ts';
 import { SHOP } from '../content/shop.ts';
 import type { T } from '../engine/i18n.ts';
 import { TILDE } from '../engine/words.ts';
 import type { Event, Run } from '../rules/model.ts';
+import { rankFrom } from '../rules/ranks.ts';
 import type { CardTable } from './cardtable.ts';
 import { recordBefore } from './explosion.ts';
 import { wantsScenes } from './scenes.ts';
@@ -107,7 +109,7 @@ export class Voice {
     this.again = false;
     this.idling.startNight();
     this.hands.welcome(this.hasAnEntrance);
-    if (!this.tellsHerStory) return { again, story: [] };
+    if (!this.tellsHerStory) return { again, story: again ? [] : whatYouLightUp(run) };
     const { training, arrival, sound } = nightText({ ...run, again });
     // Before the very first night there was no paper at Watt's that has told about her training.
     const isBeginning = run.night === 0 && !again;
@@ -152,6 +154,7 @@ export class Voice {
     lessons.explain('sleep');
     await talkInHerSleep(this.table, flop);
     lessons.finish();
+    this.table.onChoice([]); // What she says in her sleep counts for a deed as well.
   }
 
   private speak(bark: Bark): void {
@@ -257,4 +260,10 @@ export class Voice {
   untilQuiet(): Promise<void> {
     return this.table.g.dir.until(() => !this.bubble.isUp);
   }
+}
+
+/** Without an end there has to be something else to play for: every second night your light is enough for something bigger. */
+function whatYouLightUp({ justCards, night }: Run): T[] {
+  const rank = justCards && rankFrom(night + 1);
+  return rank ? [JUST_CARDS.tonight, rank.name] : [];
 }

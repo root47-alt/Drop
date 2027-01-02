@@ -106,7 +106,7 @@ export const kissedOut: Barks = {
       pose: STRICT,
     },
     {
-      write: t('sorry. it comes back tomorrow.', 'perdón. mañana vuelve.'),
+      write: t('sorry. it only needs a nap.', 'perdón. solo necesita una siesta.'),
       pose: SOFT,
     },
     {

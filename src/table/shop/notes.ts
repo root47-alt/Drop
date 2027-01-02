@@ -10,7 +10,7 @@ import { houseRule, type HouseRuleId } from '../../rules/houserules.ts';
 import type { Run } from '../../rules/model.ts';
 import { dustWith, limitWith } from '../../rules/night.ts';
 import { at, edges, line, PAPER, PINK, poly, svg } from '../../ui/scrawl.ts';
-import { amount } from '../numbers.ts';
+import { watts } from '../numbers.ts';
 import { inColours, keepOnPaper } from './paper.ts';
 import { onScrap } from './scrap.ts';
 import './notes.css';
@@ -76,7 +76,7 @@ const withoutLastSentence = (text: string): string =>
 
 /** How much light she can take on that night. */
 export const limitLine = (g: Game, limit: number): HTMLElement =>
-  h('p.sp-limit', null, h('span', null, g.tr(SHOP.sheCanTake)), h('b', null, `${amount(limit)} W`));
+  h('p.sp-limit', null, h('span', null, g.tr(SHOP.sheCanTake)), h('b', null, watts(limit)));
 
 /** What you get for daring it, on a scrap at its corner. */
 function reward(dust: number, note: number): HTMLElement {

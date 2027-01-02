@@ -89,7 +89,7 @@ describe('just cards', () => {
     play(run, { do: 'next night' });
     const { profile: after, news } = afterRun(profile, lose(run));
     expect(after).toMatchObject({ runs: 1, wins: 1, bestNight: NIGHTS + 1 });
-    expect(news.tariff).toBe(2);
+    expect(news.tariffs).toContain(2);
     expect(news.moons).toContain('moon');
     expect(farthestWith(after, 'leftovers')).toBe(NIGHTS + 1);
   });

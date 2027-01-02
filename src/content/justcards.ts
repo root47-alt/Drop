@@ -18,6 +18,8 @@ export const JUST_CARDS = {
   /** After the first week that was won. */
   isOpen: t('New way to play', 'Nuevo modo de juego'),
 
+  /** On the card of a night from which on the lights are enough for something bigger (rules/ranks.ts). Its name follows. */
+  tonight: t('From tonight on you light up', 'Desde esta noche iluminas'),
   /** On the bill. Then a stamp says what: see rules/ranks.ts. */
   litUp: t('You lit up', 'Iluminaste'),
   farthest: t('Farthest night', 'Noche más lejana'),

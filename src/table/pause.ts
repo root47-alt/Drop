@@ -13,7 +13,7 @@ import { snug } from '../ui/loud.ts';
 import { ask, btn, lettering, win, type BtnOpt, type Pane } from '../ui/parts.ts';
 import { PINK } from '../ui/scrawl.ts';
 import { isTheTryThatCounts } from './daily/today.ts';
-import { giveUpRun, isOver, resumeRun } from './flow.ts';
+import { giveUpRun, isNewPictureWaiting, isOver, resumeRun } from './flow.ts';
 import { HeldBreath } from './pause/breath.ts';
 import { askToCallItANight, callItANight, canCallItANight } from './pause/callitanight.ts';
 import { getComicReady, openHowItWorks } from './pause/howto.ts';
@@ -99,12 +99,12 @@ class PauseSheet {
       this.button(PAUSE.howItWorks, () => this.lookInto(openHowItWorks, getComicReady(g)), { icon: 'eye' }),
       this.button(BUTTONS.options, () => this.lookInto(openOptions), { icon: 'spiral' }),
       canEndTheNight &&
-        this.button(PAUSE_MENU.callItANight, () => this.endTheNight(), { icon: 'moon', danger: true }),
-      this.button(PAUSE.giveUp, () => this.giveUp(), { icon: 'cross', danger: true }),
+        this.button(PAUSE_MENU.callItANight, () => this.endTheNight(), { icon: 'lips', danger: true }),
+      run.stats.won ? this.wayToBed() : this.wayOut(),
       this.button(PAUSE_MENU.backToTitle, () => this.leave('title'), {
         icon: 'moth',
         sub: g.tr(PAUSE.isSaved),
-        cls: 'big.home',
+        cls: 'big.two',
       }),
     );
   }
@@ -126,12 +126,33 @@ class PauseSheet {
     if (await askToCallItANight(this.g, this.run)) this.leave('call it a night');
   }
 
-  private async giveUp(): Promise<void> {
-    const { g } = this;
-    const sub = g.tr(isTheTryThatCounts(g.data) ? DAILY.thisOneCounts : PAUSE.whatStays);
-    const [question, yes, no] = [PAUSE.reallyGiveUp, PAUSE.endIt, PAUSE.goOn].map((text) => g.tr(text));
-    const isSure = await ask(g, question, yes, no, { danger: true, sub });
-    if (isSure) this.leave('give up');
+  private wayOut(): HTMLElement {
+    return this.button(PAUSE.giveUp, () => this.giveUp(), { icon: 'cross', danger: true });
+  }
+
+  /** In the endless nights the week is won already, so this is no defeat. */
+  private wayToBed(): HTMLElement {
+    const isPictureWaiting = isNewPictureWaiting(this.g, this.run);
+    const look: BtnOpt = {
+      icon: 'moon',
+      ...(isPictureWaiting && { sub: this.g.tr(PAUSE.endingWaits), cls: 'big.two' }),
+    };
+    return this.button(PAUSE.goToBed, () => this.goToBed(), look);
+  }
+
+  private giveUp(): Promise<void> {
+    const whatStays = isTheTryThatCounts(this.g.data) ? DAILY.thisOneCounts : PAUSE.whatStays;
+    return this.endTheRun([PAUSE.reallyGiveUp, PAUSE.endIt, PAUSE.goOn, whatStays], true);
+  }
+
+  private goToBed(): Promise<void> {
+    const waits = isNewPictureWaiting(this.g, this.run) ? PAUSE.endingWaits : PAUSE.weekIsWon;
+    return this.endTheRun([PAUSE.reallyGoToBed, PAUSE.goodNight, PAUSE.goOn, waits], false);
+  }
+
+  private async endTheRun(words: readonly T[], danger: boolean): Promise<void> {
+    const [question, yes, no, sub] = words.map((text) => this.g.tr(text));
+    if (await ask(this.g, question, yes, no, { danger, sub })) this.leave('give up');
   }
 
   /** Another page opens on top of this one, which stays in sight until the other one has its pictures. */

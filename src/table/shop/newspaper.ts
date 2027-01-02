@@ -46,7 +46,7 @@ export class Newspaper {
     night: number,
   ) {
     const { taught, profile } = g.data;
-    this.post = todaysPost(taught, { night, isFirstRun: profile.runs === 0 });
+    this.post = todaysPost(taught, { night, runs: profile.runs });
     this.readMe = taught.includes(HAS_READ_ONE) ? null : h('span.sp-readme', null, g.tr(NEWS.read));
     this.el = h(
       'button.sp-news',

@@ -7,6 +7,8 @@ export const BUTTONS = {
   skip: t('Skip', 'Saltar'),
   options: t('Options', 'Opciones'),
   back: t('Back', 'Volver'),
+  /** On the last page of something that explains. */
+  gotIt: t('Got it!', '¡Ya entendí!'),
 };
 
 /** Below a switch. */

@@ -127,12 +127,28 @@ const claim = (part: 'mouth' | 'eyes' | 'wings', card: number, lie: boolean) => 
 describe('after a run', () => {
   it('a won one opens the next tariff, a lost one does not', () => {
     const lost = after(newProfile(), FIRST_PLAN, 6);
-    expect(lost.news.tariff).toBeNull();
+    expect(lost.news.tariffs).toEqual([]);
     expect(hardestOpenTariff(lost.profile)).toBe(1);
     const won = after(lost.profile, FIRST_PLAN, NIGHTS);
-    expect(won.news.tariff).toBe(2);
+    expect(won.news.tariffs).toEqual([2]);
     expect(hardestOpenTariff(won.profile)).toBe(2);
-    expect(after(won.profile, FIRST_PLAN, NIGHTS).news.tariff).toBeNull();
+    expect(after(won.profile, FIRST_PLAN, NIGHTS).news.tariffs).toEqual([]);
+  });
+
+  it('whoever wins it without losing a night may skip a tariff', () => {
+    const run = finished(FIRST_PLAN, NIGHTS, 100);
+    run.stats.flawless = true;
+    const { profile, news } = afterRun(beginRun(newProfile(), FIRST_PLAN), run);
+    expect(news.tariffs).toEqual([2, 3]);
+    expect(hardestOpenTariff(profile)).toBe(3);
+    expect(hardestOpenTariff(completeProfile(JSON.parse(JSON.stringify(profile))))).toBe(3);
+  });
+
+  it('the start page offers a tariff that has just opened, and after that whatever was chosen last', () => {
+    const won = after(newProfile(), FIRST_PLAN, NIGHTS);
+    expect(won.profile.plan.tariff).toBe(2);
+    expect(after(won.profile, FIRST_PLAN, NIGHTS).profile.plan.tariff).toBe(1);
+    expect(after(newProfile(), FIRST_PLAN, 3).profile.plan.tariff).toBe(1);
   });
 
   it('knows the first win with every tariff, also with the hardest one, after which none opens', () => {
@@ -141,7 +157,7 @@ describe('after a run', () => {
     expect(hardestOpenTariff(profile)).toBe(HARDEST_TARIFF);
     const hardest: Plan = { start: 'gossip', tariff: HARDEST_TARIFF };
     const first = after(profile, hardest, NIGHTS);
-    expect(first.news).toMatchObject({ isFirstWin: true, tariff: null });
+    expect(first.news).toMatchObject({ isFirstWin: true, tariffs: [] });
     expect(hardestOpenTariff(first.profile)).toBe(HARDEST_TARIFF);
     const second = after(first.profile, { ...hardest, start: 'leftovers' }, NIGHTS);
     expect(second.news.isFirstWin).toBe(false);
@@ -199,7 +215,7 @@ describe('after a run', () => {
     const later = afterRun(won.profile, finished(FIRST_PLAN, NIGHTS + 2, 90_000));
     expect(later.profile).toMatchObject({ runs: 1, wins: 1, streak: 1, bestNight: 9, bestWatts: 90_000 });
     expect(later.profile.running).toBeNull();
-    expect(later.news.tariff).toBeNull();
+    expect(later.news.tariffs).toEqual([]);
   });
 
   it('counts only the first try at the run of a day, with its endless nights', () => {
@@ -222,7 +238,7 @@ describe('the run of the day', () => {
 
   it('opens no tariff, and the start page knows nothing of it', () => {
     const won = after(newProfile(), daily, NIGHTS);
-    expect(won.news).toMatchObject({ tariff: null, isFirstWin: false });
+    expect(won.news).toMatchObject({ tariffs: [], isFirstWin: false });
     expect(hardestOpenTariff(won.profile)).toBe(1);
     expect(bestWith(won.profile, 'gossip')).toBeNull();
     expect(won.profile).toMatchObject({ runs: 1, wins: 1, streak: 1 });

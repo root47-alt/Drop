@@ -58,12 +58,17 @@ export const COUNTER = {
   whichLamp: t('Which lamp gets it?', '¿A qué lámpara se lo pones?'),
   /** Why a lamp is dark while you choose. */
   hasOne: t('This one has one already.', 'Esta ya tiene uno.'),
-  noUse: t('A kiss changes nothing here.', 'Aquí un beso no cambia nada.'),
+  /** It would work as before. */
+  onlySafe: t(
+    'A kiss changes nothing here, but she could never take it.',
+    'Aquí un beso no cambia nada, pero ella nunca se la llevaría.',
+  ),
   /** On the paper of a lamp that has one. */
   underGlass: t(
     'Under glass: works twice, and she can never take it.',
     'Bajo vidrio: funciona dos veces y ella nunca se la lleva.',
   ),
+  underGlassAsBefore: t('Under glass: she can never take it.', 'Bajo vidrio: ella nunca se la lleva.'),
   underGlassThrice: t(
     'Under glass: works three times, and she can never take it.',
     'Bajo vidrio: funciona tres veces y ella nunca se la lleva.',

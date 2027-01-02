@@ -95,7 +95,9 @@ export interface Profile {
   endings: EndingId[];
   /** Pictures that some run has earned while another one went first. They still have to come. */
   earned: EndingId[];
-  /** What was played last. The start page offers it again. */
+  /** Somebody who loses no night of a week may skip a tariff: up to this one they are open. */
+  skippedTo: number;
+  /** What was played last, or the tariff that it has just opened. The start page offers it. */
   plan: Plan;
   running: Running | null;
 }
@@ -126,6 +128,7 @@ export const newProfile = (): Profile => ({
   mumbles: [],
   endings: [],
   earned: [],
+  skippedTo: 1,
   plan: FIRST_PLAN,
   running: null,
 });
@@ -200,10 +203,10 @@ export const mayPlayJustCards = ({ wins }: Profile): boolean => wins > 0;
 export const hasWonWith = ({ best }: Profile, tariff: number): boolean =>
   Object.values(best).some((byTariff) => byTariff[tariff]?.wins);
 
-/** A tariff is open as soon as a run was won on the one before it. */
+/** A tariff is open as soon as a run was won on the one before it. Whoever lost no night of that run may skip one. */
 export function hardestOpenTariff(profile: Profile): number {
   let tariff = HARDEST_TARIFF;
-  while (tariff > 1 && !hasWonWith(profile, tariff - 1)) tariff--;
+  while (tariff > profile.skippedTo && !hasWonWith(profile, tariff - 1)) tariff--;
   return tariff;
 }
 

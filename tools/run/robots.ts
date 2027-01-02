@@ -80,10 +80,13 @@ function speak(run: Run, robot: Robot): Choice {
   return (isWorthIt && helpWithTheWord(run, robot)) || bestWord(run);
 }
 
+/** Somebody who is not even so sure asks for more. Whoever thinks for long does not leave a full charge to luck. */
+const SURE_ENOUGH: Record<Robot['reads'], number> = { blind: 0, glance: 0.8, well: 0.95 };
+
 /** Somebody who does not know the right word pays for one more hint, and gives a lamp away if the whole week is at stake. */
 function helpWithTheWord(run: Run, robot: Robot): Choice | null {
   const chance = chanceOfMine(run);
-  if (!canTalk(run) || Math.max(chance, 1 - chance) > 0.8) return null;
+  if (!canTalk(run) || Math.max(chance, 1 - chance) > SURE_ENOUGH[robot.reads]) return null;
   const possible = choices(run);
   const gift = possible.find((choice) => choice.do === 'give');
   if (gift && isLastChance(run)) return gift;

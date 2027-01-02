@@ -50,7 +50,8 @@ const FUSE: Spot = [1846, 324];
 /** The slip over the amps, and the edge of the table in front of her: her sentences come up below it, however long they are. */
 const NEXT_LIE: Spot = [1752, 572];
 const SLEEP_TALK: Spot = [528, 866];
-/** The question mark below the button for the menu. */
+/** The corner with the button for the menu, and the question mark below it. */
+const MENU: Spot = [132, 92];
 const HELP: Spot = [116, 214];
 /** The room between the night note and the notebook. */
 const BELOW_THE_NOTE = { left: 20, top: 458 };
@@ -124,6 +125,7 @@ function usualPlace(id: LessonId, table: CardTable, moment: Moment): Place {
     case 'trick':
       return { side: 'right', top: 330, arrow: { from: 1460, to: POCKET, bend: -0.6 } };
     case 'fuse':
+    case 'last':
       return { side: 'right', top: HIGHER, arrow: { to: FUSE, bend: 0.24 } };
     case 'rule': {
       const { offsetTop, offsetHeight } = hud.night.el;
@@ -133,6 +135,8 @@ function usualPlace(id: LessonId, table: CardTable, moment: Moment): Place {
         arrow: { to: [290, offsetTop + offsetHeight + 16], bend: 0.7 },
       };
     }
+    case 'tenth':
+      return { side: 'left', top: FREE, arrow: { to: MENU, bend: 0.2 } };
     case 'help':
       return { side: 'left', top: FREE, arrow: { to: HELP, bend: 0.2 } };
     case 'sleep':

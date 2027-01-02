@@ -42,6 +42,13 @@ interface Reasons {
   atStake?: string;
 }
 
+interface AtTheTable {
+  /** There is nothing left for this lamp to do in this round. */
+  rests: boolean;
+  /** You are looking for the right word, so the paper keeps away from the middle. */
+  isAtTheEdge: boolean;
+}
+
 export class Tips {
   private paper: HTMLElement | null = null;
   private hang: Hang = () => [0, 0];
@@ -52,13 +59,18 @@ export class Tips {
   ) {}
 
   /** What a lamp does, and what her kiss adds. The paper hangs below it, or at the edge of the table on the same side. */
-  lamp(lamp: Lamp, kiss: string, [x, y]: readonly [number, number], isAtTheEdge = false): void {
+  lamp(
+    lamp: Lamp,
+    kiss: string,
+    [x, y]: readonly [number, number],
+    { rests, isAtTheEdge }: AtTheTable,
+  ): void {
     const { g } = this;
     const { name, text, colour } = lampKind(lamp.id);
     const [part, ...others] = PARTS_OF_COLOUR[colour];
     const growth = growthOf(lamp);
     const moreLies = others.length ? TABLE.everyPartLies : part && TABLE.oneMoreLie[part];
-    const state = lamp.dark ? TABLE.outTonight : moreLies;
+    const state = lamp.dark ? TABLE.outTonight : rests ? TABLE.restsNow : moreLies;
     const belowIt: Hang = (width, height) => [x - width / 2, Math.min(y + 96, ABOVE_HER_SLEEVES - height)];
     const atTheLeftEdge: Hang = (_, height) => [0, Math.min(AT_THE_EDGE, ABOVE_HER_LIST - height)];
     const atTheRightEdge: Hang = () => [STAGE.width, AT_THE_EDGE];

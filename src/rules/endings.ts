@@ -25,7 +25,8 @@ const LOTS_OF_DUST = 10;
 const NEARLY_A_WING = 60;
 const FEW_LAMPS = 3;
 const FAR_TOO_MUCH_LIGHT = 5;
-const VERY_LATE = 10;
+/** From this night on, the endless nights have a picture of their own. */
+export const VERY_LATE = 10;
 
 const nightOf = ({ night }: Run): number => night + 1;
 const lampsOf = ({ sockets }: Run): LampId[] => sockets.flatMap((lamp) => (lamp ? [lamp.id] : []));
