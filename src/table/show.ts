@@ -235,7 +235,8 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
 
   async trick(table, event, run) {
     await showTrick(table, event, run);
-    table.signs.show(run);
+    // A letter has brought the light back already, although she still holds the Blackout.
+    if (event.trick !== 'letter') table.signs.show(run);
   },
 
   'kiss under glass'({ sounds }) {

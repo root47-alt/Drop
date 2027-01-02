@@ -31,7 +31,7 @@ const BREATH = 4;
 const BESIDE_THE_BILL: Room = { side: 'right', isTight: false };
 
 /** When these begin she falls silent: numbers are going to count up, the lights go out, or you have answered her. */
-const SILENT: ReadonlySet<Event['type']> = new Set([
+const SILENCING: ReadonlySet<Event['type']> = new Set([
   'pair',
   'blackout',
   'word',
@@ -40,8 +40,15 @@ const SILENT: ReadonlySet<Event['type']> = new Set([
   'to her head',
 ]);
 
-/** First she takes the lamp. Then whoever shows it asks her to speak (moments/sober.ts, moments/gift.ts). */
-const WAITS_TO_BE_ASKED: ReadonlySet<Event['type']> = new Set(['still sober', 'gift']);
+/** When your letter speaks for you, you have said nothing, and she is still talking about the letter. */
+const silencesHer = (event: Event): boolean =>
+  SILENCING.has(event.type) && !(event.type === 'word' && event.word === null);
+
+/** First she takes what there is to take. Then whoever shows it asks her to speak (moments/sober.ts, gift.ts, letter.ts). */
+const isAskedToSpeak = (event: Event): boolean =>
+  event.type === 'still sober' ||
+  event.type === 'gift' ||
+  (event.type === 'trick' && event.trick === 'letter');
 
 /** The sound of her voice goes with her eyes (public/audio/manifest.json, hum). */
 const HUM: Partial<Record<NonNullable<Pose['eyes']>, string>> = {
@@ -131,10 +138,10 @@ export class Voice {
   async before(index: number): Promise<void> {
     this.index = index;
     const event = this.steps[index]?.event;
-    if (event && SILENT.has(event.type)) this.hush();
+    if (event && silencesHer(event)) this.hush();
     if (event) this.hands.before(event);
     const isHerTurn = this.planned?.at === index;
-    if (isHerTurn && !(event && WAITS_TO_BE_ASKED.has(event.type))) this.speak(this.planned!.bark);
+    if (isHerTurn && !(event && isAskedToSpeak(event))) this.speak(this.planned!.bark);
     if (event?.type === 'she flops') {
       // Famous last words. She does not get any further.
       if (isHerTurn) await this.bubble.untilSaid();

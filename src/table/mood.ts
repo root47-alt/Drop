@@ -27,6 +27,15 @@ const GLANCE_MS = 420;
 /** With a lamp in her hand: she has helped herself, or you have given it to her. */
 const PROUD: Pose = { eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'flap', hands: 'dangle' };
 const TOUCHED: Pose = { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'flap', hands: 'dangle', blush: 1 };
+/** Your letter between her fingers: nobody has ever written to her. */
+const WRITTEN_TO: Pose = {
+  eyes: 'fluster',
+  mouth: 'wobble',
+  ant: 'up',
+  wings: 'flap',
+  hands: 'dangle',
+  blush: 1,
+};
 /** In the dark her eyes are nearly all one sees of her. So she does not shut them, not even for a laugh. */
 const IN_THE_DARK: Partial<Record<NonNullable<Pose['eyes']>, Pose['eyes']>> = { happy: 'sly', closed: 'sly' };
 
@@ -40,7 +49,7 @@ export class Mood {
   isNervous = false;
   /** The power is gone. */
   isInTheDark = false;
-  /** The lamp that she has just taken dangles from her fingers. */
+  /** What she has just got dangles from her fingers. */
   private isShowingOff = false;
 
   constructor(private readonly g: Game) {}
@@ -92,7 +101,7 @@ export class Mood {
     return open ? { ...pose, eyes: open } : pose;
   }
 
-  /** While she shows off a lamp, her hands go on holding it, whatever they would like to do. */
+  /** While she shows off what she has got, her hands go on holding it, whatever they would like to do. */
   private handsFor(wish: Pose['hands']): Pose['hands'] {
     if (this.lumi.hands === 'cards') return undefined;
     if (this.isShowingOff) return 'dangle';
@@ -247,9 +256,18 @@ export class Mood {
     lumi.pose(this.withOpenEyes(isBurning ? TOUCHED : PROUD));
   }
 
-  /** Both hands go back to the cards. The lamp leaves the picture together with the hand that holds it. */
+  /** She has got a letter and cannot take her eyes off it. */
+  reads(letter: Held, at: readonly [x: number, y: number]): void {
+    this.isShowingOff = true;
+    this.lumi.held = letter;
+    this.lumi.pose(WRITTEN_TO);
+    this.watch(at);
+  }
+
+  /** Both hands go back to the cards. What she holds leaves the picture together with the hand. */
   letGo(): void {
     this.isShowingOff = false;
+    this.watch(null);
     this.lumi.hands = 'cards';
     this.rest();
   }

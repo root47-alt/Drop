@@ -146,7 +146,9 @@ Tools that look at the game need a running one (`npm run dev`, or another addres
 | `node tools/monkey.mjs "?table=7" 300 12` | 300 seconds of somebody who presses everything. Reports errors, and when nothing moves any more |
 | `node tools/trailer/make.mjs <en\|es> [quick]` | the trailer, the upright films, the screenshots and the moving pictures of the store page, all filmed in the real game. See `tools/trailer/README.md` |
 | `node tools/logo.mjs` | the name of the game as files for the press, in `steam/store/art/logo/`. It needs Playwright, but no running game |
+| `npm run format` | every file in the same shape (Prettier). Run it before you commit; texts in Markdown stay as they are |
 | `node tools/run/measure.ts` and its neighbors | robots play whole runs without a picture: is the game any good? See `GAME.md`, "How to measure" |
+| `node tools/run/papers.ts` | which teaching papers somebody reads in the very first run, and when |
 | `node tools/lint_text.ts` | the rules of `WRITING.md`; what they are stands in `tools/textrules.ts` |
 | `node tools/review/make.ts <folder>` | one page with every line of the game, to read, search and mark |
 | `node tools/strings.ts`, `node tools/fonts.mjs` | translations, and the letters they need. See `TRANSLATING.md` |

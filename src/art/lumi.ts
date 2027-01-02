@@ -148,9 +148,11 @@ export interface Held {
   tex: Tex;
   w: number;
   h: number;
+  /** The point of the picture that lies between her fingers, or that hangs from the cord. */
   ax: number;
   ay: number;
-  cord: Tex;
+  /** A lamp hangs from its cord. Without one she holds the thing itself. */
+  cord?: Tex;
   /** It burns in her hand. */
   light?: { glow: Tex; colour: RGB };
 }
@@ -833,10 +835,12 @@ export class Lumi {
     const { tex, w, h, ax, ay, cord, light } = held;
     const s = this.heldFor;
     const turn = Math.exp(-s * 1.1) * 0.34 * Math.sin(s * 6) + 0.045 * Math.sin(s * 2.3);
-    const top = CORD - ay * h;
-    const c = CORD_PICTURE;
-    const rope = place(x, y, turn, c.w / cord.w, c.h / cord.h, (c.x * cord.w) / c.w, (c.y * cord.h) / c.h);
-    this.g.sprite(cord, mul(m, rope), { ...look, rims: [] });
+    const top = (cord ? CORD : 0) - ay * h;
+    if (cord) {
+      const c = CORD_PICTURE;
+      const rope = place(x, y, turn, c.w / cord.w, c.h / cord.h, (c.x * cord.w) / c.w, (c.y * cord.h) / c.h);
+      this.g.sprite(cord, mul(m, rope), { ...look, rims: [] });
+    }
     const hanging = (dx: number, dy: number): Mat =>
       mul(m, place(x + dx, y + dy, turn, w / tex.w, h / tex.h, ax * tex.w, (-top * tex.h) / h));
     if (!light) {

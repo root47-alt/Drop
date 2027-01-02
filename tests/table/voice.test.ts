@@ -104,6 +104,15 @@ describe('what is worth talking about', () => {
     expect(weightOf('nothingToTake', lastRound([]))).toBe('always');
   });
 
+  it('your letter, while she still holds it in her hand', () => {
+    const run = table(['eyes', 3]);
+    run.tricks = ['letter'];
+    takeCard(run, 'blackout');
+    const steps = playInSteps(run, { do: 'trick', trick: 'letter' });
+    const { topic, at } = momentsOf(steps)[0];
+    expect([topic, steps[at].event.type]).toEqual(['trick.letter', 'trick']);
+  });
+
   it('the UFO that takes the Blackout away', () => {
     const run = tableWith(['ufo']);
     layCards(run, ...FAN);

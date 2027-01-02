@@ -151,9 +151,8 @@ function gifts(story: Story): Moment[] {
   const used = story.event('trick');
   if (!used) return [];
   const { trick } = used;
-  return [
-    { topic: `trick.${trick}`, lines: BARKS.tricks[trick], weight: 'always', at: story.after('trick') },
-  ];
+  const at = trick === 'letter' ? story.before('trick') : story.after('trick'); // with your letter in her hand
+  return [{ topic: `trick.${trick}`, lines: BARKS.tricks[trick], weight: 'always', at }];
 }
 
 // ------------------------------------------------------------------ the Blackout

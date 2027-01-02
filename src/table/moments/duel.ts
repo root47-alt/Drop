@@ -7,6 +7,7 @@ import type { CardTable } from '../cardtable.ts';
 import { watts } from '../numbers.ts';
 import { pointAtWords } from '../pointing.ts';
 import { HER_HAND, ON_THE_TABLE } from '../ways.ts';
+import { bringTheLightBack } from './letter.ts';
 import { FADING_MS, tellHowItEnded } from './verdict.ts';
 
 type EventOf<Type extends Event['type']> = Extract<Event, { type: Type }>;
@@ -94,18 +95,13 @@ export async function hearYourWord(
 async function sheHasToTakeIt(table: CardTable, word: Word | null): Promise<void> {
   const { g, hud, mood, words } = table;
   bringTheLightBack(table);
-  mood.sulk();
+  if (word) mood.sulk();
+  else mood.touched(); // Nobody sulks about a love letter.
   g.world.shake(0.5);
   hud.meter.cheer();
   if (word) g.world.burst('star', ...words.outerEnd(word), STARS.count, [...STARS.colour], STARS.pace);
   hud.floats.banner(g.tr(TABLE.itWorked), ON_THE_TABLE, 'gold.low', SOLVED_MS);
   await g.wait(SHUFFLES_AFTER_MS);
-}
-
-/** Every lamp jumps on at once. That is what you have played for. */
-function bringTheLightBack(table: CardTable): void {
-  table.power(1);
-  table.strand.flareAll();
 }
 
 /** The round is over, and all your light is gone, or half of it. Only then do the lamps come on again. */
