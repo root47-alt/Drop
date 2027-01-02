@@ -41,7 +41,8 @@ function buyWithAPlan(run: Run, robot: Robot): Choice {
         at === socket ? { id, dark: false, grown: SOON[id] ?? 0 } : lamp,
       );
       const bonus = robot.wants.includes(id) ? 4 : 1;
-      const value = valueOfString(run, string, robot) * bonus;
+      const afterwards = { ...run, dust: run.dust - lampKind(id).price };
+      const value = valueOfString(afterwards, string, robot) * bonus;
       if (value > now * 1.05 && value > (best?.value ?? 0)) {
         best = {
           value,
@@ -76,9 +77,11 @@ function smallThings(run: Run, robot: Robot): Choice {
   const can = (what: Choice['do']): Choice | undefined => possible.find((choice) => choice.do === what);
   const { sticker, rerolls, notes, chosenNote } = run.shop!;
   if (can('buy fuse')) return { do: 'buy fuse' };
-  if (sticker && can('buy sticker')) return { do: 'buy sticker', picture: pictureForSticker(run) };
-  if (can('buy trick') && run.dust >= 4) return { do: 'buy trick' };
-  if (can('reroll') && rerolls < 3 && run.dust >= 5 + rerollPrice(run)) return { do: 'reroll' };
+  if (!dustIsLight(run)) {
+    if (sticker && can('buy sticker')) return { do: 'buy sticker', picture: pictureForSticker(run) };
+    if (can('buy trick') && run.dust >= 4) return { do: 'buy trick' };
+    if (can('reroll') && rerolls < 3 && run.dust >= 5 + rerollPrice(run)) return { do: 'reroll' };
+  }
   if (notes.length > 1) {
     const note = betterNote(run, robot);
     if (note !== chosenNote && robot.noteOfNight !== run.night) {
@@ -88,6 +91,9 @@ function smallThings(run: Run, robot: Robot): Choice {
   }
   return { do: 'next night' };
 }
+
+/** With a piggy lamp on the string, whatever stays in the jar shines. */
+const dustIsLight = ({ sockets }: Run): boolean => sockets.some((lamp) => lamp?.id === 'piggy');
 
 function pictureForSticker(run: Run): number {
   const free = run.pictures.findIndex((picture) => !picture.sticker);
