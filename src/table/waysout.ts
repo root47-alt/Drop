@@ -5,7 +5,6 @@
 import { TABLE } from '../content/table.ts';
 import type { T } from '../engine/i18n.ts';
 import type { Choice, Round } from '../rules/model.ts';
-import { BRIBE } from '../rules/round.ts';
 
 type WayOut = keyof typeof TABLE.waysOut;
 type Translate = (text: T, values?: Record<string, string | number>) => string;
@@ -21,9 +20,12 @@ export function waysOut(possible: readonly Choice[]): WayOut[] {
 }
 
 /** "Not sure? Pay a part 2 dust or use your love letter." Nothing at all if you can only guess. */
-export function advice(ways: readonly WayOut[], tr: Translate, language: string): string {
+export function advice(
+  ways: readonly WayOut[],
+  { price, tr, language }: { price: number; tr: Translate; language: string },
+): string {
   if (!ways.length) return '';
-  const [first, ...others] = ways.map((way) => tr(TABLE.waysOut[way], { n: BRIBE }));
+  const [first, ...others] = ways.map((way) => tr(TABLE.waysOut[way], { n: price }));
   const inOneSentence = [first, ...others.map(withSmallLetter)];
   const list = new Intl.ListFormat(language, { type: 'disjunction' }).format(inOneSentence);
   return tr(TABLE.notSure, { ways: list });

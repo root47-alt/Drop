@@ -95,8 +95,8 @@ export const LESSONS = {
     'Tú dices una de estas dos palabras.\n∿ es mentira: es la correcta.\n▮ es verdad: ¡no la digas!',
   ),
   bribe: t(
-    'For {bribe} dust, one more part points at a word. It can still lie.',
-    'Por {bribe} de polvo, otra parte señala una palabra. También puede mentir.',
+    'For {bribe} dust, one more part points at a word. It can still lie. The next one tonight costs 1 more.',
+    'Por {bribe} de polvo, otra parte señala una palabra. También puede mentir. La siguiente de hoy cuesta 1 más.',
   ),
   give: t(
     'Choose this lamp to give it to her. It is hers for good, but every tag is true until your next card.',

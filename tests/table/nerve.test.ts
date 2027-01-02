@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LampId } from '../../src/rules/lamps.ts';
 import type { Part, Run } from '../../src/rules/model.ts';
+import { choices } from '../../src/rules/run.ts';
 import { startInSteps, playInSteps, type Step } from '../../src/table/steps.ts';
 import { Choosing } from '../../src/table/voice/choosing.ts';
 import { momentsIn } from '../../src/table/voice/moments.ts';
@@ -91,6 +92,12 @@ describe('she notices what you offer her for the Blackout', () => {
     )!;
     expect(topicsOf(playInSteps(run, { do: 'bribe', part }))).toEqual(['bribe']);
     expect(topicsOf(playInSteps(run, { do: 'give', socket: 0 }))).toEqual(['giftForAWord']);
+  });
+
+  it('dust for the second time in a night, when it costs more', () => {
+    const { run } = holding({ paidTonight: 1 });
+    const pay = choices(run).find((choice) => choice.do === 'bribe')!;
+    expect(topicsOf(playInSteps(run, pay))).toEqual(['bribeAgain']);
   });
 
   it('and that it is not the first time in this round', () => {

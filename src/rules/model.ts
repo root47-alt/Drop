@@ -234,6 +234,8 @@ export interface Run {
   pairsTonight: number;
   caughtTonight: number;
   lostTonight: number;
+  /** So often you have paid a part of her tonight. Every time costs more than the one before. */
+  paidTonight: number;
   /** Lies caught in a row tonight. Every one brings one amp more than the one before. */
   inARow: number;
   /** Rounds you have tonight. */

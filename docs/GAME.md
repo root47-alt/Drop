@@ -18,7 +18,7 @@ The twist: before every card two parts of her body point at a card and say "that
 
 ### "Mine!" or "Yours!"
 You hold the Blackout, and you may say one of two **words**. One of them makes her take it back. Parts of her point at the words by the same rule as at the cards: whoever tells the truth points at the word that does *not* work. The first time in a round two parts point, after that only one: she learns. It never becomes none, so there is always something to read.
-What else helps: for 2 dust (`BRIBE`) one part more points at a word. Give her the lamp she has kissed, and whoever points tells the truth. The love letter always works.
+What else helps: for dust one part more points at a word. The first one in a night costs 2 (`BRIBE`), and every further one 1 more (`bribePrice`): whoever pays for every word pays more and more. Give her the lamp she has kissed, and whoever points tells the truth. The love letter always works.
 
 ## How you can know: slips
 Every part draws its next claim from a little pile of paper slips. Her mouth has two lies and one truth, the other parts one lie and two truths each. The notebook always shows what is left in every pile, the lies above the truths. When the last lie of a part is gone, it takes all its slips back. So counting makes some claims certain: a part that has only lies left has a pink wave on its tag, one that can only tell the truth a tiny black card.

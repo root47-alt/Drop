@@ -59,9 +59,8 @@ export const counterLine = (g: Game, run: Run, id: LampId): HTMLElement | null =
 const lineAbout = (g: Game, now: Now | null, words: T): HTMLElement | null =>
   now && h('p.sp-now', null, ...inColours(g.tr(words, { what: what(g, now) })));
 
-function what(g: Game, { copies, volts, amps }: Now): string {
-  if (copies === null) return g.tr(COUNTER.nothing);
-  const numbers = [volts && `+${volts} V`, amps && `+${amps} A`].filter(Boolean);
-  if (copies) return [g.tr(lampKind(copies).name), ...numbers].join(', ');
-  return numbers.join(', ') || '+0 A';
+function what(g: Game, { copies, volts, amps, times }: Now): string {
+  const numbers = [volts && `+${volts} V`, amps && `+${amps} A`, times > 1 && `x${times}`];
+  const words = [copies && g.tr(lampKind(copies).name), ...numbers].filter(Boolean);
+  return words.join(', ') || g.tr(COUNTER.nothing);
 }

@@ -143,7 +143,10 @@ function ordinaryLight(story: Story): Moment[] {
 function gifts(story: Story): Moment[] {
   if (story.has('gift'))
     return [moment(story.has('words') ? 'giftForAWord' : 'gift', 'always', story.after('gift'))];
-  if (story.has('bribe')) return [moment('bribe', 'always', story.after('bribe'))];
+  if (story.has('bribe')) {
+    const isDearer = story.steps[0].run.paidTonight > 1; // this time counts already
+    return [moment(isDearer ? 'bribeAgain' : 'bribe', 'always', story.after('bribe'))];
+  }
   const used = story.event('trick');
   if (!used) return [];
   const { trick } = used;

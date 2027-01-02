@@ -113,6 +113,7 @@ export function startNight(session: Session): void {
   run.pairsTonight = 0;
   run.caughtTonight = 0;
   run.lostTonight = 0;
+  run.paidTonight = 0;
   run.inARow = 0;
   run.rounds = isTonight(run, 'hurry') ? ROUNDS_IN_A_HURRY : usualRounds(run);
   run.head = 0;

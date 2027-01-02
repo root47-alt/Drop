@@ -1,6 +1,7 @@
 /** A lesson: a short white paper beside her head, and an arrow to what it talks about. */
 import { LESSONS, type LessonId } from '../../content/lessons.ts';
 import { h } from '../../engine/dom.ts';
+import type { Pt } from '../../engine/stage.ts';
 import type { Game } from '../../game.ts';
 import { note, pic } from '../../ui/parts.ts';
 import { svg, tape } from '../../ui/scrawl.ts';
@@ -31,6 +32,7 @@ const PICTURES: { [Id in LessonId]?: (g: Game) => HTMLElement } = {
 export class LessonPaper {
   private readonly el = h('div.tb-lesson');
   private readonly paper: HTMLElement;
+  private readonly box: Box;
   private arrow: HTMLElement | null = null;
   /** From this moment on, in seconds of the show, everybody has read it. */
   readonly readAt: number;
@@ -54,6 +56,7 @@ export class LessonPaper {
     const aside = place.left === undefined ? stepAside(box, side, tags) : 0;
     box.left += aside;
     box.right += aside;
+    this.box = box;
     Object.assign(paper.style, { left: `${box.left}px`, top: `${top}px` });
     note(paper, { seed: id.length + 5, drop: 10, line: 5.5 });
     paper.append(pic(tape(120, 44, id.length), 120, 44, 'strip'));
@@ -74,6 +77,11 @@ export class LessonPaper {
   letGo(): void {
     this.arrow?.remove();
     this.arrow = null;
+  }
+
+  covers({ x, y }: Pt): boolean {
+    const { left, top, right, bottom } = this.box;
+    return x > left && x < right && y > top && y < bottom;
   }
 
   /** Somebody has clicked beside everything: this wants to be read, or it wants a card. */

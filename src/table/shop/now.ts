@@ -9,13 +9,15 @@ import { newLamp } from '../../rules/shop.ts';
 import { actingLamp } from '../../rules/sockets.ts';
 import { tomorrowWith } from './ahead.ts';
 
-/** They count something that hangs or lies there already, and answer at this moment. */
+/** They count something that hangs or lies there already, or wait for it, and answer at this moment. */
 const COUNTING: Partial<Record<LampId, Moment>> = {
   twin: 'switch',
   chandelier: 'switch',
   cone: 'switch',
   piggy: 'switch',
   saver: 'deal',
+  prism: 'switch',
+  fireflies: 'switch',
 };
 
 /** They do the work of the lamp beside them. */
@@ -26,6 +28,8 @@ export interface Now {
   copies?: LampId | null;
   volts: number;
   amps: number;
+  /** So many times the amps. 1: it does not multiply them, or not with this string. */
+  times: number;
 }
 
 /** The run with one more lamp, as if you had bought it. */
@@ -56,21 +60,22 @@ export function nowOf(run: Run, socket: number): Now | null {
   if (!COPYING.includes(id)) return null;
   const evening = quietEvening(run);
   const other = actingLamp(evening, socket);
-  if (!other) return { copies: null, volts: 0, amps: 0 };
+  if (!other) return { copies: null, volts: 0, amps: 0, times: 1 };
   const collected = run.sockets[evening.sockets.indexOf(other)]!.grown;
   return { copies: other.id, ...answerOf(run, socket, other.id, collected) };
 }
 
-/** Volts and amps of a lamp that counts, or what a growing one has collected. */
-function answerOf(run: Run, socket: number, id: LampId, collected = 0): Pick<Now, 'volts' | 'amps'> {
+/** What a lamp that counts has to say, or what a growing one has collected. */
+function answerOf(run: Run, socket: number, id: LampId, collected = 0): Omit<Now, 'copies'> {
   const { label } = lampKind(id);
-  if (label) return { volts: label === 'V' ? collected : 0, amps: label === 'A' ? collected : 0 };
+  if (label) return { volts: label === 'V' ? collected : 0, amps: label === 'A' ? collected : 0, times: 1 };
   const moment = COUNTING[id];
-  const answer = { volts: 0, amps: 0 };
+  const answer = { volts: 0, amps: 0, times: 1 };
   const listen = (event: Event): void => {
     if (event.type !== 'lamp' || event.socket !== socket) return;
     answer.volts += event.change.volts;
     answer.amps += event.change.amps;
+    answer.times *= event.change.times;
   };
   if (moment) fire({ run: quietEvening(run), tell: listen }, moment);
   return answer;

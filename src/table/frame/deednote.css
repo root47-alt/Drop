@@ -7,6 +7,10 @@
   top: 300px;
   pointer-events: none;
 }
+/* Whoever looks at a lamp wants to read about the lamp. Meanwhile this one waits. */
+:has(.tb-tip) > * > .fr-deeds {
+  visibility: hidden;
+}
 /* The paper about the night makes room for it. */
 .tb-night {
   transition: translate 0.22s ease-in-out;

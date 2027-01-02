@@ -18,9 +18,13 @@ export interface Paper {
   foot?: number;
 }
 
-/** `mouth`: the one that you had drawn for her when she was photographed. */
-export const endingPhoto = (id: EndingId, mouth: Drawn | null, paper: Paper): HTMLElement =>
-  asPhoto(endingPicture(id, mouth, paper.width * SHARP).el, paper);
+/** `mouth`: the one that you had drawn for her when she was photographed. Until the picture is loaded, the photo has not developed yet. */
+export function endingPhoto(id: EndingId, mouth: Drawn | null, paper: Paper): HTMLElement {
+  const { el, ready } = endingPicture(id, mouth, paper.width * SHARP);
+  el.classList.add('fr-photo', 'is-blank');
+  void ready.then(() => el.classList.remove('is-blank'));
+  return asPhoto(el, paper);
+}
 
 /** For an ending that this player has not seen yet. */
 export const emptyPhoto = (paper: Paper): HTMLElement => asPhoto(h('div.fr-nophoto', null, '?'), paper);

@@ -4,7 +4,7 @@ import type { Choice, Event, Part, Run } from '../../src/rules/model.ts';
 import { startNight } from '../../src/rules/night.ts';
 import { afterSwitch, chanceOfMine, risks } from '../../src/rules/odds.ts';
 import { randomFrom, rollBelow, type RandomState } from '../../src/rules/random.ts';
-import { canFlipSwitch, dealRound } from '../../src/rules/round.ts';
+import { bribePrice, canFlipSwitch, dealRound } from '../../src/rules/round.ts';
 import { choices, newRun, play } from '../../src/rules/run.ts';
 import {
   flip,
@@ -256,6 +256,29 @@ describe('a round', () => {
     play(run, bribes()[0]);
     expect(bribes()).toEqual([]);
     for (const { lie, word } of run.table.wordClaims) expect(word === run.table.rightWord).toBe(lie);
+  });
+
+  it('every further part that you pay in a night wants one more, and the next night begins cheaply again', () => {
+    const run = tableWith([]);
+    layCards(run, 'cat', 'spool', 'blackout');
+    run.dust = 9;
+    take(run, 'blackout');
+    const silent = () => choices(run).filter((choice) => choice.do === 'bribe');
+    play(run, silent()[0]);
+    expect(run.dust).toBe(9 - 2);
+    play(run, silent()[0]);
+    expect(run.dust).toBe(9 - 2 - 3);
+    expect(bribePrice(run)).toBe(4);
+    startNight({ run, tell: () => {} });
+    expect(bribePrice(run)).toBe(2);
+  });
+
+  it('cannot be paid with less than what it costs by now', () => {
+    const run = tableWith([]);
+    layCards(run, 'cat', 'spool', 'blackout');
+    Object.assign(run, { dust: 2, paidTonight: 1 });
+    take(run, 'blackout');
+    expect(choices(run).some((choice) => choice.do === 'bribe')).toBe(false);
   });
 
   it('a lamp as a present while you hold the Blackout: she tells the truth until your next card', () => {

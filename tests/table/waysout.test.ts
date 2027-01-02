@@ -11,6 +11,9 @@ const fill = (text: string, values: Values = {}): string =>
 const english = (text: T, values?: Values): string => fill(text.en, values);
 const spanish = (text: T, values?: Values): string => fill(text.es, values);
 
+const inEnglish = (price = 2) => ({ price, tr: english, language: 'en' });
+const inSpanish = (price = 2) => ({ price, tr: spanish, language: 'es' });
+
 const SAY: Choice[] = [
   { do: 'say', word: 'mine' },
   { do: 'say', word: 'yours' },
@@ -28,22 +31,27 @@ describe('the ways out of a Blackout', () => {
 
   it('knows whether she has kissed one lamp or several', () => {
     const second: Choice = { do: 'give', socket: 4 };
-    expect(advice(waysOut([...SAY, LAMP]), english, 'en')).toBe('Not sure? Give her the kissed lamp.');
-    expect(advice(waysOut([...SAY, LAMP, second]), english, 'en')).toBe('Not sure? Give her a kissed lamp.');
-    expect(advice(waysOut([...SAY, LAMP, second]), spanish, 'es')).toBe('¿Dudas? Dale una lámpara que besó.');
+    expect(advice(waysOut([...SAY, LAMP]), inEnglish())).toBe('Not sure? Give her the kissed lamp.');
+    expect(advice(waysOut([...SAY, LAMP, second]), inEnglish())).toBe('Not sure? Give her a kissed lamp.');
+    expect(advice(waysOut([...SAY, LAMP, second]), inSpanish())).toBe('¿Dudas? Dale una lámpara que besó.');
   });
 
   it('puts them into one sentence in both languages', () => {
-    expect(advice(['pay', 'lamp', 'letter'], english, 'en')).toBe(
+    expect(advice(['pay', 'lamp', 'letter'], inEnglish())).toBe(
       'Not sure? Pay a part 2 dust, give her the kissed lamp, or use your love letter.',
     );
-    expect(advice(['pay', 'letter'], spanish, 'es')).toBe(
+    expect(advice(['pay', 'letter'], inSpanish())).toBe(
       '¿Dudas? Paga 2 de polvo a una parte o usa tu carta de amor.',
     );
   });
 
+  it('names the price of this time', () => {
+    expect(advice(['pay'], inEnglish(3))).toBe('Not sure? Pay a part 3 dust.');
+    expect(advice(['pay'], inSpanish(4))).toBe('¿Dudas? Paga 4 de polvo a una parte.');
+  });
+
   it('says nothing if one can only guess', () => {
-    expect(advice([], english, 'en')).toBe('');
+    expect(advice([], inEnglish())).toBe('');
   });
 });
 

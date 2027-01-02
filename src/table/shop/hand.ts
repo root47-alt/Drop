@@ -64,6 +64,11 @@ export class Hand {
     return !!this.held;
   }
 
+  /** Where the lamp in your hand would hang if you let go. */
+  get socket(): number | null {
+    return this.held && this.counter.run.sockets.indexOf(this.held.lamp);
+  }
+
   /** A click on a lamp, or OK with keys. */
   press(socket: number): void {
     if (!this.hasDragged) this.take(socket);
@@ -82,7 +87,7 @@ export class Hand {
     this.y.snap(y);
     this.y.to = y + LIFTED;
     this.swing.kick(2);
-    mine.read(null);
+    mine.read(socket); // whoever sells a lamp wants to know what it does
     mine.lift(lamp);
     flights.el.append(view.el);
     till.open();

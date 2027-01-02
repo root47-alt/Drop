@@ -9,7 +9,7 @@ import type { Dir } from '../ui/nav.ts';
 import { btn } from '../ui/parts.ts';
 import { canTalk, silentAtTheWords } from '../rules/claims.ts';
 import type { Choice, Part } from '../rules/model.ts';
-import { BRIBE } from '../rules/round.ts';
+import { bribePrice } from '../rules/round.ts';
 import type { CardTable } from './cardtable.ts';
 import { tooDear } from './notnow.ts';
 import { advice, stakes, waysOut } from './waysout.ts';
@@ -57,13 +57,18 @@ export class Duel {
     return [button];
   }
 
+  /** What a part of her wants now for a word. */
+  private get price(): number {
+    return bribePrice(this.table.run);
+  }
+
   private offerParts(): HTMLElement[] {
     const { hud, run } = this.table;
     return hud.slips.offer(silentAtTheWords(run), {
       onLook: (part) => this.lookAt(part),
       onLeave: () => this.lookAway(),
       onPress: (part) => this.pay(part),
-      price: { dust: BRIBE, isTooDear: run.dust < BRIBE },
+      price: { dust: this.price, isTooDear: run.dust < this.price },
     });
   }
 
@@ -75,7 +80,8 @@ export class Duel {
     const tr = g.tr.bind(g);
     if (!canTalk(run)) return hud.say(tr(TABLE.onlyTheLetter), 'low');
     const isCertain = run.table.magic.honest;
-    const more = isCertain ? tr(TABLE.untilYourNextCard) : advice(waysOut(this.possible), tr, getLang());
+    const otherWays = advice(waysOut(this.possible), { price: this.price, tr, language: getLang() });
+    const more = isCertain ? tr(TABLE.untilYourNextCard) : otherWays;
     hud.say(stakes(run.table, words.learnedTo, tr), 'low', more);
   }
 
@@ -87,13 +93,13 @@ export class Duel {
   /** What this part would do for your dust, or why it will not. */
   private lookAt(part: Part): void {
     const { g, hud, mood, run } = this.table;
-    const more = run.dust < BRIBE ? g.tr(TABLE.tooDear, { n: run.dust }) : '';
+    const more = run.dust < this.price ? g.tr(TABLE.tooDear, { n: run.dust }) : '';
     mood.light([part]);
-    hud.say(g.tr(TABLE.payPart[part], { n: BRIBE }), 'low', more);
+    hud.say(g.tr(TABLE.payPart[part], { n: this.price }), 'low', more);
   }
 
   private pay(part: Part): void {
-    if (this.table.run.dust >= BRIBE) return this.done({ do: 'bribe', part });
+    if (this.table.run.dust >= this.price) return this.done({ do: 'bribe', part });
     this.lookAt(part);
     tooDear(this.table, part);
   }

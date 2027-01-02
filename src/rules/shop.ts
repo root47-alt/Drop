@@ -4,7 +4,7 @@ import { PICTURES_IN_HER_FAN } from './dealing.ts';
 import { kissPrice, putUnderGlass } from './kisses.ts';
 import { lampKind, type LampId } from './lamps.ts';
 import type { Run, Session, Shop, Wares } from './model.ts';
-import { startNight } from './night.ts';
+import { NIGHTS, startNight } from './night.ts';
 import { pickSome, shuffle } from './random.ts';
 import { STICKER_IDS, stickerKind, type StickerId } from './stickers.ts';
 import { rulesPerNight } from './tariffs.ts';
@@ -46,7 +46,9 @@ function layOutGoods(run: Run): void {
   const owned = run.sockets.map((lamp) => lamp?.id);
   shop.lamps = pickSome(
     run.random,
-    run.range.lamps.filter((id) => !owned.includes(id) && !run.fresh.lamps.includes(id)),
+    run.range.lamps.filter(
+      (id) => !owned.includes(id) && !run.fresh.lamps.includes(id) && !(id === 'bag' && isLastVisit(run)),
+    ),
     LAMPS_ON_THE_COUNTER,
   );
   shop.trick = pickSome(run.random, run.range.tricks, 1)[0] ?? null;
@@ -54,6 +56,10 @@ function layOutGoods(run: Run): void {
   shop.fresh = { lamps: [], tricks: [] };
   putOutFreshGoods(run, true);
 }
+
+/** After this one comes the last night of the week, so nobody needs a sign that makes the next visit cheaper. */
+const isLastVisit = ({ night, again, justCards }: Run): boolean =>
+  !justCards && !again && night === NIGHTS - 2;
 
 /** Every picture with a magnet has a place in her fan. He sells no magnet for which there would be none. */
 function usefulStickers({ pictures }: Run): readonly StickerId[] {

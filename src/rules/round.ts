@@ -11,7 +11,7 @@ import { layOpen } from './slips.ts';
 import { stickerKind, type StickerId } from './stickers.ts';
 
 /** Whoever looks at a round finds everything about it here. */
-export { BRIBE } from './blackout.ts';
+export { BRIBE, bribePrice } from './blackout.ts';
 export { dealRound, pairsBeforeTheSwitch } from './dealing.ts';
 export { wattsOf } from './meter.ts';
 

@@ -25,9 +25,9 @@ export class Hints {
 
   /** The same thing is still chosen, but something has changed around it. */
   refresh(): void {
-    const { offers, mine, pockets } = this.counter;
+    const { hand, offers, mine, pockets } = this.counter;
     const offer = offers.all.find((one) => one.el === this.lookedAt);
-    const socket = mine.sockets.indexOf(this.lookedAt!);
+    const socket = hand.socket ?? mine.sockets.indexOf(this.lookedAt!);
     this.el.replaceChildren();
     this.counter.table.hud.chalk.clear();
     mine.read(socket < 0 ? null : socket);

@@ -22,6 +22,7 @@ describe('what a lamp on your string does right now', () => {
     expect(nowOf(atTheCounter('chandelier', 'warm', 'moon'), 0)).toEqual({
       volts: 0,
       amps: 3 * each('chandelier'),
+      times: 1,
     });
     expect(nowOf(atTheCounter('twin', 'moth', 'red'), 0)!.amps).toBe(2 * each('twin'));
     expect(nowOf(atTheCounter('saver', 'warm'), 0)!.amps).toBe(6 * each('saver'));
@@ -40,7 +41,7 @@ describe('what a lamp on your string does right now', () => {
   });
 
   it('says nothing about a lamp whose own sentence says it all', () => {
-    for (const id of ['warm', 'eye', 'prism', 'candle'] as const)
+    for (const id of ['warm', 'eye', 'siren', 'candle'] as const)
       expect(nowOf(atTheCounter(id, 'red'), 0), id).toBeNull();
   });
 
@@ -48,7 +49,14 @@ describe('what a lamp on your string does right now', () => {
     expect(nowOf(atTheCounter('toast', 'fairy'), 1)).toMatchObject({ copies: 'toast' });
     expect(nowOf(atTheCounter('mirror', 'toast'), 0)).toMatchObject({ copies: 'toast' });
     expect(nowOf(atTheCounter('toast', 'fairy', 'fairy'), 2)).toMatchObject({ copies: 'toast' });
-    expect(nowOf(atTheCounter(null, 'fairy'), 1)).toEqual({ copies: null, volts: 0, amps: 0 });
+    expect(nowOf(atTheCounter(null, 'fairy'), 1)).toEqual({ copies: null, volts: 0, amps: 0, times: 1 });
+  });
+
+  it('knows whether a lamp that waits for others has what it wants', () => {
+    expect(nowOf(atTheCounter('prism', 'red', 'rose', 'mint', 'violet'), 0)!.times).toBe(3);
+    expect(nowOf(atTheCounter('prism', 'red', 'rose', 'mint'), 0)!.times).toBe(1);
+    expect(nowOf(atTheCounter('fireflies', 'red'), 0)!.times).toBe(3);
+    expect(nowOf(atTheCounter('fireflies', 'red', 'rose', 'mint', 'violet'), 0)!.times).toBe(1);
   });
 
   it('counts for the lamp that does the counting of another one', () => {

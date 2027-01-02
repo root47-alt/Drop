@@ -7,7 +7,8 @@ export const BILL = {
   /** A little table. Her four signs stand above it, and below them how often. */
   herLies: t('Her lies', 'Sus mentiras'),
   caught: t('you caught', 'atrapaste'),
-  fooled: t('fooled you', 'te engañaron'),
+  /** Her tag sent you to another card, and that one was the Blackout. */
+  fooled: t('you fell for', 'te creíste'),
   /** The number stands in front of it. */
   longestRow: t('caught in a row', 'atrapadas seguidas'),
 

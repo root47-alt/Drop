@@ -105,8 +105,8 @@ export const HOW_IT_WORKS = {
       },
       bribe: {
         words: t(
-          'Not sure? For {bribe} dust, one more part of her points at a word. It can lie, too.',
-          '¿Dudas? Por {bribe} de polvo, otra parte de ella señala una palabra. También puede mentir.',
+          'Not sure? For {bribe} dust, one more part of her points at a word. It can lie, too. The next one tonight costs 1 more.',
+          '¿Dudas? Por {bribe} de polvo, otra parte de ella señala una palabra. También puede mentir. La siguiente de hoy cuesta 1 más.',
         ),
       },
       gift: {

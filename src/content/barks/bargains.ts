@@ -37,6 +37,34 @@ export const bribe: Barks = {
   ],
 };
 
+/** You pay again in the same night, and now they want more. */
+export const bribeAgain: Barks = {
+  always: [
+    { say: t("That's called INFLATION, lampy.~", 'Eso se llama INFLACIÓN, lamparita.~'), pose: SMUG },
+    {
+      say: t(
+        'Prices went UP. Mommy told them about your JAR.',
+        'Subieron los PRECIOS. Mami les contó de tu FRASCO.',
+      ),
+      pose: BEAMING,
+    },
+    {
+      say: t(
+        'They TALK to each other. They share a MOTH.',
+        'Entre ellas se cuentan TODO. Comparten POLILLA.',
+      ),
+      pose: STRICT,
+    },
+    {
+      say: t(
+        'Who taught them to HAGGLE? ...Oh. Mommy did.',
+        '¿Quién les enseñó a REGATEAR? ...Ah. Fue Mami.',
+      ),
+      pose: STARTLED,
+    },
+  ],
+};
+
 /** You gave her the kissed lamp to hear the truth about the two words. */
 export const giftForAWord: Barks = {
   always: [

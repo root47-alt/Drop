@@ -11,7 +11,7 @@
 .fr-clipped.on {
   opacity: 1;
 }
-.fr-clipped canvas {
+.fr-clipped > canvas {
   position: absolute;
   left: 22px;
   top: -26px;
@@ -22,6 +22,15 @@
 .fr-clipped.sel {
   scale: 1.06;
   filter: var(--edge);
+}
+
+/* It comes up out of the dark, as on paper for instant photos. */
+.fr-photo {
+  background: #2b1c47;
+  transition: filter 0.9s ease-out;
+}
+.fr-photo.is-blank {
+  filter: brightness(0.35) blur(5px);
 }
 
 /* In the red light of a darkroom. */

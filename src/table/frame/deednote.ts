@@ -69,7 +69,7 @@ class DeedNotes {
 
   private update(dt: number): void {
     const { shown } = this;
-    if (!shown) return;
+    if (!shown || isReadingAboutAThing()) return;
     shown.ms += dt * 1000;
     shown.motion.currentTime = Math.min(shown.ms, shown.until);
     if (shown.ms < shown.until) return;
@@ -77,6 +77,9 @@ class DeedNotes {
     this.next();
   }
 }
+
+/** At the table the paper about a lamp lies where this one hangs, and whoever looks at a lamp wants to read about the lamp. So this one waits (deednote.css). */
+const isReadingAboutAThing = (): boolean => !!document.querySelector('.tb-tip');
 
 /** What you have done, and the thing that you have it for. */
 function paperAbout(g: Game, deed: DeedId): HTMLElement {

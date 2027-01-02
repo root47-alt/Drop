@@ -59,7 +59,7 @@ export class WhatNext {
     const aims = aimsOf(news);
     const lastLines = CAN_BE_WON ? this.lastLines(news, aims) : this.orNothing(aims);
     const lines = [...aims.map((aim) => this.aimLine(aim)), ...lastLines];
-    this.toDo = onPaper(h('div.gl.wn-todo', null, h('h2', null, g.tr(GOALS.toDo)), ...lines), {
+    this.toDo = onPaper(h('div.gl.wn-todo', null, h('h2', null, g.tr(GOALS.forTheNextRun)), ...lines), {
       seed: 12,
       torn: 'b',
       drop: 12,

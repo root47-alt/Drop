@@ -48,7 +48,7 @@ export const rightWord: Barks = {
     },
     { say: t('Fine. It goes back in the FRIDGE.', 'Bueno. De vuelta al REFRIGERADOR.'), pose: HURT },
     {
-      say: t("How did you know THAT one? It's my favorite.", '¿Cómo supiste ESA? Es mi favorita.'),
+      say: t("How did you know THAT word? It's my favorite.", '¿Cómo supiste esa PALABRA? Es mi favorita.'),
       pose: STARTLED,
     },
     { say: t('Returns? Without a RECEIPT?', '¿Devoluciones? ¿Sin TICKET?'), pose: STARTLED },

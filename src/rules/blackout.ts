@@ -8,8 +8,11 @@ import { finishRound } from './night.ts';
 import { layOpen } from './slips.ts';
 import { isLit } from './sockets.ts';
 
-/** Dust for one more part of her that points at a word. */
+/** Dust for the first part of her that you pay in a night, so that it points at a word. */
 export const BRIBE = 2;
+
+/** They talk to each other: every further part of her that you pay tonight wants 1 more. */
+export const bribePrice = ({ paidTonight }: Run): number => BRIBE + paidTonight;
 
 export function takeBlackout(session: Session, free: boolean): void {
   const { run, tell } = session;
@@ -83,10 +86,12 @@ export function sayWord(session: Session, word: Word | null): void {
 
 /** Dust loosens every tongue: one more part of her points at a word. */
 export function bribe({ run, tell }: Session, part: Part): void {
-  run.dust -= BRIBE;
+  const dust = bribePrice(run);
+  run.dust -= dust;
+  run.paidTonight++;
   const claim = pointAtWord(run, part);
   run.table.wordClaims.push(claim);
-  tell({ type: 'bribe', claim: { part, word: claim.word }, dust: BRIBE });
+  tell({ type: 'bribe', claim: { part, word: claim.word }, dust });
 }
 
 /** She thinks again about the two words. Whoever has just got a lamp from you tells the truth now. */

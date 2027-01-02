@@ -2,7 +2,7 @@
  * A run from the first night to the last one.
  * `newRun` starts it, `choices` lists what the player can do, `play` does it and tells what happened.
  */
-import { BRIBE, bribe, giveUp, sayWord } from './blackout.ts';
+import { bribe, bribePrice, giveUp, sayWord } from './blackout.ts';
 import { possibleRules } from './houserules.ts';
 import { kissPrice, socketsForGlass } from './kisses.ts';
 import { isForSale, LAMP_IDS, lampKind, type LampId } from './lamps.ts';
@@ -105,6 +105,7 @@ export function newRun(seed: number, options: RunOptions = {}, tell: Session['te
     pairsTonight: 0,
     caughtTonight: 0,
     lostTonight: 0,
+    paidTonight: 0,
     inARow: 0,
     limit: 0,
     head: 0,
@@ -187,7 +188,7 @@ function waysToUse(run: Run, trick: TrickId): Choice[] {
 function choicesWithTheBlackout(run: Run): Choice[] {
   const letters: Choice[] = canUse(run, 'letter') ? [{ do: 'trick', trick: 'letter' }] : [];
   if (!canTalk(run)) return [...letters, { do: 'give up' }];
-  const bribes = run.dust >= BRIBE && !run.table.magic.honest ? silentAtTheWords(run) : [];
+  const bribes = run.dust >= bribePrice(run) && !run.table.magic.honest ? silentAtTheWords(run) : [];
   return [
     { do: 'say', word: 'mine' },
     { do: 'say', word: 'yours' },

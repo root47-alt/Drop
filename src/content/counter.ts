@@ -19,7 +19,7 @@ export const COUNTER = {
   now: t('Now: {what}', 'Ahora: {what}'),
   /** The same for a lamp that you have not bought yet. */
   onYourString: t('With yours: {what}', 'Con las tuyas: {what}'),
-  /** A lamp that does what its neighbor does, and there is none. */
+  /** It counts something, and there is none. Or it does what its neighbor does, and nobody hangs there. */
   nothing: t('nothing', 'nada'),
   /** The first lamp, if you have chosen the note with the sticky finger. */
   underHerFinger: t('Her finger is on it tomorrow.', 'Mañana le pone el dedo encima.'),
